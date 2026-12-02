@@ -143,6 +143,10 @@ try {
   assert(await evaluate("document.getElementById('train-code').textContent.includes('configs/miniinkling2-24m.json') && document.getElementById('resume-code').textContent.includes('--resume')"));
   await evaluate("document.querySelector('[data-report=\"teaching\"]').click()");
   assert(await evaluate("document.getElementById('finding').textContent.includes('51.79%')"));
+  await evaluate("document.querySelector('[data-report=\"full\"]').click()");
+  assert.equal(await evaluate("document.getElementById('bpb').textContent"), "3.7780 → 2.6158");
+  assert.equal(await evaluate("document.getElementById('sling-macro').textContent"), "54.24% → 51.71%");
+  assert.equal(await evaluate("document.getElementById('sling-micro').textContent"), "55.88% → 42.39%");
   await evaluate("document.getElementById('loss-step').value = 1; document.getElementById('loss-step').dispatchEvent(new Event('input'))");
   assert.equal(await evaluate("document.getElementById('loss-step-label').textContent"), "第 250 步");
   assert(await evaluate("document.getElementById('loss-values').textContent.includes('+0.00779')"));

@@ -29,6 +29,7 @@ uv run minifrontier demo --root outputs/inkling --default-stage latest --device 
 | 想亲手做什么 | 从哪里开始 |
 |---|---|
 | 搭建单卡模型、恢复训练、用自己的文本 | [MiniInkling-2 个人训练指南](docs/models/miniinkling2.md) |
+| 看 3,303 万参数版怎样在一张 3090 上续训到第 256 步 | [实测显存、完整 WikiText-2 与中英语法评测](docs/experiments/miniinkling2-training.md#3303-万参数版在一张-3090-上续训) |
 | 看循环结构图、读训练与评测对照 | [交互手册 HTML，下载后可离线打开](minifrontier/inference/web/handbook.html) |
 | 复核不同圈数和训练预算的实测差异 | [MiniInkling-2 实验记录](docs/experiments/miniinkling2-training.md) |
 | 训练图文模型，观察换图后回答是否变化 | [从一条样本追到一次回答](docs/guides/learning-path.md) |

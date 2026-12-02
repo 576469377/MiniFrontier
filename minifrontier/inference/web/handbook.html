@@ -108,7 +108,7 @@ thead { background:var(--mist); }
 th { font-weight:650; }
 .readout { margin:14px 0; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .readout div { border-top:3px solid var(--sea); padding:11px 0; }
-.readout div:last-child { border-color:#cd9c55; }
+.readout div:nth-child(n+3) { border-color:#cd9c55; }
 .readout dt { color:var(--quiet); font-size:.85rem; }
 .readout dd { font:650 clamp(23px,3vw,36px)/1.45 var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-.045em; }
 .family-list { padding:0; margin:0; list-style:none; }
@@ -146,6 +146,12 @@ footer .wrap { padding-block:20px; }
   .family-list li { grid-template-columns:minmax(0,1fr) 1.3fr; }
   pre { font-size:12px; }
 }
+@media(max-width:550px) {
+  .readout { grid-template-columns:1fr; gap:2px; }
+  .readout div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; column-gap:8px; border-top-width:2px; padding:7px 0; }
+  .readout dt { font-size:.79rem; }
+  .readout dd { font-size:21px; }
+}
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } }
 </style>
 </head>
@@ -178,10 +184,11 @@ footer .wrap { padding-block:20px; }
 cd MiniFrontier</code></pre></div>
 <h3>准备一份小语料</h3>
 <p>下面的命令下载固定版本的 4,096 行公开文本，按文档划分训练集和验证集，只在训练文本上学习词表。已有本地语料时，可用 <code>--train-jsonl</code> 和 <code>--val-jsonl</code> 替代 <code>--public-sample</code>，每行提供一个 <code>text</code> 字段。若自己的文本很少，请核对 <code>manifest.json</code> 中实际词表大小，让训练配置的 <code>vocab_size</code> 与其一致。</p>
+<p class="detail">只使用 CPU 时可先安装 PyTorch CPU 版，省去 CUDA 运行库下载。使用这个独立环境时，请把后续的 <code>uv run minifrontier</code> 换为 <code>.venv-cpu/bin/minifrontier</code>，从数据准备命令开始。<a href="https://github.com/576469377/MiniFrontier/blob/work/miniinkling-2/docs/models/miniinkling2.md#只安装-cpu-运行环境">纯 CPU 安装步骤</a></p>
 <div class="codebox"><div class="code-head"><span>在仓库根目录运行一次</span><button class="copy" type="button">复制</button></div><pre><code>uv sync --locked
 uv run minifrontier inkling2 prepare --public-sample \
   --output outputs/inkling-public/data</code></pre></div>
-<p class="detail">只使用 CPU 时，可以单独安装 PyTorch CPU 版，省去 CUDA 运行库下载。<a href="https://github.com/576469377/MiniFrontier/blob/work/miniinkling-2/docs/models/miniinkling2.md#只安装-cpu-运行环境">纯 CPU 安装步骤</a></p>
+
 <h3>选择设备，训练 20 步</h3>
 <div class="inline-tabs" role="group" aria-label="训练设备"><button type="button" data-device="cpu" aria-pressed="true">CPU · 教学版</button><button type="button" data-device="gpu" aria-pressed="false">单卡 · 12 层版</button></div>
 <p class="detail" id="device-note">每步读 2 条长度为 128 的序列。先拿到能加载的检查点，再增加训练步数。</p>
@@ -204,19 +211,20 @@ uv run minifrontier inkling2 prepare --public-sample \
 <div class="table-scroll"><table><thead><tr><th scope="col">本地模型</th><th scope="col">词表</th><th scope="col">前置 + 中间 × 圈数 + 输出</th><th scope="col">保存步数</th></tr></thead><tbody>
 <tr><th scope="row">159 万参数</th><td>4,096</td><td>1 + 2 × 3 + 1</td><td>2,048</td></tr>
 <tr><th scope="row">2,489 万参数</th><td>4,096</td><td>3 + 6 × 3 + 3</td><td>1,024</td></tr>
-<tr><th scope="row">3,303 万参数</th><td>20,000</td><td>3 + 6 × 3 + 3</td><td>128</td></tr>
+<tr><th scope="row">3,303 万参数</th><td>20,000</td><td>3 + 6 × 3 + 3</td><td>256</td></tr>
 </tbody></table></div>
 <p>这三组实验均从随机权重开始。前两组使用 4,000 篇双语训练文档和 160 篇验证文档。3,303 万参数的参考配置使用 16,000 篇训练文档。上面的公开入门语料用于自行试跑，归档实验使用独立语料。三个规模的训练步数和数据预算不同，读评测时请在同一组内比较。</p>
+<p>3,303 万参数版本在第 256 步累计预测 3,133,440 个位置。它自己的双语验证 NLL 从随机初始化的 9.9521 降至第 128 步的 6.8876，再降至第 256 步的 6.3792。词表不同，每个 token 对应的文本长度也不同。这个版本在一张 RTX 3090 上续训时，每次送入 16 条长度为 256 的序列，累积三次梯度再更新。PyTorch 峰值分配 8.95 GiB，峰值保留 9.47 GiB。</p>
 <h3>一次具体的单卡续训</h3>
 <p>12 层版前 640 步在两张 RTX 3090 上完成，每卡 1 条序列。单卡接手时每步读 2 条，继续到第 1,024 步。本轮新增 97,536 个预测位置，固定验证集的平均负对数似然从 5.7622 降到 5.4612。</p>
 <p>序列长 128，精度为 BF16。PyTorch 记录峰值分配 858 MiB、峰值保留 932 MiB，<code>nvidia-smi</code> 观察到进程占用约 <strong>1.27 GiB</strong>，包括 CUDA 上下文。序列长度、批量和软件版本都会影响显存。命令中的普通恢复沿用原卡数与每卡批量。这次改变拓扑时另存了迁移检查点，单独核对游标和样本顺序。</p>
 </section>
 <section id="results"><h2 id="evaluation">损失下降后，语法也学好了吗？</h2>
 <p>WikiText-2 测量模型预测英文文章需要多少比特，每个 UTF-8 字节的比特数越低越好。BLiMP 把结构相近的正确句与错误句配成一对，比较整句的对数概率。模型给正确句更高分才算答对。例如在英文例句 <code>The dogs near the tree bark.</code> 中，把 <code>bark</code> 换成 <code>barks</code> 会破坏主谓一致。两项预选任务各含 1,000 对，随机二选一的期望正确率为 50%。</p>
-<div class="inline-tabs" role="group" aria-label="评测模型"><button type="button" data-report="reference" aria-pressed="true">2,489 万参数 · 1,024 步</button><button type="button" data-report="teaching" aria-pressed="false">159 万参数 · 2,048 步</button></div>
-<div aria-live="polite" id="report"><p class="detail">同配置的随机初始化与训练后权重，CPU FP32 评测。</p>
-<dl class="readout"><div><dt>WikiText-2 · bits/byte ↓</dt><dd id="bpb">4.337 → 3.036</dd></div><div><dt>两项 BLiMP · 正确率 ↑</dt><dd id="blimp">49.1% → 46.0%</dd></div></dl>
-<p id="finding">12 层版对外部文章的预测有所改善。两项预选语法范式合计 2,000 对，终点答对 920 对。限定词与名词的一致性由 48.9% 升至 51.6%，带关系从句干扰的主谓一致性由 49.3% 降至 40.4%。这次测量只覆盖这两个范式。</p></div>
+<div class="inline-tabs" role="group" aria-label="评测模型"><button type="button" data-report="reference" aria-pressed="true">2,489 万参数 · 1,024 步</button><button type="button" data-report="teaching" aria-pressed="false">159 万参数 · 2,048 步</button><button type="button" data-report="full" aria-pressed="false">3,303 万参数 · 256 步</button></div>
+<div aria-live="polite" id="report"><p class="detail">每一格从左到右为同一配置的随机初始化和训练终点，均在 CPU 上用 FP32 评分。</p>
+<dl class="readout"><div><dt>WikiText-2 · bits/byte ↓</dt><dd id="bpb">4.337 → 3.036</dd></div><div><dt>两项 BLiMP · 正确率 ↑</dt><dd id="blimp">49.1% → 46.0%</dd></div><div><dt>中文 SLING · 九类等权 ↑</dt><dd id="sling-macro">50.27% → 53.79%</dd></div><div><dt>中文 SLING · 逐题等权 ↑</dt><dd id="sling-micro">43.30% → 44.86%</dd></div></dl>
+<p id="finding">12 层版对外部文章的预测有所改善。两项预选语法范式合计 2,000 对，终点答对 920 对。限定词与名词的一致性由 48.9% 升至 51.6%，带关系从句干扰的主谓一致性由 49.3% 降至 40.4%。这次英语句对测量只覆盖这两个范式。中文 2,432 对句子上，两种汇总口径均有提升。</p></div>
 <div class="codebox"><div class="code-head"><span>在自己的检查点测试两个语法范式</span><button class="copy" type="button">复制</button></div><pre><code id="eval-code"></code></pre></div>
 <p class="detail">以上命令使用你在训练步骤中选择的运行目录。第一次评测需要下载固定版本的数据。将 <code>--suite agreement</code> 改为 <code>--suite blimp</code> 可测量全部 67 个范式。选择 <code>--suite wikitext</code> 前先运行 <code>uv sync --extra data</code>。评测随机基线时增加 <code>--initial-seed 42</code> 并指定另一个输出文件。</p>
 <p class="source"><a href="https://github.com/alexwarstadt/blimp">BLiMP 数据</a> · <a href="https://huggingface.co/datasets/Salesforce/wikitext">WikiText 数据</a></p>
@@ -385,8 +393,9 @@ lossSlider.addEventListener("input", drawLoss);
 new ResizeObserver(drawLoss).observe(chart);
 drawLoss();
 const reports = {
-  reference: {bpb:"4.337 → 3.036",blimp:"49.1% → 46.0%",finding:byId("finding").textContent},
-  teaching: {bpb:"4.324 → 2.727",blimp:"52.30% → 48.05%",finding:"教学版在 67 个范式、67,000 对句子上的总体正确率由 50.02% 升至 51.79%。单看预选的两项，限定词与名词的一致性由 51.5% 升至 63.8%，带关系从句干扰的主谓一致性由 53.1% 降至 32.3%。"}
+  full: {bpb:"3.7780 → 2.6158",blimp:"48.70% → 46.20%","sling-macro":"54.24% → 51.71%","sling-micro":"55.88% → 42.39%",finding:"本版使用 20,000 词表。完整 WikiText-2 测试文本为 1,296,370 个 UTF-8 字节，分成 340,795 个 BPE token。训练后的文章预测损失下降。两个预选英语范式从答对 974 对降到 924 对，共 2,000 对。中文句对上，数指代从 64.19% 降至 19.79%，关系从句从 75.78% 升到 91.41%。两种中文汇总口径均下降。"},
+  reference: {bpb:"4.337 → 3.036",blimp:"49.1% → 46.0%","sling-macro":"50.27% → 53.79%","sling-micro":"43.30% → 44.86%",finding:byId("finding").textContent},
+  teaching: {bpb:"4.324 → 2.727",blimp:"52.30% → 48.05%","sling-macro":"50.35% → 57.87%","sling-micro":"58.31% → 50.70%",finding:"教学版在 67 个范式、67,000 对句子上的总体正确率由 50.02% 升至 51.79%。单看预选的两项，限定词与名词的一致性由 51.5% 升至 63.8%，带关系从句干扰的主谓一致性由 53.1% 降至 32.3%。中文 SLING 的九类等权成绩上升，按题等权的成绩下降。"}
 };
 for (const button of document.querySelectorAll("[data-report]")) button.addEventListener("click", () => {
   choose(document.querySelectorAll("[data-report]"),button);

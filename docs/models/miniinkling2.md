@@ -85,10 +85,10 @@ uv run minifrontier inkling2 prepare --public-sample --vocab-size 20000 \
 uv run minifrontier inkling2 train --config configs/miniinkling2.json \
   --data outputs/inkling-public/data-20k --output outputs/inkling-public/run-33m \
   --device cuda --precision bf16 --batch-size 16 --accumulation-steps 3 \
-  --sequence-length 256 --steps 32 --checkpoint-every 16
+  --sequence-length 256 --validation-samples 48 --steps 32 --checkpoint-every 16
 ```
 
-正式实验使用另一份中英双语归档，从三张卡的第 128 步迁移到一张卡，延续原有样本顺序和 AdamW 状态。要使用同一数据配方，数据准备时指定 `--corpus-root "$CORPUS" --corpus-scale 4 --vocab-size 20000 --sequence-length 256`，再用同一训练命令读取生成的数据。[正式训练的数据来源与结果](../experiments/miniinkling2-training.md)
+正式实验使用另一份中英双语归档，从三张卡的第 128 步迁移到一张卡，延续原有样本顺序和 AdamW 状态。要使用同一数据配方，数据准备时指定 `--corpus-root "$CORPUS" --corpus-scale 4 --vocab-size 20000 --sequence-length 256`，再用同一训练命令读取生成的数据。[第 256 步的损失、显存和中英文评测](../experiments/miniinkling2-training.md#3303-万参数版在一张-3090-上续训)
 
 ## 用三个外部基准检验训练
 
