@@ -2,6 +2,7 @@
 
 import json
 import random
+import shutil
 
 import numpy as np
 import pytest
@@ -57,7 +58,7 @@ def train_run(tmp_path, monkeypatch):
     config_path = tmp_path / "config.json"
     config_path.write_text(json.dumps(config))
 
-    def run(name, steps, *, resume=False):
+    def run(name, steps, *, resume=False, batch_size=2, accumulation_steps=1):
         args = [
             "--config",
             str(config_path),
@@ -68,7 +69,9 @@ def train_run(tmp_path, monkeypatch):
             "--steps",
             str(steps),
             "--batch-size",
-            "2",
+            str(batch_size),
+            "--accumulation-steps",
+            str(accumulation_steps),
             "--sequence-length",
             "8",
             "--validation-samples",
@@ -156,3 +159,50 @@ def test_started_run_cannot_be_overwritten_even_if_checkpoint_is_missing(tmp_pat
         train_run("protected", 2)
     assert not latest.exists()
     assert [(output / name).read_bytes() for name in ("run.json", "status.json")] == metadata
+
+
+def test_resume_across_batch_layout_preserves_cursor_and_token_weighted_updates(
+    tmp_path, train_run, monkeypatch
+):
+    cfg = tmp_path / "config.json"
+    config = json.loads(cfg.read_text())
+    config["attention_dropout"] = 0
+    cfg.write_text(json.dumps(config))
+    original_batch = training._batch
+
+    def variable_targets(*args):
+        x, y = original_batch(*args)
+        y[:, 1:4] = y[:, 1:4].masked_fill(x[:, 1:4] == 7, -100)
+        return x, y
+
+    monkeypatch.setattr(training, "_batch", variable_targets)
+    train_run("full", 1)
+    shutil.copytree(tmp_path / "full", tmp_path / "accumulated")
+    path = tmp_path / "accumulated" / "latest.pt"
+    parent = torch.load(path, weights_only=True)
+    # An old two-rank checkpoint records world_size and per-rank batch_size,
+    # without an explicit accumulation count. Both ranks shared this cursor.
+    parent["run_spec"].update(world_size=2, batch_size=1)
+    parent["run_spec"].pop("accumulation_steps")
+    parent["rng_by_rank"] = parent["rng_by_rank"] * 2
+    torch.save(parent, path)
+    start = parent["cursor_offset"]
+    by_rank = [training.BatchCursor(3, 42, rank, 2, 1, start) for rank in range(2)]
+    single = training.BatchCursor(3, 42, 0, 1, 2, start)
+    for _ in range(4):
+        assert [ix for cursor in by_rank for ix in cursor.next()] == single.next()
+    train_run("full", 2, resume=True)
+    train_run("accumulated", 2, batch_size=1, accumulation_steps=2, resume=True)
+    ref = torch.load(tmp_path / "full/latest.pt", weights_only=True)
+    accumulated = torch.load(path, weights_only=True)
+    assert (accumulated["step"], accumulated["cursor_offset"], accumulated["tokens"]) == (
+        ref["step"],
+        ref["cursor_offset"],
+        ref["tokens"],
+    )
+    assert accumulated["cursor_offset"] == 4
+    assert accumulated["layout_history"][-1]["from"]["world_size"] == 2
+    torch.testing.assert_close(ref["model"], accumulated["model"], rtol=1e-4, atol=2e-6)
+    torch.testing.assert_close(ref["optimizer"], accumulated["optimizer"], rtol=1e-4, atol=2e-7)
+    with pytest.raises(ValueError, match="global number of sequences"):
+        train_run("accumulated", 3, batch_size=1, resume=True)

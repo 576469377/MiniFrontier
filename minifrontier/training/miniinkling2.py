@@ -132,6 +132,7 @@ def _train(args, rank, world, device, stack):
         "seed": args.seed,
         "world_size": world,
         "batch_size": args.batch_size,
+        "accumulation_steps": args.accumulation_steps,
         "learning_rate": args.learning_rate,
         "weight_decay": args.weight_decay,
         "sequence_length": args.sequence_length,
@@ -155,6 +156,7 @@ def _train(args, rank, world, device, stack):
         old_spec = dict(previous.get("run_spec", {}))
         if "config" in old_spec:
             old_spec["config"] = asdict(MiniInkling2Config(**old_spec["config"]))
+        old_spec.setdefault("accumulation_steps", 1)
         checks = {k: v for k, v in options.items() if k != "implementation_sha256"}
         matches = all(old_spec.get(k) == v for k, v in checks.items() if k != "pretraining_files")
         if (
@@ -174,6 +176,7 @@ def _train(args, rank, world, device, stack):
     )
     step, tokens, cursor_offset, history = 0, 0, 0, []
     saved = None
+    layout_history = []
     if args.resume:
         saved = torch.load(latest, map_location="cpu", weights_only=True)
         # The recipe version covers model and training semantics. Record source drift
@@ -197,6 +200,20 @@ def _train(args, rank, world, device, stack):
             for key, value in options.items()
             if key not in {"implementation_sha256", "pretraining_files", "data_sha256"}
         }
+        recorded.setdefault("accumulation_steps", 1)
+        layout_keys = ("world_size", "batch_size", "accumulation_steps")
+        old_layout = {k: recorded.pop(k) for k in layout_keys}
+        new_layout = {k: current.pop(k) for k in layout_keys}
+        layout_history = saved.get("layout_history", [])
+        if old_layout != new_layout:
+            if math.prod(old_layout.values()) != math.prod(new_layout.values()):
+                raise ValueError("resume must preserve the global number of sequences per update")
+            if config.attention_dropout:
+                raise ValueError("changing batch layout requires zero attention dropout")
+            layout_history = [
+                *layout_history,
+                {"step": saved["step"], "from": old_layout, "to": new_layout},
+            ]
         if recorded != current or sha256(output / "tokenizer.json") != tokenizer_hash:
             raise ValueError(
                 "resume requires the original model, trainer, data, tokenizer, device topology and optimizer options"
@@ -233,9 +250,10 @@ def _train(args, rank, world, device, stack):
     else:
         trainer = model
     if saved:
-        restore_rng(saved["rng_by_rank"][rank], device)
+        restore_rng(saved["rng_by_rank"][rank % len(saved["rng_by_rank"])], device)
         del saved
-    cursor = BatchCursor(len(train), args.seed, rank, world, args.batch_size, cursor_offset)
+    sequences_per_rank = args.batch_size * args.accumulation_steps
+    cursor = BatchCursor(len(train), args.seed, rank, world, sequences_per_rank, cursor_offset)
     if rank == 0 and not args.resume:
         _copy_metadata(tokenizer_path, output / "tokenizer.json")
     if rank == 0 and not (output / "data-manifest.json").exists():
@@ -262,6 +280,8 @@ def _train(args, rank, world, device, stack):
             output / "status.json",
         )
 
+    if layout_history:
+        descriptor["layout_history"] = layout_history
     if rank == 0 and args.resume:
         atomic_json(descriptor, run_path)
         write_status("complete" if step == args.steps else "running")
@@ -285,6 +305,7 @@ def _train(args, rank, world, device, stack):
                 "cursor_offset": cursor.offset,
                 "rng_by_rank": states,
                 "resume_format": 1,
+                "layout_history": layout_history,
                 "tokenizer_sha256": tokenizer_hash,
                 "run_spec": options,
                 "history": history,
@@ -314,9 +335,17 @@ def _train(args, rank, world, device, stack):
         if not global_count.item():
             raise ValueError("batch has no next-token targets")
         optimizer.zero_grad(set_to_none=True)
-        with torch.autocast(device.type, dtype=torch.bfloat16, enabled=args.precision == "bf16"):
-            loss = trainer(x, attention_mask=x.ne(0), labels=y, return_logits=False).loss
-        (loss * (count * world / global_count)).backward()
+        local_nll_sum = torch.zeros((), device=device)
+        for xb, yb in zip(x.split(args.batch_size), y.split(args.batch_size), strict=True):
+            micro_count = (yb[:, 1:] != -100).sum()
+            with torch.autocast(
+                device.type, dtype=torch.bfloat16, enabled=args.precision == "bf16"
+            ):
+                loss = trainer(xb, attention_mask=xb.ne(0), labels=yb, return_logits=False).loss
+            # DDP averages each backward across ranks. Scale every contribution
+            # by the real target count of this whole optimizer update.
+            (loss * (micro_count * world / global_count)).backward()
+            local_nll_sum += loss.detach() * micro_count
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
         optimizer.step()
         step += 1
@@ -330,7 +359,13 @@ def _train(args, rank, world, device, stack):
                 print(json.dumps(summary), flush=True)
         elif rank == 0 and step % 10 == 0:
             print(
-                json.dumps({"step": step, "tokens": tokens, "rank0_train_nll": loss.item()}),
+                json.dumps(
+                    {
+                        "step": step,
+                        "tokens": tokens,
+                        "rank0_train_nll": (local_nll_sum / count.clamp_min(1)).item(),
+                    }
+                ),
                 flush=True,
             )
 
@@ -345,7 +380,15 @@ def main(argv=None):
         required=True,
         help="total optimizer updates including restored updates",
     )
-    parser.add_argument("--batch-size", type=int, default=2, help="sequences per rank and update")
+    parser.add_argument(
+        "--batch-size", type=int, default=2, help="sequences per microbatch on each rank"
+    )
+    parser.add_argument(
+        "--accumulation-steps",
+        type=int,
+        default=1,
+        help="microbatches per rank per optimizer update",
+    )
     parser.add_argument("--sequence-length", type=int, default=128)
     parser.add_argument("--learning-rate", type=float, default=0.0005)
     parser.add_argument("--weight-decay", type=float, default=0.01)
@@ -357,7 +400,14 @@ def main(argv=None):
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args(argv)
     if (
-        min(args.steps, args.batch_size, args.checkpoint_every, args.validation_samples) < 1
+        min(
+            args.steps,
+            args.batch_size,
+            args.accumulation_steps,
+            args.checkpoint_every,
+            args.validation_samples,
+        )
+        < 1
         or args.sequence_length < 2
     ):
         parser.error("positive training/evaluation sizes and sequence length >= 2 are required")
