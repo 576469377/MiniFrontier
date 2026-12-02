@@ -27,9 +27,13 @@ def public_rows(source):
                 yield split_for(key, 42), {"id": key, "text": content}
 
 
-def canonical_rows(root):
-    """Reproduce the grouped English/Chinese teaching subset used on December 3."""
-    quotas = {"train": {"en_edu": 3000, "zh_edu": 1000}, "val": {"en_edu": 120, "zh_edu": 40}}
+def canonical_rows(root, scale=1):
+    """Select deterministic English and Chinese documents while retaining their archived splits."""
+    quotas = {
+        "train": {"en_edu": 3000 * scale, "zh_edu": 1000 * scale},
+        "val": {"en_edu": 120, "zh_edu": 40},
+    }
+    total = sum(sum(split.values()) for split in quotas.values())
     found: Counter = Counter()
     uri = (root / "corpus.sqlite").resolve().as_uri() + "?mode=ro&immutable=1"
     with closing(sqlite3.connect(uri, uri=True)) as db:
@@ -39,7 +43,7 @@ def canonical_rows(root):
                 continue
             yield split, {"id": uid, "source": source, "text": content[:8192]}
             found[split, task] += 1
-            if sum(found.values()) == 4160:
+            if sum(found.values()) == total:
                 return
     raise ValueError("canonical corpus has too few documents for the published split")
 
@@ -65,7 +69,7 @@ def jsonl_rows(train, validation):
 def prepare(args, dest):
     paths = {k: dest / f"pretrain.{k}.jsonl" for k in ("train", "val")}
     if args.corpus_root:
-        docs = canonical_rows(args.corpus_root)
+        docs = canonical_rows(args.corpus_root, args.corpus_scale)
         allowlist = json.loads((args.corpus_root / "source_allowlist.json").read_text())["sources"]
         provenance = {
             "source_manifest_sha256": sha256(args.corpus_root / "corpus-manifest.json"),
@@ -138,11 +142,19 @@ def main(argv=None):
     )
     group.add_argument("--corpus-root", type=Path, help="archived canonical text corpus directory")
     group.add_argument("--train-jsonl", type=Path, help="UTF-8 JSONL with a text field per row")
+    parser.add_argument(
+        "--corpus-scale",
+        type=int,
+        default=1,
+        help="Multiply the canonical 3,000 English and 1,000 Chinese training document quotas; keep the held-out split fixed",
+    )
     parser.add_argument("--val-jsonl", type=Path, help="independent validation split")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--vocab-size", type=int, default=4096)
     parser.add_argument("--sequence-length", type=int, default=128)
     args = parser.parse_args(argv)
+    if args.corpus_scale < 1 or (args.corpus_scale != 1 and not args.corpus_root):
+        parser.error("--corpus-scale requires a positive multiplier and canonical corpus input")
     if bool(args.train_jsonl) != bool(args.val_jsonl):
         parser.error("--train-jsonl and --val-jsonl must be supplied together")
     if args.vocab_size < 263 or args.sequence_length < 2:
