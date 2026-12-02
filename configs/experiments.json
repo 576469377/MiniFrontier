@@ -297,9 +297,9 @@
         "deepseek-v4",
         "critical-batch"
       ],
-      "completed_evidence": "docs/experiments/2026-09-10-batch-frontier/controlled-batch-comparison.json",
-      "dispatched_plan": "docs/experiments/2026-09-10-batch-frontier/execution-matrix-plan.json",
-      "matrix_evidence": "docs/experiments/2026-09-10-batch-frontier/execution-matrix-results.json",
+      "completed_evidence": "docs/archive/experiments/2026-09-10-batch-frontier/controlled-batch-comparison.json",
+      "dispatched_plan": "docs/archive/experiments/2026-09-10-batch-frontier/execution-matrix-plan.json",
+      "matrix_evidence": "docs/archive/experiments/2026-09-10-batch-frontier/execution-matrix-results.json",
       "remaining": [
         "one capped final true-data phase qualification per model; no matrix repeat"
       ]
@@ -544,7 +544,7 @@
       "launch_authorized_by_this_record": false,
       "current_policy": "formal_first_phase_start_with_runtime_monitoring",
       "standalone_runs_required_before_first_phase": false,
-      "maintainer_decision": "docs/experiments/2026-09-10-pretraining-cutover/direct-training-start.json",
+      "maintainer_decision": "docs/archive/experiments/2026-09-10-pretraining-cutover/direct-training-start.json",
       "historical_profile_schedule": "Retained for interpreting earlier measurements; no additional profile job is required before the already-running initial phases.",
       "additional_performance_runs": {
         "default": "none",
@@ -745,7 +745,7 @@
               "sequence_length": 1024
             }
           },
-          "decision_record": "docs/experiments/2026-09-10-pretraining-cutover/working-recipes.md",
+          "decision_record": "docs/archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md",
           "first_qualification_input_upper_bound": 8447750
         },
         "binding_scope_note": "The first-phase recipe is copied from the actual frozen run. Later phase data assignments remain pending; running jobs continue using their original program files."
@@ -949,7 +949,7 @@
               "sequence_length": 1024
             }
           },
-          "decision_record": "docs/experiments/2026-09-10-pretraining-cutover/working-recipes.md",
+          "decision_record": "docs/archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md",
           "first_qualification_input_upper_bound": 4351750
         },
         "binding_scope_note": "The first-phase recipe is copied from the actual frozen run. Later phase data assignments remain pending; running jobs continue using their original program files."
@@ -1156,7 +1156,7 @@
               "sequence_length": 1024
             }
           },
-          "decision_record": "docs/experiments/2026-09-10-pretraining-cutover/working-recipes.md",
+          "decision_record": "docs/archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md",
           "first_qualification_input_upper_bound": 8447750
         },
         "binding_scope_note": "The first-phase recipe is copied from the actual frozen run. Later phase data assignments remain pending; running jobs continue using their original program files."
@@ -1244,7 +1244,7 @@
               ]
             }
           },
-          "decision_record": "docs/experiments/2026-09-10-pretraining-cutover/working-recipes.md"
+          "decision_record": "docs/archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md"
         },
         "binding_scope_note": "P0 uses the existing MF1 continuous trainer and its frozen run specification; later data assignments remain pending."
       }
@@ -1286,12 +1286,12 @@
       "existing_hard_floor_gib": 50,
       "require_live_dependency_and_retained_model_verification": true,
       "retired_bytes": 55381305536,
-      "retirement_receipt": "docs/experiments/2026-09-10-pretraining-cutover/checkpoint-retirement.json",
+      "retirement_receipt": "docs/archive/experiments/2026-09-10-pretraining-cutover/checkpoint-retirement.json",
       "observed_unix": 1789114951.3631415,
       "encoded_cache_retirement": {
         "bytes": 8841651207,
         "remaining_text_encoded_cache_bytes": 8769396904,
-        "receipt": "docs/experiments/2026-09-10-pretraining-cutover/encoded-cache-retirement.json"
+        "receipt": "docs/archive/experiments/2026-09-10-pretraining-cutover/encoded-cache-retirement.json"
       },
       "allocation_updated": "2026-09-14: reuse encoded data; reserve two new versioned formal checkpoint streams"
     },

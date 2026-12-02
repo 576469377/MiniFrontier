@@ -57,7 +57,7 @@ CUDA_VISIBLE_DEVICES=0 MINIFRONTIER_MIN_FREE_GIB=1 uv run minifrontier quickstar
 
 该次 CPU 生成中，DeepSeek、Kimi 输出为空，Qwen 输出 `8`。参数计数沿用当时报告对全部 Parameter 元素求和的口径，DeepSeek 包含固定整数 hash 路由项；首页研究配置则统计浮点参数，容量与统计范围均不同。
 
-测量环境为 PyTorch 2.13，耗时从数据生成计至生成结束，不含安装和进程导入。GPU 当时与其他训练共享，且包含内核初始化/编译，不能作为独占吞吐基准或正式容量的速度估计。完整记录见[预览验收档案](../experiments/preview-quickstart)。
+测量环境为 PyTorch 2.13，耗时从数据生成计至生成结束，不含安装和进程导入。GPU 当时与其他训练共享，且包含内核初始化/编译，不能作为独占吞吐基准或正式容量的速度估计。完整记录见[预览验收档案](../archive/experiments/preview-quickstart)。
 
 ## 安装包与浏览器
 

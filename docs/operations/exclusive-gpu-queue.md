@@ -1,6 +1,6 @@
 # 单卡独占实验队列
 
-本页说明单卡独占和历史实验计划格式。当前正式阶段及依赖见[预训练主计划](../pretraining-plan.md)，运行登记与暂停方法见[实验管理](experiment-management.md)。
+本页说明单卡独占和历史实验计划格式。六个早期基座的阶段及依赖见[预训练主计划](../pretraining-plan.md)，运行登记与暂停方法见[实验管理](experiment-management.md)。
 
 队列采用一张物理 GPU 同时执行一个项目任务的方式。每台机器独立调度，跨主机转移数据与源码时校验输入身份。
 
@@ -37,8 +37,8 @@ python -m scripts.run_exclusive_gpu_queue --plan /path/to/queue-plan.json
 
 历史实验队列在磁盘至少有 66 GiB 空间时启动，其中 50 GiB 为保留量；`MINIFRONTIER_MIN_FREE_GIB` 可提高保留量。这些默认值早于当前正式训练的空间规则。
 
-当时双卡对照完成后转入单卡试验，旧双任务共享队列保留供复盘。Qwen 的单卡学习率对照使用 20M CE、16384 输入 token 的全局批次和独立随机初始化。Kimi、DeepSeek 的候选学习率及后续种子复验安排已由[当前工作配方](../experiments/2026-09-10-pretraining-cutover/working-recipes.md)取代。
+当时双卡对照完成后转入单卡试验，旧双任务共享队列保留供复盘。Qwen 的单卡学习率对照使用 20M CE、16384 输入 token 的全局批次和独立随机初始化。Kimi、DeepSeek 的候选学习率及后续种子复验安排已由[当前工作配方](../archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md)取代。
 
-MF1 的指令扩展先检查 32 条训练语言题和 32 条视觉保留题，门槛为语言正确至少 29 条、输出 EOS 至少 30 条、视觉正确至少 28 条。实际扩展与停止情况见[语言试验记录](mf1-language-performance.md)。
+MF1 的指令扩展先检查 32 条训练语言题和 32 条视觉保留题，门槛为语言正确至少 29 条、输出 EOS 至少 30 条、视觉正确至少 28 条。实际扩展与停止情况见[语言试验记录](../archive/operations/mf1-language-performance.md)。
 
 </details>

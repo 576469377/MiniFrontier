@@ -69,7 +69,7 @@ processing files retain the Kimi K3 license; local wrappers preserve attribution
 
 Qwen native vision and processing definitions follow Transformers `4177486` (Apache-2.0).
 The release's preprocessor metadata is separately attributed in
-`docs/audits/strategy-source-snapshots.json`. The Qwen MTP adapter follows the
+`docs/archive/audits/strategy-source-snapshots.json`. The Qwen MTP adapter follows the
 [vLLM source at 96eccb8](https://github.com/vllm-project/vllm/tree/96eccb8f49aff58aa2a11b431bf8331f4b368606/vllm/models/qwen4_exp/nvidia),
 whose Apache-2.0 LICENSE is preserved in `third_party/upstream/qwen4-mtp-96eccb8`.
 

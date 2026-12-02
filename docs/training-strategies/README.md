@@ -15,7 +15,7 @@
 | [03 · DeepSeek-V4，2026-09-08](2026-09-08/03-MiniDeepSeek-V4-全流程训练与结构改造方案.md) | 文本优先训练、视觉迁移与草稿路线 | [模型说明](../models/minideepseekv4.md) |
 | [04 · MF1.0，2026-09-09](2026-09-09/04-MiniFrontier1.0-原生多模态融合架构与全流程实现方案.md) | 原生多模态融合结构与全流程设计 | [结构图与状态](../models/minifrontier1.md) |
 | [05 · 四模型执行方案，2026-09-10](2026-09-10/05-four-model-pretraining-execution-plan.md) | 当时的数据、资源、测速和阶段安排 | [预训练主计划](../pretraining-plan.md) |
-| [06 · 初始化复核，2026-09-10](2026-09-10/06-recipe-initialization-review.md) | 配方初始化、恢复与阶段继承检查 | [工作配方与继承规则](../experiments/2026-09-10-pretraining-cutover/working-recipes.md) |
+| [06 · 初始化复核，2026-09-10](2026-09-10/06-recipe-initialization-review.md) | 配方初始化、恢复与阶段继承检查 | [工作配方与继承规则](../archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md) |
 | [07 · V4.1 / MF1.1，2026-09-14](2026-09-14/07-v41-mf11-implementation-and-training.md) | 新版结构、融合取舍、独立训练与数据复用 | [V4.1](../models/minideepseekv41.md)、[MF1.1](../models/minifrontier11.md) |
 
 目前六个模型版本均已启动正式预训练，完整训练与能力评估尚未完成。2026-09-14 新增的 V4.1 与 MF1.1 独立训练、分别计量；原四模型的结果继续保留其版本归属。实际预算和阶段安排见[主计划](../pretraining-plan.md)。

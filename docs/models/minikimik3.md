@@ -112,9 +112,9 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
 
 ## 实现、验证与训练状态
 
-完整主预算为 **2B CE**。后续为 SFT/QAT、9 个教师的 MOPD 蒸馏及草稿训练。阶段进度与数据依赖见[预训练计划](../pretraining-plan.md)，配方依据见[工作参数](../experiments/2026-09-10-pretraining-cutover/working-recipes.md)。
+完整主预算为 **2B CE**。后续为 SFT/QAT、9 个教师的 MOPD 蒸馏及草稿训练。阶段进度与数据依赖见[预训练计划](../pretraining-plan.md)，配方依据见[工作参数](../archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md)。
 
-已有检查覆盖 KDA CPU/CUDA 前向与梯度、AttnRes / MLA / LatentMoE 来源对照、原生视觉、MTP、Muon、缓存和恢复，详见[实现审计](../audits/strategy-implementation-v2.md)。完整主训练、独立能力评估、正式后训练与草稿速度测量尚未完成。
+已有检查覆盖 KDA CPU/CUDA 前向与梯度、AttnRes / MLA / LatentMoE 来源对照、原生视觉、MTP、Muon、缓存和恢复，详见[实现审计](../archive/audits/strategy-implementation-v2.md)。完整主训练、独立能力评估、正式后训练与草稿速度测量尚未完成。
 
 ## 对照源码阅读
 
@@ -128,6 +128,6 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
 
 ## 使用与边界
 
-[训练与恢复](../guides/training.md) · [后训练](../guides/posttraining-adaptation.md) · [草稿训练与推理](../guides/draft-adaptation.md) · [历史文本版本](../legacy/minikimik3-text-v1.md) · [早期失败复盘](../training-failure-v1.md)
+[训练与恢复](../guides/training.md) · [后训练](../guides/posttraining-adaptation.md) · [草稿训练与推理](../guides/draft-adaptation.md) · [历史文本版本](../archive/legacy/minikimik3-text-v1.md) · [早期失败复盘](../archive/legacy/training-failure-v1.md)
 
 Kimi 派生组件保留 [Kimi K3 自定义许可](../../LICENSES/LicenseRef-Kimi-K3.txt)，组件范围见[第三方说明](../../THIRD_PARTY_NOTICES.md)。

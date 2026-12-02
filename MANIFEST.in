@@ -7,6 +7,8 @@ include minifrontier/models/miniinkling2/SOURCES.md
 recursive-include minifrontier/inference/web *.html *.css *.js
 recursive-include docs *.md *.json
 recursive-include docs/experiments *.csv *.svg *.png
+recursive-include docs/archive/experiments *.csv *.svg *.jsonl *.txt
+recursive-include docs/archive/audits *.txt
 recursive-include docs/assets *.png *.svg *.webp
 recursive-include LICENSES *
 recursive-include tests *.py *.mjs

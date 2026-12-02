@@ -1,6 +1,6 @@
 # 基础预训练计划
 
-本页保留六个基座在 2026-09-16 的阶段计划。2026 年 12 月的个人训练路线和调度取舍见[当前实验取舍](experiments/current-plan.md)。本页维护各模型的阶段、数据、预算和转换要求。六版本的阶段计数与固定验证见[9 月 15 日快照](experiments/formal-progress-2026-09-15/README.md)，实时状态按[实验管理](operations/experiment-management.md)读取。每次运行使用独立保存的配置、数据清单和源码副本。
+本页保留六个基座在 2026-09-16 的阶段计划。2026 年 12 月的个人训练路线和调度取舍见[当前实验取舍](experiments/current-plan.md)。本页维护各模型的阶段、数据、预算和转换要求。六版本的阶段计数与固定验证见[9 月 15 日快照](archive/experiments/formal-progress-2026-09-15/README.md)，实时状态按[实验管理](operations/experiment-management.md)读取。每次运行使用独立保存的配置、数据清单和源码副本。
 
 新增 MiniDeepSeek-V4.1 与 MF1.1 两条独立实验，方法取舍、配置及资源安排集中在 [V4.1 / MF1.1 联合方案](training-strategies/2026-09-14/07-v41-mf11-implementation-and-training.md)。新增预算为 5.5B 主 CE，MF1.1 索引器 40M input 另计；两个版本均从随机初始化开始，已有四模型的预算与运行保持独立。
 
@@ -32,9 +32,9 @@
 | DeepSeek-V4.1 | D1 已完成 250.03M CE；D2 正式训练中，阶段预算 500M CE | 跟踪 2048 上下文训练的固定验证与显存 |
 | MF1.1 | P0 已完成 200.01M CE；P1 已接续，阶段预算 800M CE | 继承主干、视觉、优化器与路由状态，加入 P1 图像与视频课程 |
 
-Kimi K2、DeepSeek-V4 D4 与 V4.1 D2 均在首次反向传播 OOM 后降低 microbatch，从各自完整父检查点恢复，失败尝试未完成优化器更新。全局 input 目标、阶段 CE 预算和学习率日程保持；当前 microbatch 分别为 16、4、4，上下文上限均为 2048。MF1 P1 在触发 22 GiB 缓存保留峰值守卫后也已恢复，后续验证仍需观察峰值。恢复细节见[执行审计](audits/training-infrastructure.md)。
+Kimi K2、DeepSeek-V4 D4 与 V4.1 D2 均在首次反向传播 OOM 后降低 microbatch，从各自完整父检查点恢复，失败尝试未完成优化器更新。全局 input 目标、阶段 CE 预算和学习率日程保持；当前 microbatch 分别为 16、4、4，上下文上限均为 2048。MF1 P1 在触发 22 GiB 缓存保留峰值守卫后也已恢复，后续验证仍需观察峰值。恢复细节见[执行审计](archive/audits/training-infrastructure.md)。
 
-2026-09-12 的数据准备与调整记录见[下一阶段实验档案](experiments/2026-09-10-pretraining-cutover/next-phase-preparation-2026-09-12.json)。下表区分数据完成和训练绑定；候选规模不等于正式消费量。
+2026-09-12 的数据准备与调整记录见[下一阶段实验档案](archive/experiments/2026-09-10-pretraining-cutover/next-phase-preparation-2026-09-12.json)。下表区分数据完成和训练绑定；候选规模不等于正式消费量。
 
 | 数据任务 | 已完成 | 正在推进或待绑定 |
 |---|---|---|
@@ -45,9 +45,9 @@ Kimi K2、DeepSeek-V4 D4 与 V4.1 D2 均在首次反向传播 OOM 后降低 micr
 
 已发布任务的常驻队列按数据完成和进程退出事件衔接阶段；父检查点、配置和数据绑定逐项核对，故障只停止对应任务，见[队列说明](operations/exclusive-gpu-queue.md)。MF1.1 P1 已发布并单独监控。MF1 索引器阶段、Kimi K3、Qwen Q3、DeepSeek-V4 D5 与 V4.1 D3 尚未绑定自动接续；现成数据不等于后继已经入队。下一项优先补 MF1 索引器的固定 query 验证与发布器：现有默认每 100 步全量语言验证不适合该阶段，且 indexer/P2 必须显式关闭尚不支持的 CPU 预取。稀疏转换仍须产出实际注意力捕获质量、NLL 与视觉评分证据，不能以 KL 或遮黑图像 NLL 代替。
 
-DeepSeek-V4 D3 已完成 299 次更新、10,031,719 input token，单独计量且不增加主 CE；D4 已接续稀疏预训练。转换前同一权重的 8 个固定留出窗口显示稀疏 NLL 比稠密高 1.41%，仅用于短诊断，不是完整能力验收。D4 复用现有文本，按领域比例最多需要约 2.52 遍，各域上限为 3 遍。完整转换与验证记录见[阶段接续审计](audits/training-infrastructure.md#2026-09-15-阶段接续修复)。
+DeepSeek-V4 D3 已完成 299 次更新、10,031,719 input token，单独计量且不增加主 CE；D4 已接续稀疏预训练。转换前同一权重的 8 个固定留出窗口显示稀疏 NLL 比稠密高 1.41%，仅用于短诊断，不是完整能力验收。D4 复用现有文本，按领域比例最多需要约 2.52 遍，各域上限为 3 遍。完整转换与验证记录见[阶段接续审计](archive/audits/training-infrastructure.md#2026-09-15-阶段接续修复)。
 
-执行优化与训练质量分别跟踪：Qwen 已采用通过数值复核的专家分桶路径，MF1.1 保留参考 mHC；性能对照见[执行审计](audits/training-infrastructure.md)。[9 月 14 日固定检查点诊断](experiments/checkpoint-diagnostics-2026-09-14/README.md)发现原四模型存在严重生成重复，训练原因仍待定位；该批次不覆盖当前最新权重及新增两个版本。
+执行优化与训练质量分别跟踪：Qwen 已采用通过数值复核的专家分桶路径，MF1.1 保留参考 mHC；性能对照见[执行审计](archive/audits/training-infrastructure.md)。[9 月 14 日固定检查点诊断](archive/experiments/checkpoint-diagnostics-2026-09-14/README.md)发现原四模型存在严重生成重复，训练原因仍待定位；该批次不覆盖当前最新权重及新增两个版本。
 
 <a id="data"></a>
 
@@ -79,7 +79,7 @@ DeepSeek-V4 D3 已完成 299 次更新、10,031,719 input token，单独计量�
 
 划分目标为 train 98.5%、val 0.5%、test 1%；报告同时保留实际独立组数和比例。后续阶段继承既有划分；若哈希抽样的实际比例低于目标，在该阶段的执行计划中记录真实下界和原因，不将已用于训练的记录移入验证集。固定验证 token 量与独立媒体组数仍单独检查。
 
-本轮未进行完整人工内容审核，已记录维护者豁免；自动清洗、去重、污染和编码检查继续执行，见[审核范围](experiments/2026-09-10-pretraining-cutover/human-review-waiver.json)。
+本轮未进行完整人工内容审核，已记录维护者豁免；自动清洗、去重、污染和编码检查继续执行，见[审核范围](archive/experiments/2026-09-10-pretraining-cutover/human-review-waiver.json)。
 
 文本污染检查固定 HumanEval、MBPP、GSM8K 的版本和文件 hash；视觉固定 ChartQA 与 TextVQA 的留出图像身份。规范化文本片段、媒体文件/RGB hash 和 pHash 用于查找候选，命中后按相连组处理。该检查有明确覆盖范围，不能排除所有改写、翻译或图像变换。评测原文和答案不随代码分发。
 
@@ -145,7 +145,7 @@ batch 是每次优化更新的非 padding input token 目标；microbatch 是一
 | DeepSeek | 243,983,472 | 32,768 | 16 | deepseek_muon：Muon/Adam 共用 3e-4 |
 | MF1 | 228,235,809 | 16,384 | 8 | AdamW：主干 3e-4，视觉与标量 1e-4 |
 
-三个来源模型使用 64K tokenizer，首阶段上下文上限 1024。MF1 使用 32K tokenizer，P0 以 512/1024 长度混合训练。四模型 seed 均为 42。完整参数组、MTP 系数和依据见[工作配方](experiments/2026-09-10-pretraining-cutover/working-recipes.md)与 [configs/experiments.json](../configs/experiments.json)。
+三个来源模型使用 64K tokenizer，首阶段上下文上限 1024。MF1 使用 32K tokenizer，P0 以 512/1024 长度混合训练。四模型 seed 均为 42。完整参数组、MTP 系数和依据见[工作配方](archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md)与 [configs/experiments.json](../configs/experiments.json)。
 
 当前阶段的实际 microbatch：K2 为 16，Q2 为 8，DeepSeek-V4 D4 与 V4.1 D2 均为 4，上下文上限均为 2048；MF1 P1 为 8，按 70%/30% 混合 1024/2048。DeepSeek-V4 已完成的 D2 使用 microbatch 8。原四模型的全局 input 目标与连续学习率日程保持表中定义；新增版本按联合方案执行。吞吐以运行记录为准。
 
@@ -181,13 +181,13 @@ MF1 P1 已采用旧 49 特征与新 100 特征图像的混合课程，分别记�
 
 后续阶段可以稍后补充数据绑定，已经训练阶段的配置与绑定继续严格校验。采样数据、长度或混合改变时记录采样器重建；其余条件匹配时继承。旧 pilot、SFT、诊断或测速权重不用于本轮正式首阶段初始化。
 
-CPU 预取、媒体缓存和优化器批量执行的恢复依据见[执行优化记录](audits/training-infrastructure.md)。开发目录与活跃训练的冻结源码分开维护。
+CPU 预取、媒体缓存和优化器批量执行的恢复依据见[执行优化记录](archive/audits/training-infrastructure.md)。开发目录与活跃训练的冻结源码分开维护。
 
 <a id="acceptance"></a>
 
 ## 5. 验证与停止条件
 
-首阶段复用已有正确性与数据检查，直接在正式更新中观察损失、显存和吞吐。2026-09-11 的[启动调整](experiments/2026-09-10-pretraining-cutover/direct-training-start.json)取消了 Kimi、Qwen、MF1 额外的独立 pilot 和性能验收。新数据适配执行相关的最小 CPU 检查，通过后构造数据；独立 GPU smoke 不作为每个阶段的默认前置。出现具体问题时再做必要的短复现和修复，不为估算性能消耗大额训练 token。
+首阶段复用已有正确性与数据检查，直接在正式更新中观察损失、显存和吞吐。2026-09-11 的[启动调整](archive/experiments/2026-09-10-pretraining-cutover/direct-training-start.json)取消了 Kimi、Qwen、MF1 额外的独立 pilot 和性能验收。新数据适配执行相关的最小 CPU 检查，通过后构造数据；独立 GPU smoke 不作为每个阶段的默认前置。出现具体问题时再做必要的短复现和修复，不为估算性能消耗大额训练 token。
 
 ### 5.1 日常观察
 
@@ -256,7 +256,7 @@ ETA 使用本阶段实际混合数据的端到端耗时估算，另计验证、�
 
 新分片和新运行按 **80 GiB** 可用空间预留线协调预约，原子保存包含临时副本峰值。低于 **60 GiB** 时协调暂停新增消费并保存退出，**50 GiB** 为绝对底线。处理前读取实际空间，不把预计清理量计为已释放。
 
-保留当前恢复点、必要的上一恢复点和关键阶段推理权重；新保存确认可加载后再轮换。缓存仅在固定来源和 hash 可重建时驱逐；唯一原始文件先做验证归档。旧实验产物按依赖与保留用途逐项处理，见[产物保留规则](operations/artifact-retention.md)和[已有回收记录](experiments/2026-09-10-pretraining-cutover/checkpoint-retirement.json)。
+保留当前恢复点、必要的上一恢复点和关键阶段推理权重；新保存确认可加载后再轮换。缓存仅在固定来源和 hash 可重建时驱逐；唯一原始文件先做验证归档。旧实验产物按依赖与保留用途逐项处理，见[产物保留规则](operations/artifact-retention.md)和[已有回收记录](archive/experiments/2026-09-10-pretraining-cutover/checkpoint-retirement.json)。
 
 <a id="delivery"></a>
 
@@ -266,4 +266,4 @@ ETA 使用本阶段实际混合数据的端到端耗时估算，另计验证、�
 
 公开发布另需完整模型卡、权重校验值、推理步骤及各自产物许可。研究预览版可以先提供实现、可复现小流程与实验档案，明确尚未完成的训练。
 
-日常进度记录各阶段 CE/目标、验证变化、实测速度、空间和数据缺口。设计依据见[方案索引](training-strategies/README.md)，结果见[实验档案](experiments.md)，实现检查见[审计记录](audits/README.md)。
+日常进度记录各阶段 CE/目标、验证变化、实测速度、空间和数据缺口。设计依据见[方案索引](training-strategies/README.md)，结果见[实验档案](experiments.md)，实现检查见[审计记录](archive/audits/README.md)。
