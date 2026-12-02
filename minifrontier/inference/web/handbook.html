@@ -163,7 +163,7 @@ footer .wrap { padding-block:20px; }
   <path d="M51 54 L64 76 L86 34 L112 89 L96 89 L85 66 L64 106 L43 65 Z" fill="#e8b970"/>
   <path d="M32 89 L51 54 L64 76 L85 66 L74 86 L62 93 L51 76 L44 89 Z" fill="#eef2f4"/>
 </svg>MiniFrontier</a>
-<nav class="site-links" aria-label="项目"><a id="demo-link" href="#open-workbench">检查点工作台</a><a href="https://github.com/576469377/MiniFrontier/tree/work/miniinkling-2">项目仓库</a></nav>
+<nav class="site-links" aria-label="项目"><a id="demo-link" href="#open-workbench">检查点工作台</a><a href="https://github.com/576469377/MiniFrontier">项目仓库</a></nav>
 </div></header>
 <div class="wrap hero">
 <div><p class="crumb">模型训练手册</p><h1>MiniInkling-2<span>训练一个循环语言模型</span></h1>
@@ -180,11 +180,11 @@ footer .wrap { padding-block:20px; }
 <article>
 <section id="training"><h2>在自己的机器上训练</h2>
 <p>在 Linux 上安装 Git、Python 3.11 或更高版本及 uv。克隆仓库后，在项目根目录准备数据和训练。CPU 路线使用 159 万参数的教学模型。支持 BF16 的 NVIDIA 单卡可以选择 2,489 万参数版本。</p>
-<div class="codebox"><div class="code-head"><span>首次使用，克隆包含 MiniInkling-2 的分支</span><button class="copy" type="button">复制</button></div><pre><code>git clone --branch work/miniinkling-2 --single-branch https://github.com/576469377/MiniFrontier.git
+<div class="codebox"><div class="code-head"><span>克隆项目仓库</span><button class="copy" type="button">复制</button></div><pre><code>git clone https://github.com/576469377/MiniFrontier.git
 cd MiniFrontier</code></pre></div>
 <h3>准备一份小语料</h3>
 <p>下面的命令下载固定版本的 4,096 行公开文本，按文档划分训练集和验证集，只在训练文本上学习词表。已有本地语料时，可用 <code>--train-jsonl</code> 和 <code>--val-jsonl</code> 替代 <code>--public-sample</code>，每行提供一个 <code>text</code> 字段。若自己的文本很少，请核对 <code>manifest.json</code> 中实际词表大小，让训练配置的 <code>vocab_size</code> 与其一致。</p>
-<p class="detail">只使用 CPU 时可先安装 PyTorch CPU 版，省去 CUDA 运行库下载。使用这个独立环境时，请把后续的 <code>uv run minifrontier</code> 换为 <code>.venv-cpu/bin/minifrontier</code>，从数据准备命令开始。<a href="https://github.com/576469377/MiniFrontier/blob/work/miniinkling-2/docs/models/miniinkling2.md#只安装-cpu-运行环境">纯 CPU 安装步骤</a></p>
+<p class="detail">只使用 CPU 时可先安装 PyTorch CPU 版，省去 CUDA 运行库下载。使用这个独立环境时，请把后续的 <code>uv run minifrontier</code> 换为 <code>.venv-cpu/bin/minifrontier</code>，从数据准备命令开始。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/miniinkling2.md#只安装-cpu-运行环境">纯 CPU 安装步骤</a></p>
 <div class="codebox"><div class="code-head"><span>在仓库根目录运行一次</span><button class="copy" type="button">复制</button></div><pre><code>uv sync --locked
 uv run minifrontier inkling2 prepare --public-sample \
   --output outputs/inkling-public/data</code></pre></div>

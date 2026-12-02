@@ -8,10 +8,10 @@ MiniFrontier 把前沿语言模型和多模态模型缩小到个人可以训练�
 
 ![教学版单个 token 的路径。先走第 1 层，依次把第 2、3 层走三遍，最后走第 4 层，共八次层调用。](docs/assets/miniinkling2-loop-path.png)
 
-首次使用可以直接克隆包含 MiniInkling-2 的分支。
+首次使用时，先克隆仓库。
 
 ```bash
-git clone --branch work/miniinkling-2 --single-branch https://github.com/576469377/MiniFrontier.git
+git clone https://github.com/576469377/MiniFrontier.git
 cd MiniFrontier
 ```
 
