@@ -1,6 +1,6 @@
 # 实验档案
 
-[2026-12-03 · MiniInkling-2 双卡文本训练与原有六个基座的恢复点](experiments/miniinkling2-training.md)
+[本轮保留哪些实验](experiments/current-plan.md) · [MiniInkling-2 个人训练与外部评测](experiments/miniinkling2-training.md)
 
 原四模型于 2026-09-11 开始正式预训练，2026-09-14 新增 [MiniDeepSeek-V4.1](models/minideepseekv41.md) 与 [MF1.1](models/minifrontier11.md) 两项独立训练。当前阶段、预算与安排见[预训练主计划](pretraining-plan.md)；本页索引实验记录和复现方法。带日期的快照保留采集时状态，实时进度从本地训练日志读取。
 

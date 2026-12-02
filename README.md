@@ -2,11 +2,27 @@
 
 # MiniFrontier
 
-用 PyTorch 学习小型语言模型和多模态模型的训练。你可以从一条图文样本出发，查看它怎样变成 token、哪些位置参与计算损失，再从检查点生成回答。仓库有七个模型版本，共用实验工具，也保留各自的架构实现。
+MiniFrontier 把前沿语言模型和多模态模型缩小到个人可以训练的规模。七个模型版本都有可读的 PyTorch 实现。你可以改一段计算、从随机权重开始训练，再用同一批留出样本看这项改动带来了什么。
 
-[MiniInkling-2 循环训练手册](docs/models/miniinkling2.md) · [从一个实验开始](docs/guides/learning-path.md) · [模型结构](#模型家族) · [实验记录](docs/experiments.md) · [文档索引](docs/README.md)
+## 从 MiniInkling-2 开始
 
-**从共享层开始。** MiniInkling-2 的 159 万参数教学版可以在 CPU 上从零训练。点击手册里的 1、2、3 圈可以展开计算路径，再对照真实训练结果：在完整 WikiText-2 上，每个 UTF-8 字节的预测成本从 4.323 降到 2.727 bits。[交互手册](minifrontier/inference/web/handbook.html) · [训练与外部评测](docs/experiments/miniinkling2-training.md)
+一个词在模型里可以多次经过同一组层。159 万参数的教学版只有四个物理层，中间两层走三圈，所以每个词一共经历八次层计算。较大的 2,489 万参数版本也能在一张 RTX 3090 上训练：每批两条、每条 128 个位置时，进程实测占用约 1.27 GiB。[模型结构与配置](docs/models/miniinkling2.md) · [训练记录与验证曲线](docs/experiments/miniinkling2-training.md)
+
+在仓库根目录运行下面四行。第一次会下载固定版本的公开文本，后续训练可以离线。最后打开终端显示的地址，在检查点页面试一段文本续写；同一地址的 `/handbook` 可以切换圈数，查看同一组层如何重复计算。
+
+```bash
+uv sync --locked
+uv run minifrontier inkling2 prepare --public-sample --output outputs/inkling/data
+OMP_NUM_THREADS=2 uv run minifrontier inkling2 train --config configs/miniinkling2-teaching.json --data outputs/inkling/data --output outputs/inkling/run --device cpu --batch-size 2 --sequence-length 128 --steps 20 --checkpoint-every 10
+uv run minifrontier demo --root outputs/inkling --default-stage latest --device cpu
+```
+
+| 想亲手做什么 | 从哪里开始 |
+|---|---|
+| 搭建单卡模型、恢复训练、用自己的文本 | [MiniInkling-2 个人训练指南](docs/models/miniinkling2.md) |
+| 看循环结构图、读训练与评测对照 | [交互手册 HTML，下载后可离线打开](minifrontier/inference/web/handbook.html) |
+| 复核不同圈数和训练预算的实测差异 | [MiniInkling-2 实验记录](docs/experiments/miniinkling2-training.md) |
+| 训练图文模型，观察换图后回答是否变化 | [从一条样本追到一次回答](docs/guides/learning-path.md) |
 
 ## 快速开始
 

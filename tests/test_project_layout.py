@@ -76,6 +76,7 @@ def test_repository_has_only_current_model_packages():
         "miniqwen4.json",
         "miniinkling2.json",
         "miniinkling2-teaching.json",
+        "miniinkling2-24m.json",
         "minikimik3.json",
         "minideepseekv4.json",
         "minideepseekv41.json",

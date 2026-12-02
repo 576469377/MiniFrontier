@@ -1,11 +1,15 @@
-# 当前执行计划
+# 当前实验取舍
 
-六个模型版本预训练的阶段、预算、数据与后续安排统一维护在 **[MiniFrontier 预训练主计划](../pretraining-plan.md)**。
+截至 2026-12-03，个人训练路线集中在 MiniInkling-2。第一步是在 CPU 上训练一份可生成文本的检查点，第二步是用单张消费级显卡复现实验，第三步是在未参与训练的中英文句子上核对变化。[个人训练指南](../models/miniinkling2.md) · [运行与评测记录](miniinkling2-training.md)
 
-本页保留旧链接的兼容入口，不维护第二份计划。机器可读模板见 [configs/experiments.json](../../configs/experiments.json)；具体运行使用各自冻结的配置快照。
+| 项目 | 本轮安排 | 它能回答什么 |
+|---|---|---|
+| 159 万参数，单圈与三圈教学版 | 完成相同预算的训练，复用同一分词器与评分方法 | 在相同参数量和训练样本数下，多两圈计算怎样影响文本预测与语法偏好？ |
+| 2,489 万参数，4,096 词表 | 保留单卡终点，做外部基准与中文分项分析 | 一张消费级显卡能否恢复这份权重？训练改善了哪类语言现象？ |
+| 3,303 万参数，20,000 词表 | 沿用原课程和优化器，验证单卡梯度累积与滚动恢复 | 增大全局批量后，个人显卡怎样分批反传并保留原训练进度？ |
+| 四色识别、人工换图、短答补训 | 留作既有教程与故障复盘，本轮停止追加预算 | 换图对照已经暴露了颜色捷径；短答补训后独立面板 3/48 答对、47/48 能自行终止，可用来区分这两种能力。[历史结果](../guides/learning-path.md) |
+| 其他六个模型的原阶段 | 保留分词器、阶段与恢复点，暂停调度 | 要研究视觉或长上下文时，可以直接回到对应的源代码和已有课程。[恢复点清单](miniinkling2-training.md#原有六个基座) |
 
-阶段衔接与数据供给见主计划的[当前任务](../pretraining-plan.md#execution)与[数据](../pretraining-plan.md#data)。新增 V4.1 / MF1.1 的结构取舍和独立训练安排见[联合方案](../training-strategies/2026-09-14/07-v41-mf11-implementation-and-training.md)。
+固定文本和种子后，平均验证损失用于检查训练是否学习。WikiText-2 的 bits/byte 衡量独立英语文章上的预测成本，BLiMP 与中文最小句对用来检查具体语法现象。比较不同词表时使用 bits/byte；比较单圈与三圈时同时给出每个 token 的层调用次数，读者可以看到额外的计算代价。
 
-执行优化与阶段接续见[审计记录](../audits/training-infrastructure.md)，原四模型固定权重的生成结果见[9 月 14 日检查点诊断](checkpoint-diagnostics-2026-09-14/README.md)。两类检查分别说明性能和生成问题，均不代表完整能力验收。
-
-原四模型在 2026-09-12 的数据补充、采样比例及准备计数保留在[当日快照](2026-09-10-pretraining-cutover/next-phase-preparation-2026-09-12.json)。
+原有六个基座的阶段预算、数据与转换要求保存在[基础预训练计划](../pretraining-plan.md)，运行模板见 [configs/experiments.json](../../configs/experiments.json)。历史证据包括[执行审计](../audits/training-infrastructure.md)、[固定权重诊断](checkpoint-diagnostics-2026-09-14/README.md)和[数据准备快照](2026-09-10-pretraining-cutover/next-phase-preparation-2026-09-12.json)。

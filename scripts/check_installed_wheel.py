@@ -65,6 +65,8 @@ def main():
 
     assets = files("minifrontier.inference").joinpath("web")
     assert (config_root / "miniinkling2-teaching.json").is_file()
+    reference = json.loads((config_root / "miniinkling2-24m.json").read_text())
+    assert reference["vocab_size"] == 4096 and reference["num_hidden_layers"] == 12
     assert "MiniInkling-2" in assets.joinpath("handbook.html").read_text(encoding="utf-8")
     assert files("minifrontier.models.miniinkling2").joinpath("SOURCES.md").is_file()
     stylesheet = assets.joinpath("demo.css").read_text(encoding="utf-8")

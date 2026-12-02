@@ -4,13 +4,14 @@ MiniInkling-2 用较小的 PyTorch 模型实现 Inkling 2 Mini 的深度循环�
 
 ## 从一次前向看结构
 
-| 配置 | 前置层 | 共享中间层 × 圈数 | 输出层 | 每个 token 的层调用次数 |
-|---|---:|---:|---:|---:|
-| 上游 Inkling 2 Mini | 6 | 12 × 3 | 6 | 48 |
-| [本地参考配置](../../configs/miniinkling2.json) | 3 | 6 × 3 | 3 | 24 |
-| [本地教学配置](../../configs/miniinkling2-teaching.json) | 1 | 2 × 3 | 1 | 8 |
+| 配置 | 文本参数 | 词表 | 前置层 + 共享中间层 × 圈数 + 输出层 | 每个 token 的层调用次数 |
+|---|---:|---:|---|---:|
+| 上游 Inkling 2 Mini | 见上游模型卡 | 上游词表 | 6 + 12 × 3 + 6 | 48 |
+| [教学版](../../configs/miniinkling2-teaching.json) | 1,589,952 | 4,096 | 1 + 2 × 3 + 1 | 8 |
+| [单卡 12 层版](../../configs/miniinkling2-24m.json) | 24,889,600 | 4,096 | 3 + 6 × 3 + 3 | 24 |
+| [完整参考配置](../../configs/miniinkling2.json) | 33,032,448 | 20,000 | 3 + 6 × 3 + 3 | 24 |
 
-参考配置有 33,032,448 个文本参数，使用 20,000 词表。本轮先在两张共用显卡上把词表缩为 4,096，训练了 24,889,600 参数的 12 层版。后来新增三张空闲显卡，用默认 20,000 词表训练完整的 33,032,448 参数版本。教学配置使用 4,096 词表、宽度 96、四个物理层，共 1,589,952 个文本参数。两份配置均从随机权重开始。训练中可以保留同一组权重并展开三圈，每圈的中间激活仍然消耗显存。
+三份本地配置都能从随机权重开始。教学版适合跟读一次前向；两个 12 层版有相同的计算路径，词表大小改变了输入嵌入和输出层的参数量。增加圈数会多做前向与反向计算，各圈的激活也会占用显存。
 
 在前向中找到 `run_layers`。先把前置层的结果保存下来，每一圈从这个结果进入中间块。第二、三圈另外读取上一圈中间块的输出，分别送给 Q、K、V 和专家网络的消息门。生成时每次访问中间层都有单独的键值和卷积状态。用同一段文本比较整段前向和逐词前向，是检查缓存是否串圈的一种办法。[循环与消息门](../../minifrontier/models/miniinkling2/modeling.py) · [缓存](../../minifrontier/models/miniinkling2/cache.py) · [验证用例](../../tests/test_miniinkling2.py)
 
@@ -40,6 +41,19 @@ uv run minifrontier demo --root outputs/inkling-public --default-stage latest
 ```
 
 打开终端显示的地址，可以查看当前权重和生成记录。同一地址的 `/handbook` 提供交互式结构图；也可以直接在浏览器打开仓库中的 [handbook.html](../../minifrontier/inference/web/handbook.html)。
+
+### 在一张消费级显卡上运行 12 层版
+
+复用上面准备好的 4,096 词表数据，换一个训练目录。下面的例子从随机权重更新 64 步，在第 32、64 步各保存一次。相同形状的正式单卡续训在 RTX 3090 上观测到约 1.27 GiB 进程显存；不同 PyTorch、CUDA 环境和序列长度会改变这个数。
+
+```bash
+uv run minifrontier inkling2 train --config configs/miniinkling2-24m.json \
+  --data outputs/inkling-public/data --output outputs/inkling-public/run-24m \
+  --device cuda --precision bf16 --batch-size 2 --sequence-length 128 \
+  --steps 64 --checkpoint-every 32
+```
+
+继续训练时保留本条命令的配置、词表和批量，例如把目标步数改为 128 并添加 `--resume`。若想尝试 3,303 万参数配置，先用 `prepare --vocab-size 20000` 在新目录准备与它匹配的词表和数据。实际词表大小以 `manifest.json` 中的 `tokenizer.vocab_size` 为准。
 
 ## 在外部句子上评分
 
