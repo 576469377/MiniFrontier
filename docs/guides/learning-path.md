@@ -15,7 +15,7 @@
 | 本次训练实际更新了几次 | `sft/status.json` 和 `sft/metrics.jsonl` |
 | 检查点在验证集上的指标怎样 | `sft/evaluation.json` |
 
-这些路径都相对 `outputs/mf1-quickstart/`。这个微型权重适合追踪数据流；要研究训练预算和能力的关系，可以接着看同架构[固定留出集实验](../experiments/mf1-reference-v2/README.md)。
+这些路径都相对 `outputs/mf1-quickstart/`。这个微型权重适合追踪数据流；要研究训练预算和能力的关系，可以接着看同架构[固定留出集实验](../archive/experiments/mf1-reference-v2/README.md)。
 
 ## 训练时究竟要预测哪些 token
 
@@ -140,4 +140,4 @@ V4.1 取第 11,946 步的文本父权重，MiniMind 取官方 64M `pretrain_768`
 |---|---|
 | 比较六个模型的层序、视觉初始化与训练阶段 | [模型目录](../README.md#模型结构与阅读顺序) · [视觉配方](visual-recipes.md) |
 | 接入自己的训练数据并划分训练与验证集 | [数据来源](data-sources.md) · [MF1 全流程](minifrontier1.md) |
-| 复查真实实验中失效的设计和对照条件 | [实验记录](../experiments.md) · [生成诊断](../experiments/checkpoint-diagnostics-2026-09-14/README.md) |
+| 复查真实实验中失效的设计和对照条件 | [实验记录](../experiments.md) · [生成诊断](../archive/experiments/checkpoint-diagnostics-2026-09-14/README.md) |

@@ -120,9 +120,9 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
 
 ## 实现、验证与训练状态
 
-D1/D2/D4/D5 合计 **2.5B 主 CE**，D3 索引器 input 单独计量。完成文本模型后再推进 Vision-Exp、多模态训练、SFT/QAT、12 教师的全词表反向 KL 蒸馏及 DSpark。阶段进度见[预训练计划](../pretraining-plan.md)，配方依据见[工作参数](../experiments/2026-09-10-pretraining-cutover/working-recipes.md)。
+D1/D2/D4/D5 合计 **2.5B 主 CE**，D3 索引器 input 单独计量。完成文本模型后再推进 Vision-Exp、多模态训练、SFT/QAT、12 教师的全词表反向 KL 蒸馏及 DSpark。阶段进度见[预训练计划](../pretraining-plan.md)，配方依据见[工作参数](../archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md)。
 
-已有检查覆盖非量化专家与 Compressor 来源对照、mHC、因果性和梯度、Muon/QAT 仿真、索引器冻结、缓存、Vision-Exp 和 DSpark，详见[实现审计](../audits/strategy-implementation-v2.md)；尚无官方整模型数值 oracle。完整训练、独立能力评估与草稿速度测量尚未完成。
+已有检查覆盖非量化专家与 Compressor 来源对照、mHC、因果性和梯度、Muon/QAT 仿真、索引器冻结、缓存、Vision-Exp 和 DSpark，详见[实现审计](../archive/audits/strategy-implementation-v2.md)；尚无官方整模型数值 oracle。完整训练、独立能力评估与草稿速度测量尚未完成。
 
 ## 对照源码阅读
 
@@ -138,6 +138,6 @@ D1/D2/D4/D5 合计 **2.5B 主 CE**，D3 索引器 input 单独计量。完成文
 
 ## 使用与边界
 
-[训练与恢复](../guides/training.md) · [后训练](../guides/posttraining-adaptation.md) · [草稿训练与推理](../guides/draft-adaptation.md) · [历史文本版本](../legacy/minideepseekv4-text-v1.md) · [早期失败复盘](../training-failure-v1.md)
+[训练与恢复](../guides/training.md) · [后训练](../guides/posttraining-adaptation.md) · [草稿训练与推理](../guides/draft-adaptation.md) · [历史文本版本](../archive/legacy/minideepseekv4-text-v1.md) · [早期失败复盘](../archive/legacy/training-failure-v1.md)
 
 文本和 Vision-Exp 来源组件保留 [MIT 许可](../../LICENSES/MIT-DeepSeek.txt)，组件范围见[第三方说明](../../THIRD_PARTY_NOTICES.md)。

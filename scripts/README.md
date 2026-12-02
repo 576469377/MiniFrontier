@@ -2,7 +2,7 @@
 
 本目录提供 Git checkout 中的观测、调度、诊断和开发工具，命令在仓库根目录执行。日常训练与推理使用 CLI，见[MF1 指南](../docs/guides/minifrontier1.md)、[来源模型最小示例](../docs/guides/quickstart.md)及 [V4.1 模型页](../docs/models/minideepseekv41.md)；wheel 的支持范围见[版本说明](../docs/releases/v0.1.0.md#分发支持范围)。
 
-[返回文档导航](../docs/README.md) · [实验管理](../docs/operations/experiment-management.md) · [当前训练计划](../docs/pretraining-plan.md)
+[返回文档导航](../docs/README.md) · [实验管理](../docs/operations/experiment-management.md) · [当前实验安排](../docs/experiments/current-plan.md)
 
 ## 当前运行与维护
 
@@ -28,8 +28,8 @@
 | 用途 | 脚本与记录 |
 |---|---|
 | MF1 完整配置资源短测 | [`profile_mf1.py`](profile_mf1.py) |
-| MF1 词表、机制数据与学习试验 | [`prepare_mf1_mechanism_data.py`](prepare_mf1_mechanism_data.py)、[`run_mf1_trial.py`](run_mf1_trial.py)；见[机制试验](../docs/experiments/mf1-gpu-mechanism-v1/README.md) |
-| MF1 语言诊断与生成检查 | [`prepare_mf1_language_data.py`](prepare_mf1_language_data.py)、[`check_mf1_language.py`](check_mf1_language.py)；见[语言诊断](../docs/experiments/mf1-language-performance-v1/README.md) |
+| MF1 词表、机制数据与学习试验 | [`prepare_mf1_mechanism_data.py`](prepare_mf1_mechanism_data.py)、[`run_mf1_trial.py`](run_mf1_trial.py)；见[机制试验](../docs/archive/experiments/mf1-gpu-mechanism-v1/README.md) |
+| MF1 语言诊断与生成检查 | [`prepare_mf1_language_data.py`](prepare_mf1_language_data.py)、[`check_mf1_language.py`](check_mf1_language.py)；见[语言诊断](../docs/archive/experiments/mf1-language-performance-v1/README.md) |
 | MF1 microbatch、长度和模态性能 | [`benchmark_mf1.py`](benchmark_mf1.py) |
 | 来源模型容量与机制 | [`accept_miniqwen4_capacity.py`](accept_miniqwen4_capacity.py)、[`launch_strategy_diagnostics.py`](launch_strategy_diagnostics.py) |
 | 来源模型配方与历史调度 | [`run_recipe_pilot.py`](run_recipe_pilot.py)、[`run_single_gpu_queue.py`](run_single_gpu_queue.py)、[`run_shared_gpu_queue.py`](run_shared_gpu_queue.py)、[`run_shared_gpu_trial.py`](run_shared_gpu_trial.py) |
@@ -38,7 +38,7 @@
 | 专家执行性能 | [`benchmark_expert_execution.py`](benchmark_expert_execution.py) |
 | educational-v1 启动器 | [`launch_training.py`](launch_training.py)，保留兼容与复盘 |
 
-旧 single/shared 调度器用于历史复现及共用检查函数，新队列使用独占入口。历史设备与命令见[工作站记录](../docs/operations/local-training.md)。
+旧 single/shared 调度器用于历史复现及共用检查函数，新队列使用独占入口。历史设备与命令见[工作站记录](../docs/archive/operations/local-training.md)。
 
 ## 开发与分发维护
 

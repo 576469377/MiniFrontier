@@ -13,7 +13,7 @@ Write documentation for a reader using a fresh clone. Explain the operation, exp
 ## Repository layout
 
 - Put model structures in `models/<model>/` and their data, training, evaluation or inference logic in the corresponding functional directories. Commands and browser handlers call those modules.
-- Put reusable instructions in `docs/guides/`, model explanations in `docs/models/`, and dated numeric results in `docs/experiments/`. See the [extension rules](docs/architecture.md#扩展与迁移约定).
+- Put reusable instructions in `docs/guides/`, model explanations in `docs/models/`, and current numeric results in `docs/experiments/`. Completed historical runs and audits belong in [the archive](docs/archive/README.md). See the [extension rules](docs/architecture.md#扩展与迁移约定).
 - Maintain current training arrangements in `docs/pretraining-plan.md`. Link to the canonical page instead of copying budgets, commands or status into parallel plans. Keep existing public links working when moving a page.
 - Preserve frozen strategy documents and historical measurements. Amend a plan through a new version; do not modify source checkouts or directories used by active training jobs.
 - Keep raw datasets, weights, credentials and complete runtime outputs out of commits and packages. Review public experiment excerpts for sample content and machine identifiers.

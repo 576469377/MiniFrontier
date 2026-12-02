@@ -1,6 +1,6 @@
 # 实验登记、调度与归档
 
-执行安排见[预训练主计划](../pretraining-plan.md)，公开结果见[实验索引](../experiments.md)。`configs/experiments.json` 登记比较组与运行目录；各机器的队列计划保存实际命令、输入身份和资源约束。
+本轮安排见[当前实验取舍](../experiments/current-plan.md)，六个早期基座的课程各自保存在[预训练计划](../pretraining-plan.md)。查看已测结果或原始计数，可从[实验索引](../experiments.md)进入。`configs/experiments.json` 登记比较组与运行目录；各机器的队列计划保存实际命令、输入身份和资源约束。
 
 每次运行以主机标签和相对输出目录生成稳定的 `exp-*` 编号。父试验、实际训练阶段及合成测速分别登记；它们可以属于同一个比较组，台账条数不等于 GPU 任务数。台账自动读取原始运行记录，更新时不会启动训练或修改配方。
 
@@ -24,15 +24,15 @@ MF1 的 `budget_complete_unqualified` 在进程已退出且阶段 token 达到�
 
 已绑定源码的训练切换执行后端时，使用新的干净源码副本，从包含模型、优化器、RNG 和采样器状态的完整检查点续训。保存 `execution_only_resume` 证据，说明计算配方未变，记录数值对照、源码身份和恢复步数；不要改写运行中的冻结源码。
 
-`MINIFRONTIER_CE_CHUNK_SIZE` 控制完整词表损失的位置分块，默认 128；`MINIFRONTIER_MF_DENSE_PREFILL=trimmed` 启用 MF 稠密注意力的不可见键裁剪，默认 `reference`。DeepSeek 的 `MINIFRONTIER_SPARSE_ATTENTION_BACKEND=chunked` 是省显存选项，本次实测较慢，正式训练继续用 `reference`。选项不自动沿用到新阶段，发布后继任务时应依据对应配置的测量结果记录选择，见[执行对照](../audits/training-infrastructure.md#2026-09-15-执行算子复核)。
+`MINIFRONTIER_CE_CHUNK_SIZE` 控制完整词表损失的位置分块，默认 128；`MINIFRONTIER_MF_DENSE_PREFILL=trimmed` 启用 MF 稠密注意力的不可见键裁剪，默认 `reference`。DeepSeek 的 `MINIFRONTIER_SPARSE_ATTENTION_BACKEND=chunked` 是省显存选项，本次实测较慢，正式训练继续用 `reference`。选项不自动沿用到新阶段，发布后继任务时应依据对应配置的测量结果记录选择，见[执行对照](../archive/audits/training-infrastructure.md#2026-09-15-执行算子复核)。
 
-MiniQwen 的 `MINIFRONTIER_QWEN_EXPERT_BACKEND=loop|batched` 选择逐专家或按专家负载分桶的批量计算，保留路由规则、参数布局和加权精度；未设置时沿用模型配置。分桶不丢弃 token，重复专家路由回退到循环实现。GEMM 分组存在浮点舍入差异，数值与完整窗口对照见[后续复核](../audits/training-infrastructure.md#2026-09-15-完整窗口与候选复核)。
+MiniQwen 的 `MINIFRONTIER_QWEN_EXPERT_BACKEND=loop|batched` 选择逐专家或按专家负载分桶的批量计算，保留路由规则、参数布局和加权精度；未设置时沿用模型配置。分桶不丢弃 token，重复专家路由回退到循环实现。GEMM 分组存在浮点舍入差异，数值与完整窗口对照见[后续复核](../archive/audits/training-infrastructure.md#2026-09-15-完整窗口与候选复核)。
 
 重复刷新受文件锁保护。台账包含来源模型、MF1、历史诊断、本机队列及已经同步的远端记录；不会扫描实验代码目录。迁移后遗留的空白等待记录合并到实际远端运行，已产生结果的独立运行保留各自编号。缺少完成证据或记录过期时显示 `unverified` / `unverified_stale`，不能根据目录存在推断正在训练。
 
 ## TensorBoard
 
-各模型统一使用 `train / eval / perf`。训练计数与验证分母分开，常规和阶段末验证分别显示。启动、QK 裁剪及缓存回收等事件保留在 JSONL，不重复画成训练曲线；具体指标见[展示说明](../audits/training-infrastructure.md#tensorboard-展示)。
+各模型统一使用 `train / eval / perf`。训练计数与验证分母分开，常规和阶段末验证分别显示。启动、QK 裁剪及缓存回收等事件保留在 JSONL，不重复画成训练曲线；具体指标见[展示说明](../archive/audits/training-infrastructure.md#tensorboard-展示)。
 
 CE 训练统一展示 `perf/ce_per_second`；`perf/input_per_second` 取原记录，或由本步实际 input 数除以耗时计算。训练 CE/input 计数和验证 CE 分母分别对齐。索引器、偏好与 rollout 的吞吐保留原分母，模型未记录的学习率或专有指标不补造。正式看板排除失败运行，失败原因和原日志仍留在实验档案。
 
@@ -113,7 +113,7 @@ Linux 事件模式等待文件写入，`--interval` 合并短时间内的更新�
 
 ## 历史 batch 筛选与当前训练计划
 
-当前工作参数见[执行配方](../experiments/2026-09-10-pretraining-cutover/working-recipes.md)。早期 batch 扫描和停止原因保存在[边界与重排记录](../experiments/2026-09-10-batch-frontier/README.md)。
+当前工作参数见[执行配方](../archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md)。早期 batch 扫描和停止原因保存在[边界与重排记录](../archive/experiments/2026-09-10-batch-frontier/README.md)。
 
 在队列目录放置 `dispatch-pause.json` 可阻止支持该功能的控制器派发新任务，已有 worker 继续运行。旧冻结控制器需核对身份后停止控制器并保留 worker。恢复时使用符合当前安排的计划，保留此前的暂停与停止记录。
 
@@ -149,4 +149,4 @@ python scripts/pretraining_data_events.py run --plan /absolute/path/plan.json
 
 服务状态记录在控制目录的 `run.json`；`actions/` 先保存执行意图再运行回调，同一个完成事件不会因重连或重启而重复启动任务。中断时留下的执行意图需要核对，不能直接删除后重跑。`completion-results/` 是当前部署回调的结果，`needs_attention` 汇总待处理项。连接中断或监听失败会停止控制服务并记录原因，生产任务继续保留自己的记录；脚本不重试生产任务、不分配 GPU、不自动授予数据准入。停止服务只终止它启动的监听器。
 
-2026-09-11 的数据准备使用该入口替代定时刷新，部署与失败处置见[启动档案](../experiments/2026-09-10-pretraining-cutover/execution.md)。当前任务状态从相应控制目录读取；主机地址、原始样本和回调实例留在被忽略的 `outputs/`。
+2026-09-11 的数据准备使用该入口替代定时刷新，部署与失败处置见[启动档案](../archive/experiments/2026-09-10-pretraining-cutover/execution.md)。当前任务状态从相应控制目录读取；主机地址、原始样本和回调实例留在被忽略的 `outputs/`。

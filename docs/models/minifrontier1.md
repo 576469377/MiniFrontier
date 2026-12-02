@@ -175,13 +175,13 @@ MTP 的 QSA-MLA 固定使用稠密因果注意力，不带索引器；其中的�
 | `dense_distill` | 保持稠密教师注意力，仅索引器参数可训练 | 索引器蒸馏损失，冻结其余参数 |
 | `sparse_cpt` | CSA 和 QSA-MLA 启用索引选择，KDA 不变 | 文本 CE + 索引器辅助目标 + MTP |
 
-默认稀疏训练损失为 `L_CE + 0.01×L_indexer + 0.1×L_MTP`；稠密预训练省略索引器项，索引器蒸馏只用 `L_indexer`。各项按自身有效位置归一化。阶段预算与学习率见[预训练计划](../pretraining-plan.md)和[工作配方](../experiments/2026-09-10-pretraining-cutover/working-recipes.md)。
+默认稀疏训练损失为 `L_CE + 0.01×L_indexer + 0.1×L_MTP`；稠密预训练省略索引器项，索引器蒸馏只用 `L_indexer`。各项按自身有效位置归一化。阶段预算与学习率见[预训练计划](../pretraining-plan.md)和[工作配方](../archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md)。
 
 ## 实现、实验与能力状态
 
 正式训练采用冻结的 32K tokenizer，完整主预算为 **3B CE**。阶段进度与数据依赖见[预训练计划](../pretraining-plan.md)。完整语言、多模态和工具能力尚未通过独立评估。
 
-已有 CPU 模块、融合前后向、缓存和恢复检查，以及完整配置的 CUDA 文本/图像/视频短程更新检查。两组各 500K CE 的机制实验显示色块媒体依赖有所改善，基础文字问答仍未通过。范围和结果见[实现记录](../audits/minifrontier1-implementation.md)、[语言诊断](../experiments/mf1-language-performance-v1/README.md)与[执行性能报告](../audits/minifrontier1-execution-performance.md)；融合架构相对来源模型的效果仍待对照实验。
+已有 CPU 模块、融合前后向、缓存和恢复检查，以及完整配置的 CUDA 文本/图像/视频短程更新检查。两组各 500K CE 的机制实验显示色块媒体依赖有所改善，基础文字问答仍未通过。范围和结果见[实现记录](../archive/audits/minifrontier1-implementation.md)、[语言诊断](../archive/experiments/mf1-language-performance-v1/README.md)与[执行性能报告](../archive/audits/minifrontier1-execution-performance.md)；融合架构相对来源模型的效果仍待对照实验。
 
 ## 源码与来源
 

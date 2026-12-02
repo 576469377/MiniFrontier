@@ -2,21 +2,20 @@
 
 首次阅读可从[一条样本到一次回答](guides/learning-path.md)入手，在 CPU 上跑通 MF1.0，随后比较训练前缀、助手标签和模型的实际生成。
 
-[项目首页](../README.md) · [预训练主计划](pretraining-plan.md) · [实验结果](experiments.md) · [发布范围](releases/v0.1.0.md)
+[项目首页](../README.md) · [模型结构与配图](#模型结构与阅读顺序) · [实验结果](experiments.md) · [历史档案](archive/README.md)
 
 ## 开始实践
 
 | 需要做什么 | 入口 |
 |---|---|
+| 在 CPU 或单卡上训练循环模型，比较一圈与三圈 | [MiniInkling-2 训练指南](models/miniinkling2.md) · [实验结果](experiments.md) |
 | 使用 MF1.0 / MF1.1 的数据、训练、恢复和生成入口 | [MF1 操作指南](guides/minifrontier1.md) |
 | 了解 V4.1 / MF1.1 的结构、配置和版本关系 | [V4.1 模型页](models/minideepseekv41.md)、[MF1.1 模型页](models/minifrontier11.md)、[联合方案](training-strategies/2026-09-14/07-v41-mf11-implementation-and-training.md) |
 | 了解实际使用的数据、处理方法和数据许可 | [数据来源说明](guides/data-sources.md) |
 | 运行 Kimi、Qwen、DeepSeek-V4 的离线 CPU / 3090 示例 | [来源模型最小示例](guides/quickstart.md) |
 | 查看来源模型训练及按版本说明的后训练、草稿流程 | [训练](guides/training.md)、[后训练](guides/posttraining-adaptation.md)、[草稿](guides/draft-adaptation.md) |
 | 在浏览器中比较各版本的实验检查点 | [实验 Demo](guides/demo-experiments.md) |
-| 查看六模型当前阶段、恢复状态与历史曲线 | [预训练主计划](pretraining-plan.md#execution)、[实验索引](experiments.md)、[实验管理](operations/experiment-management.md) |
-| 复查固定检查点的重复生成与采样对照 | [9 月 14 日诊断报告](experiments/checkpoint-diagnostics-2026-09-14/README.md)，覆盖原四模型 |
-| 核对执行优化的数值差异与性能测量范围 | [执行审计](audits/training-infrastructure.md#2026-09-15-完整窗口与候选复核) |
+| 查阅旧课程的阶段、运行和检查点 | [六模型阶段计划](pretraining-plan.md) · [历史实验与核查](archive/README.md) |
 | 参与代码开发或了解分发范围 | [架构与目录](architecture.md)、[贡献指南](../CONTRIBUTING.md)、[研究预览范围](releases/v0.1.0.md) |
 
 ## 模型结构与阅读顺序
@@ -50,13 +49,11 @@
 |---|---|
 | [guides/](guides/README.md) | 安装、数据、训练、评估和推理步骤 |
 | [models/](models) | 七个版本的结构图、模块计算、来源与能力状态 |
-| [training-strategies/](training-strategies/README.md) | 按日期保存的研究方案及现行安排的差异 |
-| [experiments/](experiments.md) | 实验条件、指标、曲线和结论；不包含权重与原始语料 |
-| [audits/](audits/README.md) | 实现检查、数值对照和历史审计 |
-| [operations/](operations/experiment-management.md) | 实验登记、资源调度、存储和监控；历史机器安排单列 |
+| [experiments/](experiments.md) | 当前实验的方法、结果、曲线及复现材料 |
+| [assets/](assets/README.md) | 原创项目封面、各模型结构图和有出处的报告配图 |
+| [operations/](operations/experiment-management.md) | 在本地登记、训练、恢复、监控与处理产物 |
+| [training-strategies/](training-strategies/README.md) | 固定版本的训练方案，训练器核对其内容校验值 |
 | [releases/](releases/v0.1.0.md) | 软件分发范围与发布准备 |
-| [legacy/](legacy) | 历史设计、旧接口和失败对照 |
-
-旧的根层指南保留跳转链接。研究方案原文和上游源码快照保留固定内容；执行安排的变化写入主计划，实验更正写在对应报告内。历史设计见 [legacy/](legacy)，早期问题见[项目审查](project-review.md)与[训练失败复盘](training-failure-v1.md)。
+| [archive/](archive/README.md) | 旧运行快照、性能审计、调度清理记录及早期设计 |
 
 文档修改与开发检查见[贡献指南](../CONTRIBUTING.md)；图示文件及来源见[素材索引](assets/README.md)。

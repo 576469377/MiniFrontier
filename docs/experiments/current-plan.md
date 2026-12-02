@@ -12,4 +12,4 @@
 
 固定文本和种子后，平均验证损失用于检查训练是否学习。WikiText-2 的 bits/byte 衡量独立英语文章上的预测成本，BLiMP 与 [SLING 普通话最小句对](miniinkling2-chinese.md)用来检查具体语法现象。比较不同词表时使用 bits/byte；比较单圈与三圈时同时给出每个 token 的层调用次数，读者可以看到额外的计算代价。
 
-原有六个基座的阶段预算、数据与转换要求保存在[基础预训练计划](../pretraining-plan.md)，运行模板见 [configs/experiments.json](../../configs/experiments.json)。历史证据包括[执行审计](../audits/training-infrastructure.md)、[固定权重诊断](checkpoint-diagnostics-2026-09-14/README.md)和[数据准备快照](2026-09-10-pretraining-cutover/next-phase-preparation-2026-09-12.json)。
+原有六个基座的阶段预算、数据与转换要求保存在[基础预训练计划](../pretraining-plan.md)，运行模板见 [configs/experiments.json](../../configs/experiments.json)。历史证据包括[执行审计](../archive/audits/training-infrastructure.md)、[固定权重诊断](../archive/experiments/checkpoint-diagnostics-2026-09-14/README.md)和[数据准备快照](../archive/experiments/2026-09-10-pretraining-cutover/next-phase-preparation-2026-09-12.json)。

@@ -2,12 +2,13 @@
 
 按[学习路线](learning-path.md)运行 CPU 示例、检查 token，再做同题换图实验。选择模型后，可以从下面的入口接入自己的数据。
 
-[返回文档导航](../README.md) · [安装与首页示例](../../README.md#快速开始) · [当前训练计划](../pretraining-plan.md)
+[返回文档导航](../README.md) · [安装与首页示例](../../README.md#快速开始) · [当前实验安排](../experiments/current-plan.md)
 
 ## 选择模型入口
 
 | 任务 | 指南 |
 |---|---|
+| 从零训练 MiniInkling-2，恢复并测量共享层多次迭代的结果 | [个人训练与评测](../models/miniinkling2.md) |
 | 使用 MF1.0 / MF1.1：版本选择、数据、训练、评估、导出与多媒体 Demo | [MF1 全流程](minifrontier1.md) |
 | 使用 Kimi、Qwen、DeepSeek-V4：离线 CPU / 单卡示例 | [来源模型最小示例](quickstart.md) |
 | 训练 DeepSeek-V4.1 的语言主干与视觉塔 | [模型结构](../models/minideepseekv41.md) · [从图文对比到主干预训练](v41-vision-curriculum.md) |

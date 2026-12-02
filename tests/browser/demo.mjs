@@ -15,6 +15,8 @@ const browser = process.env.DEMO_CHROMIUM;
 assert(browser && existsSync(browser), "Set DEMO_CHROMIUM to an existing Chromium/headless-shell executable (Node 22+).");
 const temp = await mkdtemp(join(tmpdir(), "minifrontier-demo-browser-"));
 let child, socket;
+let checkingOfflineHandbook = false;
+const handbookRequests = [];
 const failures = [], requests = new Map();
 let sequence = 0;
 const screenshotDir = process.env.DEMO_SCREENSHOTS;
@@ -126,10 +128,15 @@ try {
   socket.addEventListener("message", event => {
     const data = JSON.parse(event.data);
     if (data.id && requests.has(data.id)) { const pending = requests.get(data.id); requests.delete(data.id); data.error ? pending.reject(Error(JSON.stringify(data.error))) : pending.resolve(data.result); }
+    if (checkingOfflineHandbook && data.method === "Network.requestWillBeSent" && /^https?:/.test(data.params.request.url)) {
+      handbookRequests.push(data.params.request.url);
+    }
     if (data.method === "Runtime.exceptionThrown") failures.push(data.params.exceptionDetails.text);
   });
   await cdp("Page.enable"); await cdp("Runtime.enable");
   await cdp("Page.addScriptToEvaluateOnNewDocument", {source: "(" + installMock.toString() + ")(" + JSON.stringify(fixtures) + ")"});
+  await cdp("Network.enable");
+  checkingOfflineHandbook = true;
   await navigate("handbook");
   assert.equal(await evaluate("document.getElementById('demo-link').getAttribute('href')"), "#open-workbench");
   assert.equal(await evaluate("document.getElementById('visits').textContent"), "4 个物理层，共调用 8 次");
@@ -139,6 +146,13 @@ try {
   await evaluate("document.querySelector('[data-passes=\"2\"]').click()");
   assert.equal(await evaluate("document.getElementById('visits').textContent"), "24 个物理层，共调用 36 次");
   await screenshot("handbook-mobile", 360, 800);
+  assert.equal(await evaluate("document.getElementById('toc').open"), false);
+  await evaluate("document.querySelector('#toc summary').focus()");
+  await cdp("Input.dispatchKeyEvent", {type: "keyDown", key: "Enter", code: "Enter", text: "\r", unmodifiedText: "\r", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13});
+  await cdp("Input.dispatchKeyEvent", {type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13});
+  await until("document.getElementById('toc').open");
+  await evaluate("document.querySelector('.contents a').click()");
+  assert.equal(await evaluate("document.getElementById('toc').open"), false);
   await evaluate("document.querySelector('[data-device=\"gpu\"]').click()");
   assert(await evaluate("document.getElementById('train-code').textContent.includes('configs/miniinkling2-24m.json') && document.getElementById('resume-code').textContent.includes('--resume')"));
   await evaluate("document.querySelector('[data-report=\"teaching\"]').click()");
@@ -150,6 +164,8 @@ try {
   await evaluate("document.getElementById('loss-step').value = 1; document.getElementById('loss-step').dispatchEvent(new Event('input'))");
   assert.equal(await evaluate("document.getElementById('loss-step-label').textContent"), "第 250 步");
   assert(await evaluate("document.getElementById('loss-values').textContent.includes('+0.00779')"));
+  checkingOfflineHandbook = false;
+  assert.deepEqual(handbookRequests, [], "Opening and operating the offline handbook must not fetch network assets");
   await navigate("checkpoint");
   await until("document.querySelectorAll('.run-card').length === 7 && !document.getElementById('send').disabled");
   assert.equal(await evaluate("document.getElementById('stage').value"), "formal");

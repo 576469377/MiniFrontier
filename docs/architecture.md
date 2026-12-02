@@ -1,6 +1,6 @@
 # 架构与目录
 
-MiniFrontier 按模型、数据、训练、评估和推理划分代码。当前七个模型版本由 [models/factory.py](../minifrontier/models/factory.py) 统一构造，分别放在七个独立模型目录中。MF1.0 与 MF1.1 各自维护配置、计算层、媒体处理和缓存。[configs/models.json](../configs/models.json) 记录入口与能力字段；实际训练进度见[预训练主计划](pretraining-plan.md)。
+MiniFrontier 按模型、数据、训练、评估和推理划分代码。当前七个模型版本由 [models/factory.py](../minifrontier/models/factory.py) 统一构造，分别放在七个独立模型目录中。MF1.0 与 MF1.1 各自维护配置、计算层、媒体处理和缓存。[configs/models.json](../configs/models.json) 记录入口与能力字段；本轮训练结果与可恢复的检查点见[实验结果](experiments.md)。
 
 ## 模型与流程
 
@@ -24,7 +24,7 @@ MiniFrontier 按模型、数据、训练、评估和推理划分代码。当前�
 | `configs/minifrontier1/` | 融合配置、各阶段预算、数据/教师/评测规则及来源映射 |
 | `configs/strategies/` | 四个来源模型的机器计划与策略配置 |
 
-训练器分别管理模型的阶段累计与恢复。MF1 两个版本均保留 dense → indexer → sparse 课程，在 indexer 阶段暂存主干优化器状态；来源模型通过显式 `pretraining-program` 按参数名继承状态，普通 `--init` 路径新建优化器与计数。旧三模型的接续实例见[状态继承表](experiments/2026-09-10-pretraining-cutover/working-recipes.md#显式阶段状态)，新版本安排见[V4.1 / MF1.1 方案](training-strategies/2026-09-14/07-v41-mf11-implementation-and-training.md)。操作命令见[指南](guides/README.md)。
+训练器分别管理模型的阶段累计与恢复。MF1 两个版本均保留 dense → indexer → sparse 课程，在 indexer 阶段暂存主干优化器状态；来源模型通过显式 `pretraining-program` 按参数名继承状态，普通 `--init` 路径新建优化器与计数。旧三模型的接续实例见[状态继承表](archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md#显式阶段状态)，新版本安排见[V4.1 / MF1.1 方案](training-strategies/2026-09-14/07-v41-mf11-implementation-and-training.md)。操作命令见[指南](guides/README.md)。
 
 MF1.1 保留 MF1.0 的图像、视频、控制 token 与媒体缓存协议。复用编码数据时，新视图绑定原始文件及两份配置，只允许版本与 MTP 字段变化；旧权重不能直接恢复到新 mHC 架构。
 
@@ -50,7 +50,7 @@ MiniDeepSeek-V4.1 有独立的文本配置和图文配置。D1/D2 使用文本�
 
 `third_party/upstream/` 保存固定的官方源码和许可证；各模型的 `upstream_*.py` 是可读、可打包的派生文件，不在运行时下载或动态执行远程代码。提取规则见 [scripts](../scripts/README.md)，原始条款见 [LICENSES](../LICENSES)。原始策略正文和上游快照保留字节内容，以便复核 SHA。
 
-MF1 的组合、预算和媒体分段由本项目设计。来源对照测试检查借用的计算模块；完整模型的学习效果与运行效率另行测量，见[实验档案](experiments.md)和[执行性能报告](audits/minifrontier1-execution-performance.md)。
+MF1 的组合、预算和媒体分段由本项目设计。来源对照测试检查借用的计算模块；完整模型的学习效果与运行效率另行测量，见[实验档案](experiments.md)和[执行性能报告](archive/audits/minifrontier1-execution-performance.md)。
 
 ## 可分享材料与本地产物
 
@@ -58,9 +58,9 @@ MF1 的组合、预算和媒体分段由本项目设计。来源对照测试检�
 |---|---|
 | `docs/guides/`、`docs/models/` | 通用操作、模型结构和当前能力状态 |
 | `docs/training-strategies/` | 按日期冻结的方案，修订另建版本 |
-| `docs/experiments/`、`docs/audits/` | 轻量配置/指标/曲线与有时间边界的审计 |
-| `docs/operations/` | 实验管理、监控、资源调度与历史工作站记录 |
-| `docs/legacy/` | 历史设计和旧接口；现行操作从指南进入 |
+| [docs/experiments/](experiments.md) | 当前实验的配置、基准计数和曲线 |
+| [docs/operations/](operations/experiment-management.md) | 实验登记、队列、存储和监控 |
+| [docs/archive/](archive/README.md) | 冻结的运行快照、审计、清理回执和早期接口记录 |
 | `data/`、`tokenizers/` | 本地数据与独立训练产物；不提交 |
 | `outputs/` | 训练状态、检查点、完整日志、实验代码副本、TensorBoard 与本地构建结果；不提交 |
 | `.venv/`、缓存、`dist/`、`build/` | 可重新生成的环境与构建产物；不提交 |
