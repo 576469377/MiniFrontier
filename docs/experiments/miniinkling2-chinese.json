@@ -10,32 +10,7 @@
     "selected_ids_sha256": "d04b00b02d8fa483531a610fbdd067ededcf533755d4ecabc2498699a7e4263a",
     "scoring": "From BOS, score all BPE content tokens including punctuation; omit EOS. Strictly higher mean token log probability wins. Primary metric is accuracy averaged equally over the nine phenomena.",
     "random_choice_expected_accuracy": 0.5,
-    "corpus_overlap_scope": "Whole sentence as contiguous NFKC/casefold alphanumeric characters in one corpus document, either member of each pair.",
-    "corpus_overlap_check": [
-      {
-        "file": "outputs/miniinkling2-20261203/data/pretrain.train.jsonl",
-        "sha256": "40a882cc30854911859cfc4d553687de3e3a13f8619f06fb559d6f63938defa5",
-        "items_overlapping": [
-          [
-            "Classifier-Noun/cl_simple_noun",
-            677
-          ],
-          [
-            "Classifier-Noun/dem_cl_swap",
-            342
-          ],
-          [
-            "Classifier-Noun/dem_cl_swap",
-            459
-          ]
-        ]
-      },
-      {
-        "file": "outputs/miniinkling2-20261203/data/pretrain.val.jsonl",
-        "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
-        "items_overlapping": []
-      }
-    ]
+    "corpus_overlap_scope": "Whole sentence as contiguous NFKC/casefold alphanumeric characters in one corpus document, either member of each pair."
   },
   "inference": {
     "host": "175",
@@ -44,13 +19,39 @@
     "torch": "2.13.0+cu130",
     "loop_passes": 3,
     "threads": 4,
-    "batch_size": 48,
-    "tokenizer_sha256": "654a190c1ece7e7b6b01afda782553bed97dde689958f19c404bdb39abe01d4d",
-    "scored_tokens_per_checkpoint": 67235
+    "batch_size": 48
   },
   "results": {
     "teaching": {
       "parameters": 1589952,
+      "initial_state_sha256": "eb709875469e5b5ee3958733316d10250227884c40971b73a52cc694bcbdfdb0",
+      "tokenizer_sha256": "654a190c1ece7e7b6b01afda782553bed97dde689958f19c404bdb39abe01d4d",
+      "scored_tokens_per_checkpoint": 67235,
+      "corpus_overlap_check": [
+        {
+          "file": "outputs/miniinkling2-20261203/data/pretrain.train.jsonl",
+          "sha256": "40a882cc30854911859cfc4d553687de3e3a13f8619f06fb559d6f63938defa5",
+          "items_overlapping": [
+            [
+              "Classifier-Noun/cl_simple_noun",
+              677
+            ],
+            [
+              "Classifier-Noun/dem_cl_swap",
+              342
+            ],
+            [
+              "Classifier-Noun/dem_cl_swap",
+              459
+            ]
+          ]
+        },
+        {
+          "file": "outputs/miniinkling2-20261203/data/pretrain.val.jsonl",
+          "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+          "items_overlapping": []
+        }
+      ],
       "seed": 42,
       "trained_step": 2048,
       "trained_target_tokens": 2080768,
@@ -424,6 +425,34 @@
     },
     "reference": {
       "parameters": 24889600,
+      "initial_state_sha256": "d06c6a2c6256eeb9b6dbfbead5d95318e4d9354c6c3e1a15243d314eb98c5274",
+      "tokenizer_sha256": "654a190c1ece7e7b6b01afda782553bed97dde689958f19c404bdb39abe01d4d",
+      "scored_tokens_per_checkpoint": 67235,
+      "corpus_overlap_check": [
+        {
+          "file": "outputs/miniinkling2-20261203/data/pretrain.train.jsonl",
+          "sha256": "40a882cc30854911859cfc4d553687de3e3a13f8619f06fb559d6f63938defa5",
+          "items_overlapping": [
+            [
+              "Classifier-Noun/cl_simple_noun",
+              677
+            ],
+            [
+              "Classifier-Noun/dem_cl_swap",
+              342
+            ],
+            [
+              "Classifier-Noun/dem_cl_swap",
+              459
+            ]
+          ]
+        },
+        {
+          "file": "outputs/miniinkling2-20261203/data/pretrain.val.jsonl",
+          "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+          "items_overlapping": []
+        }
+      ],
       "seed": 42,
       "trained_step": 1024,
       "trained_target_tokens": 260096,
@@ -793,6 +822,407 @@
       "raw_reports": [
         "outputs/miniinkling2-eval/sling-reference-step0.json",
         "outputs/miniinkling2-eval/sling-reference-step1024.json"
+      ]
+    },
+    "flagship": {
+      "parameters": 33032448,
+      "initial_state_sha256": "6b26fc71fe398ae265fa674b9a76f5c29ab4671477c7df8fe3a77564287e8cea",
+      "tokenizer_sha256": "def7c0133d4c918c9f4c8f0040d2c729eaef811dd1c0fa73aa5675cb98812b3e",
+      "scored_tokens_per_checkpoint": 49389,
+      "corpus_overlap_check": [
+        {
+          "file": "outputs/miniinkling2-20261203/flagship/data/pretrain.train.jsonl",
+          "sha256": "20868d49e7290d19f2a6a08a457afc0cec67e89fa54a0e8252329eabe13a984b",
+          "items_overlapping": [
+            [
+              "Classifier-Noun/cl_simple_noun",
+              677
+            ],
+            [
+              "Classifier-Noun/dem_cl_swap",
+              342
+            ],
+            [
+              "Classifier-Noun/dem_cl_swap",
+              459
+            ]
+          ]
+        },
+        {
+          "file": "outputs/miniinkling2-20261203/flagship/data/pretrain.val.jsonl",
+          "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+          "items_overlapping": []
+        }
+      ],
+      "seed": 42,
+      "trained_step": 256,
+      "trained_target_tokens": 3133440,
+      "trained_checkpoint_sha256": "fde0a7587ae149258483aed5112312b5440bb7a4710eacbd19d4231fe199c0d6",
+      "initial": {
+        "pairs": 2432,
+        "correct": 1359,
+        "ties": 2,
+        "accuracy": 0.5587993421052632,
+        "macro_phenomenon_accuracy": 0.5424479166666667
+      },
+      "trained": {
+        "pairs": 2432,
+        "correct": 1031,
+        "ties": 2,
+        "accuracy": 0.4239309210526316,
+        "macro_phenomenon_accuracy": 0.5171296296296296
+      },
+      "overlap_filtered": {
+        "initial": {
+          "pairs": 2429,
+          "correct": 1358,
+          "ties": 2,
+          "accuracy": 0.5590778097982709,
+          "macro_phenomenon_accuracy": 0.5425958372446947
+        },
+        "trained": {
+          "pairs": 2429,
+          "correct": 1030,
+          "ties": 2,
+          "accuracy": 0.42404281597365173,
+          "macro_phenomenon_accuracy": 0.517401113671275
+        }
+      },
+      "scores_by_phenomenon": {
+        "AlternativeQuestion": {
+          "initial": {
+            "pairs": 64,
+            "correct": 48,
+            "ties": 0,
+            "accuracy": 0.75,
+            "macro_paradigm_accuracy": 0.75
+          },
+          "trained": {
+            "pairs": 64,
+            "correct": 4,
+            "ties": 0,
+            "accuracy": 0.0625,
+            "macro_paradigm_accuracy": 0.0625
+          }
+        },
+        "AnaphorGender": {
+          "initial": {
+            "pairs": 384,
+            "correct": 214,
+            "ties": 0,
+            "accuracy": 0.5572916666666666,
+            "macro_paradigm_accuracy": 0.5572916666666666
+          },
+          "trained": {
+            "pairs": 384,
+            "correct": 192,
+            "ties": 0,
+            "accuracy": 0.5,
+            "macro_paradigm_accuracy": 0.5
+          }
+        },
+        "AnaphorNumber": {
+          "initial": {
+            "pairs": 768,
+            "correct": 493,
+            "ties": 0,
+            "accuracy": 0.6419270833333334,
+            "macro_paradigm_accuracy": 0.6419270833333334
+          },
+          "trained": {
+            "pairs": 768,
+            "correct": 152,
+            "ties": 0,
+            "accuracy": 0.19791666666666666,
+            "macro_paradigm_accuracy": 0.19791666666666666
+          }
+        },
+        "Aspect": {
+          "initial": {
+            "pairs": 320,
+            "correct": 148,
+            "ties": 1,
+            "accuracy": 0.4625,
+            "macro_paradigm_accuracy": 0.4625
+          },
+          "trained": {
+            "pairs": 320,
+            "correct": 83,
+            "ties": 1,
+            "accuracy": 0.259375,
+            "macro_paradigm_accuracy": 0.259375
+          }
+        },
+        "Classifier-Noun": {
+          "initial": {
+            "pairs": 320,
+            "correct": 153,
+            "ties": 1,
+            "accuracy": 0.478125,
+            "macro_paradigm_accuracy": 0.478125
+          },
+          "trained": {
+            "pairs": 320,
+            "correct": 173,
+            "ties": 1,
+            "accuracy": 0.540625,
+            "macro_paradigm_accuracy": 0.540625
+          }
+        },
+        "DefinitenessEffect": {
+          "initial": {
+            "pairs": 128,
+            "correct": 59,
+            "ties": 0,
+            "accuracy": 0.4609375,
+            "macro_paradigm_accuracy": 0.4609375
+          },
+          "trained": {
+            "pairs": 128,
+            "correct": 89,
+            "ties": 0,
+            "accuracy": 0.6953125,
+            "macro_paradigm_accuracy": 0.6953125
+          }
+        },
+        "PolarityItem": {
+          "initial": {
+            "pairs": 192,
+            "correct": 144,
+            "ties": 0,
+            "accuracy": 0.75,
+            "macro_paradigm_accuracy": 0.75
+          },
+          "trained": {
+            "pairs": 192,
+            "correct": 93,
+            "ties": 0,
+            "accuracy": 0.484375,
+            "macro_paradigm_accuracy": 0.484375
+          }
+        },
+        "RelativeClause": {
+          "initial": {
+            "pairs": 128,
+            "correct": 97,
+            "ties": 0,
+            "accuracy": 0.7578125,
+            "macro_paradigm_accuracy": 0.7578125
+          },
+          "trained": {
+            "pairs": 128,
+            "correct": 117,
+            "ties": 0,
+            "accuracy": 0.9140625,
+            "macro_paradigm_accuracy": 0.9140625
+          }
+        },
+        "WhFronting": {
+          "initial": {
+            "pairs": 128,
+            "correct": 3,
+            "ties": 0,
+            "accuracy": 0.0234375,
+            "macro_paradigm_accuracy": 0.0234375
+          },
+          "trained": {
+            "pairs": 128,
+            "correct": 128,
+            "ties": 0,
+            "accuracy": 1.0,
+            "macro_paradigm_accuracy": 1.0
+          }
+        }
+      },
+      "correct_per_paradigm_out_of_64": {
+        "AlternativeQuestion/haishi_ma": [
+          48,
+          4
+        ],
+        "Anaphor/Plural/baseline_cl_female": [
+          62,
+          0
+        ],
+        "Anaphor/Plural/baseline_cl_male": [
+          7,
+          0
+        ],
+        "Anaphor/Plural/baseline_cl_men_female": [
+          61,
+          0
+        ],
+        "Anaphor/Plural/baseline_cl_men_male": [
+          5,
+          0
+        ],
+        "Anaphor/Plural/baseline_men_female": [
+          64,
+          0
+        ],
+        "Anaphor/Plural/baseline_men_male": [
+          7,
+          0
+        ],
+        "Anaphor/Plural/cl_men_self_female": [
+          63,
+          16
+        ],
+        "Anaphor/Plural/cl_men_self_male": [
+          31,
+          28
+        ],
+        "Anaphor/Plural/cl_self_female": [
+          63,
+          19
+        ],
+        "Anaphor/Plural/cl_self_male": [
+          29,
+          22
+        ],
+        "Anaphor/Plural/menself_female": [
+          64,
+          43
+        ],
+        "Anaphor/Plural/menself_male": [
+          37,
+          24
+        ],
+        "Anaphor/baseline_female": [
+          55,
+          0
+        ],
+        "Anaphor/baseline_male": [
+          16,
+          64
+        ],
+        "Anaphor/pp_female": [
+          62,
+          0
+        ],
+        "Anaphor/pp_male": [
+          9,
+          64
+        ],
+        "Anaphor/self_female": [
+          64,
+          0
+        ],
+        "Anaphor/self_male": [
+          8,
+          64
+        ],
+        "Aspect/temporal_guo": [
+          39,
+          29
+        ],
+        "Aspect/temporal_le": [
+          27,
+          20
+        ],
+        "Aspect/zai_guo": [
+          11,
+          17
+        ],
+        "Aspect/zai_le": [
+          45,
+          11
+        ],
+        "Aspect/zai_no_le": [
+          26,
+          6
+        ],
+        "Classifier-Noun/cl_adj_comp_noun": [
+          25,
+          36
+        ],
+        "Classifier-Noun/cl_adj_simple_noun": [
+          35,
+          29
+        ],
+        "Classifier-Noun/cl_comp_noun": [
+          29,
+          35
+        ],
+        "Classifier-Noun/cl_simple_noun": [
+          37,
+          33
+        ],
+        "Classifier-Noun/dem_cl_swap": [
+          27,
+          40
+        ],
+        "DefinitenessEffect/definiteness_demonstrative": [
+          28,
+          44
+        ],
+        "DefinitenessEffect/definiteness_every": [
+          31,
+          45
+        ],
+        "PolarityItem/any": [
+          45,
+          30
+        ],
+        "PolarityItem/even_wh": [
+          54,
+          0
+        ],
+        "PolarityItem/more_or_less": [
+          45,
+          63
+        ],
+        "RelativeClause/rc_resumptive_noun": [
+          59,
+          61
+        ],
+        "RelativeClause/rc_resumptive_pronoun": [
+          38,
+          56
+        ],
+        "WhFronting/bare_wh": [
+          0,
+          64
+        ],
+        "WhFronting/mod_wh": [
+          3,
+          64
+        ]
+      },
+      "preference_controls_separately": {
+        "initial": {
+          "test_paradigms": {
+            "pairs": 1920,
+            "correct": 1082,
+            "accuracy": 0.5635416666666667
+          },
+          "bias_control_paradigms": {
+            "pairs": 512,
+            "correct": 277,
+            "accuracy": 0.541015625
+          }
+        },
+        "trained": {
+          "test_paradigms": {
+            "pairs": 1920,
+            "correct": 967,
+            "accuracy": 0.5036458333333333
+          },
+          "bias_control_paradigms": {
+            "pairs": 512,
+            "correct": 64,
+            "accuracy": 0.125
+          }
+        }
+      },
+      "paired_changes": {
+        "both_correct": 520,
+        "gained": 511,
+        "lost": 839,
+        "both_incorrect": 562
+      },
+      "raw_reports": [
+        "outputs/miniinkling2-eval/sling-flagship-step0.json",
+        "outputs/miniinkling2-eval/sling-flagship-step256.json"
       ]
     }
   }
