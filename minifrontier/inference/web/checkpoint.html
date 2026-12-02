@@ -2,20 +2,30 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%23142e3e%22%2F%3E%3Cpath%20d%3D%22M16%2089%20L42%2034%20L64%2076%20L53%2096%20L41%2070%20L32%2089%20Z%22%20fill%3D%22%2384b4cb%22%2F%3E%3Cpath%20d%3D%22M51%2054%20L64%2076%20L86%2034%20L112%2089%20L96%2089%20L85%2066%20L64%20106%20L43%2065%20Z%22%20fill%3D%22%23e8b970%22%2F%3E%3Cpath%20d%3D%22M32%2089%20L51%2054%20L64%2076%20L85%2066%20L74%2086%20L62%2093%20L51%2076%20L44%2089%20Z%22%20fill%3D%22%23eef2f4%22%2F%3E%3C%2Fsvg%3E">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>检查点测试 · MiniFrontier</title>
+  <title>检查点工作台 · MiniFrontier</title>
   <style><!--STYLE--></style>
 </head>
 <body class="checkpoint">
-  <header class="app-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">MF</span><div><p class="eyebrow">MiniFrontier</p><h1>检查点测试</h1></div></div>
-    <div class="header-meta"><span><span class="device-dot" aria-hidden="true"></span><span id="device">正在读取设备…</span></span><a href="/handbook">阅读实验手册 ↗</a></div>
-  </header>
+  <a class="work-skip" href="#input-heading">跳到文本输入</a>
+  <header class="work-header"><div class="work-wrap">
+    <a class="work-brand" href="/" aria-label="MiniFrontier 工作台首页"><svg aria-hidden="true" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#142e3e"/>
+  <path d="M16 89 L42 34 L64 76 L53 96 L41 70 L32 89 Z" fill="#84b4cb"/>
+  <path d="M51 54 L64 76 L86 34 L112 89 L96 89 L85 66 L64 106 L43 65 Z" fill="#e8b970"/>
+  <path d="M32 89 L51 54 L64 76 L85 66 L74 86 L62 93 L51 76 L44 89 Z" fill="#eef2f4"/>
+</svg>MiniFrontier</a>
+    <nav aria-label="项目"><a href="/handbook">模型训练手册</a><a href="https://github.com/576469377/MiniFrontier">项目仓库</a></nav>
+  </div></header>
+  <div class="work-title"><div class="work-wrap">
+    <div><h1>检查点工作台</h1><p>载入训练中保存的权重，给不同版本同一段输入，逐条比较生成结果。</p></div>
+    <div class="device-label"><span class="device-dot" aria-hidden="true"></span>推理设备 <strong id="device">正在读取…</strong></div>
+  </div></div>
   <main class="workspace">
     <aside class="sidebar" aria-label="检查点选择">
       <section class="panel">
-        <div class="panel-heading"><h2>检查点</h2><button id="refresh" class="secondary small-button" type="button">刷新</button></div>
+        <div class="panel-heading"><h2>选择检查点</h2><button id="refresh" class="secondary small-button" type="button">刷新</button></div>
         <div class="panel-body">
           <label class="field" for="stage">运行范围<select id="stage"><option value="formal">正式训练</option><option value="latest">全部训练与教学</option><option value="pretrain">预训练</option><option value="dense_distill">稠密蒸馏</option><option value="sparse_cpt">稀疏续训</option><option value="sft">SFT</option><option value="dpo">DPO</option><option value="grpo">GRPO</option><option value="rl">RL</option><option value="teacher">教师蒸馏</option><option value="mopd">MOPD</option><option value="opd">OPD</option><option value="accepted">通过能力验收</option></select></label>
           <label class="field" for="family">模型<select id="family"><option value="all">全部模型</option><option value="miniinkling2">MiniInkling-2</option><option value="minifrontier11">MiniFrontier1.1</option><option value="minifrontier1">MiniFrontier1.0</option><option value="minikimik3">MiniKimi-K3</option><option value="miniqwen4">MiniQwen4</option><option value="minideepseekv41">MiniDeepSeek-V4.1</option><option value="minideepseekv4">MiniDeepSeek-V4</option></select></label>
@@ -25,13 +35,13 @@
         <p id="scope" class="list-caption">正在读取检查点…</p>
         <div id="models" class="run-list" role="group" aria-label="可用检查点" aria-busy="true"></div>
       </section>
-      <p class="footer-note">每个运行显示最新保存的权重。刷新后可读取新版本；训练进度以保存记录为准。</p>
+      <p class="footer-note">每个运行显示最新保存的权重。刷新列表可读取新版本。<a href="/handbook#training">训练自己的第一个检查点</a></p>
     </aside>
 
     <div class="main-panel">
       <p id="checkpoint-notice" class="notice" role="status" hidden></p>
       <section class="panel" aria-labelledby="input-heading">
-        <div class="panel-heading"><h2 id="input-heading">测试输入</h2></div>
+        <div class="panel-heading"><h2 id="input-heading" tabindex="-1">测试输入</h2><a id="edit-settings" class="text-action" href="#settings-panel">调整生成参数</a></div>
         <div class="presets" aria-label="测试样例"><button class="preset" data-preset="zh" type="button">中文续写</button><button class="preset" data-preset="en" type="button">英文续写</button><button class="preset" data-preset="code" type="button">代码补全</button><button class="preset" data-preset="chat" type="button">问答示例</button></div>
         <div class="panel-body">
           <label class="visually-hidden" for="prompt">测试文本</label><textarea id="prompt" placeholder="输入要续写的文本或测试问题…" spellcheck="false">人工智能是一种</textarea>
@@ -41,7 +51,7 @@
               <button class="preset" type="button" data-shape-color="#305bd8">试用蓝色图形</button>
               <img id="shape-preview" width="48" height="48" alt="选中的示例图形" hidden></div>
           </div>
-          <div class="input-footer"><div class="selection-summary"><strong id="selected-summary">请选择检查点</strong><small id="mode-summary">预训练适合文本续写；后训练可使用对话模板。</small></div><button id="send" class="primary" type="button" disabled>生成</button></div>
+          <div class="input-footer"><div class="selection-summary"><strong id="selected-summary">请选择检查点</strong><small id="mode-summary">预训练适合文本续写。后训练可使用对话模板。</small></div><button id="send" class="primary" type="button" disabled>生成</button></div>
           <p id="status" class="status" role="status" aria-live="polite"></p>
         </div>
       </section>
@@ -52,19 +62,19 @@
       </section>
 
       <div class="results-heading"><h2>生成记录 <span id="result-count" class="badge">0</span></h2><div class="results-toolbar"><button id="compare" class="secondary small-button" type="button" disabled>对比（0/2）</button><button id="export" class="secondary small-button" type="button" disabled>导出 JSON</button><button id="clear" class="secondary small-button" type="button" disabled>清空</button></div></div>
-      <div id="empty" class="empty-state"><svg class="empty-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="4" y="5" width="24" height="22" rx="4" stroke="currentColor" stroke-width="1.5"/><path d="m10 12 4 4-4 4m8 0h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>还没有生成记录</strong><p>选择检查点并输入文本，结果会附带本次使用的权重和参数。</p></div>
+      <div id="empty" class="empty-state"><svg class="empty-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="4" y="5" width="24" height="22" rx="4" stroke="currentColor" stroke-width="1.5"/><path d="m10 12 4 4-4 4m8 0h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>还没有生成记录</strong><p>点击「生成」后，在这里查看续写文本、权重版本与参数。</p></div>
       <div id="results" class="results" aria-label="生成记录"></div>
       <p class="footer-note">每次生成只读取当前输入。最近 20 条记录保留在本页，刷新后清除。可复用输入测试其他权重，勾选两条结果进行对比。</p>
     </div>
 
     <aside class="inspector" aria-label="权重详情和生成参数">
-      <details id="weight-panel" class="panel collapsible-panel" open><summary class="panel-heading"><h2>当前权重</h2><span id="capability" class="badge">未选择</span></summary><div class="panel-body" id="checkpoint-details"><p class="hint">选择左侧检查点查看详情。</p></div></details>
+      <details id="weight-panel" class="panel collapsible-panel" open><summary class="panel-heading"><h2>当前权重</h2><span id="capability" class="badge">未选择</span></summary><div class="panel-body" id="checkpoint-details"><p class="hint">选择一个检查点查看详情。</p></div></details>
       <details id="settings-panel" class="panel collapsible-panel" open><summary class="panel-heading"><h2>生成参数</h2></summary><div class="panel-body">
         <label class="field" for="mode">输入模式<select id="mode"><option value="auto">自动选择</option><option value="completion">文本续写</option><option value="chat">单轮对话</option></select></label>
         <label class="field" for="length">最大生成 token<input id="length" type="number" min="1" max="256" step="1" value="64" required></label>
         <div class="field-grid"><label class="field" for="temperature">Temperature<input id="temperature" type="number" min="0" max="2" step="0.1" value="0" required></label><label class="field" for="top-p">Top-p<input id="top-p" type="number" min="0.01" max="1" step="0.01" value="1" required></label></div>
         <label class="field" for="seed" style="margin-top:14px">随机种子<input id="seed" type="number" min="0" max="4294967295" step="1" value="0" required></label>
-        <p class="hint">Temperature 为 0 时采用贪心解码，Top-p 和种子不生效；大于 0 时采样。固定条件便于比较检查点。</p>
+        <p class="hint">Temperature 为 0 时采用贪心解码。大于 0 时按 Top-p 和指定种子采样。固定条件便于比较检查点。</p>
         <button id="reset-settings" type="button" class="secondary small-button" style="margin-top:12px">重置参数</button>
       </div></details>
       <p class="footer-note">MF1 文本权重可在此测试。图片和视频输入使用 <code>mf1 demo</code> 媒体页面。</p>

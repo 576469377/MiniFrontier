@@ -4,6 +4,8 @@ MiniInkling-2 用较小的 PyTorch 模型实现 Inkling 2 Mini 的深度循环�
 
 ## 从一次前向看结构
 
+![共享中间层的实际计算路径，三个金色行共用第 2 层和第 3 层的权重。](../assets/miniinkling2-loop-path.png)
+
 | 配置 | 文本参数 | 词表 | 前置层 + 共享中间层 × 圈数 + 输出层 | 每个 token 的层调用次数 |
 |---|---:|---:|---|---:|
 | 上游 Inkling 2 Mini | 见上游模型卡 | 上游词表 | 6 + 12 × 3 + 6 | 48 |
@@ -77,6 +79,31 @@ uv run minifrontier inkling2 evaluate --device cpu \
 ```
 
 在同一评测命令上增加 `--initial-seed 42` 并换一个输出文件，可以从相同配置重建训练前的随机基线。`--loop-passes 1` 可用同一份权重测试单圈推理。[本轮完整评测结果](../experiments/miniinkling2-benchmarks.json)
+
+## 用自己的数据比较一圈和三圈
+
+先按上面的命令准备数据。在新目录分别训练两份权重，只修改 `loop_num_passes`。两条命令共用相同的分词器、训练顺序、全局批量和更新数。下面用 40 步验证流程；本项目正式教学对照的预算是每组 2,048 步。
+
+```bash
+mkdir -p outputs/inkling-public/loops
+python - <<'CONFIG'
+import json
+from pathlib import Path
+
+base = json.loads(Path("configs/miniinkling2-teaching.json").read_text())
+for passes in (1, 3):
+    config = dict(base, loop_num_passes=passes)
+    Path(f"outputs/inkling-public/loops/passes-{passes}.json").write_text(json.dumps(config))
+CONFIG
+for passes in 1 3; do
+  OMP_NUM_THREADS=2 uv run minifrontier inkling2 train \
+    --config "outputs/inkling-public/loops/passes-$passes.json" \
+    --data outputs/inkling-public/data --output "outputs/inkling-public/loops/run-$passes" \
+    --device cpu --batch-size 2 --sequence-length 128 --seed 42 --steps 40 --checkpoint-every 20
+done
+```
+
+用上面的 `evaluate` 分别加载两份 `latest.pt`，为每套权重选择不同结果文件。比较各自训练、各自推理的结果时，让模型采用检查点保存的默认圈数。若给一份三圈训练的权重指定 `--loop-passes 1`，测到的则是同一权重临时减少推理计算后的变化。
 
 ## 视觉输入
 

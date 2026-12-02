@@ -164,3 +164,83 @@ details[open] summary { margin-bottom: 10px; }
   .checkpoint #search, .checkpoint #list-status { grid-column: 1 / -1; }
   .checkpoint #list-status { margin: 0; }
 }
+
+.checkpoint {
+  --bg: #f2f5f7;
+  --panel: #fcfdff;
+  --text: #142e3e;
+  --muted: #4f6571;
+  --line: #cbd8dd;
+  --accent: #205b76;
+  --accent-soft: #e1edf1;
+  font-family: "Instrument Sans", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.work-wrap, .checkpoint .workspace { width: min(1440px, calc(100% - 76px)); margin-inline: auto; }
+.work-wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.work-header { background: var(--panel); border-bottom: 1px solid var(--line); }
+.work-header .work-wrap { min-height: 65px; }
+.work-header nav { display: flex; gap: 22px; font-size: 13px; }
+.work-header a { text-decoration: none; color: var(--text); }
+.work-header a:hover { text-decoration: underline; }
+.work-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 21px; line-height: 1; letter-spacing: -.05em; font-weight: 700; }
+.work-brand svg { width: 34px; height: 34px; }
+.work-title { background: #142e3e; color: #f5f8fa; border-bottom: 3px solid #e8b970; }
+.work-title .work-wrap { min-height: 134px; padding-block: 20px; }
+.work-title h1 { font: 660 clamp(28px, 3vw, 44px)/1.25 "STIX Two Text", "Noto Serif CJK SC", "Songti SC", Georgia, serif; letter-spacing: -.055em; }
+.work-title p { margin-top: 7px; color: #d4e2e8; }
+.device-label { display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: #d4e2e8; border: 1px solid #597685; border-radius: 5px; padding: 6px 10px; font-size: 12px; }
+.device-label strong { color: white; }
+.device-label .device-dot { background: #e8b970; margin: 0; }
+.work-skip { position: fixed; z-index: 4; top: 8px; left: 8px; padding: 8px 14px; background: white; transform: translateY(-160%); }
+.work-skip:focus { transform: none; }
+.checkpoint .workspace { padding: 25px 0 36px; gap: 18px; grid-template-columns: minmax(230px, .92fr) minmax(0, 2.05fr) minmax(250px, .97fr); }
+.checkpoint .panel, .checkpoint .result-card { border-radius: 7px; }
+.checkpoint .panel-heading { background: #f7fafb; padding: 14px 16px; }
+.checkpoint .panel-heading h2, .checkpoint .results-heading h2 { font: 650 17px/1.5 "STIX Two Text", "Noto Serif CJK SC", "Songti SC", Georgia, serif; }
+.checkpoint .main-panel > .panel:first-of-type { border-top: 3px solid var(--accent); }
+.checkpoint .text-action { font-size: 12px; }
+.checkpoint .panel-body { padding: 16px; }
+.checkpoint button:hover:not(:disabled) { background: #e6eff3; border-color: #89a8b5; }
+.checkpoint button.primary { background: #16394c; color: #fff; border-color: #16394c; min-width: 91px; min-height: 42px; border-radius: 5px; }
+.checkpoint button.primary:hover:not(:disabled) { background: #205471; border-color: #205471; }
+.checkpoint .badge { color: #435b69; background: #e8eef1; }
+.checkpoint .badge.accent { color: #205b76; background: #dceaf0; }
+.checkpoint .presets { padding: 14px 16px 0; }
+.checkpoint .preset { border: 1px solid #cbd8dd; background: white; min-height: 34px; padding-inline: 11px; color: #385566; }
+.checkpoint textarea { font-size: 15px; min-height: 155px; border-color: #aabec9; }
+.checkpoint .run-card { border-radius: 4px; overflow-wrap: anywhere; }
+.checkpoint .run-card[aria-pressed="true"] { border-color: #88adbd; box-shadow: inset 3px 0 0 #286583; }
+.checkpoint .run-name { font-size: 14px; }
+.checkpoint .run-label { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.checkpoint .run-list .empty-state { padding: 16px 10px; }
+.checkpoint .run-list .empty-state strong { margin-top: 0; }
+.checkpoint .run-list .empty-state a, .checkpoint .run-list .empty-state button { display: inline-block; margin-top: 8px; }
+.checkpoint .footer-note { line-height: 1.75; font-size: 12px; }
+.checkpoint .footer-note a { display: block; width: fit-content; margin-top: 5px; }
+.checkpoint .result-actions { background: #f3f7f9; }
+.checkpoint .progress-track { background: #dfe9ed; }
+.checkpoint .metric dd, .checkpoint .run-step { font-variant-numeric: tabular-nums; }
+.checkpoint .empty-state { background: #f9fbfc; border-color: #a9bcc6; border-radius: 5px; }
+.checkpoint #settings-panel, .checkpoint #input-heading { scroll-margin-top: 12px; }
+@media (min-width: 761px) and (max-width: 1150px) {
+  .work-wrap, .checkpoint .workspace { width: calc(100% - 40px); }
+  .checkpoint .workspace { grid-template-columns: minmax(220px, .75fr) minmax(0, 1.65fr); }
+}
+@media (max-width: 760px) {
+  .work-wrap, .checkpoint .workspace { width: calc(100% - 28px); }
+  .work-header .work-wrap { min-height: 58px; }
+  .work-header nav { gap: 12px; font-size: 12px; }
+  .work-brand { font-size: 19px; }
+  .work-title .work-wrap { align-items: flex-start; flex-direction: column; gap: 12px; padding-block: 18px; }
+  .work-title p { font-size: 13px; }
+  .checkpoint .workspace { padding-top: 15px; }
+  .checkpoint .main-panel { order: 1; }
+  .checkpoint .inspector { order: 2; }
+  .checkpoint .run-list { max-height: 215px; }
+  .checkpoint .panel-heading, .checkpoint .panel-body { padding: 12px; }
+  .checkpoint .presets { padding-left: 12px; padding-right: 12px; }
+  .checkpoint .results-toolbar { gap: 4px; }
+  .checkpoint .field-grid { gap: 9px; }
+  .checkpoint button { min-height: 36px; }
+  .checkpoint textarea { min-height: 132px; }
+}

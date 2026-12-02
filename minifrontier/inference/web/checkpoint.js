@@ -56,9 +56,9 @@ function describe() {
   $("capability").textContent = model ? (capabilities[model.capability_status] || "未验收") : "未选择";
   $("capability").className = "badge" + (model?.capability_status === "passed" ? " accent" : "");
   if (!model) {
-    details.append(node("p", "hint", "选择左侧检查点查看详情。"));
+    details.append(node("p", "hint", "选择一个检查点查看详情。"));
     $("selected-summary").textContent = "请选择检查点";
-    $("mode-summary").textContent = "预训练适合文本续写；后训练可使用对话模板。";
+    $("mode-summary").textContent = "预训练适合文本续写。后训练可使用对话模板。";
     updateControls();
     return;
   }
@@ -75,11 +75,14 @@ function describe() {
   const progress = model.phase_tokens ?? model.ce_tokens;
   const budget = model.token_budget ?? model.ce_token_budget;
   if (progress != null) {
-    const track = node("div", "progress-track");
-    const fill = node("span", "progress-fill");
-    fill.style.width = budget ? Math.max(0, Math.min(100, 100 * progress / budget)) + "%" : "0%";
-    track.append(fill);
-    details.append(track, node("p", "hint", "已保存 " + tokens(progress) + (budget ? " / " + tokens(budget) : "") + " " + (units[model.budget_unit] || "tokens")));
+    if (budget > 0) {
+      const track = node("div", "progress-track");
+      const fill = node("span", "progress-fill");
+      fill.style.width = Math.max(0, Math.min(100, 100 * progress / budget)) + "%";
+      track.append(fill);
+      details.append(track);
+    }
+    details.append(node("p", "hint", "已保存 " + tokens(progress) + (budget ? " / " + tokens(budget) : "") + " " + (units[model.budget_unit] || "tokens")));
   }
   if (["minifrontier1", "minifrontier11"].includes(model.model_name) && model.main_ce_tokens != null) details.append(node("p", "hint", "累计主 CE " + tokens(model.main_ce_tokens) + " tokens"));
   details.append(node("div", "divider"));
@@ -110,7 +113,25 @@ function renderModels() {
     $("models").append(card);
   }
   if (!visible.length) {
-    $("models").append(node("p", "empty-state", models.length ? "没有匹配的运行，请调整筛选。" : "当前范围没有已保存的检查点。可切换范围，或在训练首次保存后刷新。"));
+    const empty = node("div", "empty-state");
+    if (models.length) {
+      empty.append(node("strong", "", "没有匹配的运行"));
+      const reset = node("button", "secondary small-button", "清除模型和名称筛选");
+      reset.type = "button";
+      reset.addEventListener("click", () => {
+        $("family").value = "all";
+        $("search").value = "";
+        renderModels();
+        $("search").focus();
+      });
+      empty.append(reset);
+    } else {
+      empty.append(node("strong", "", "这个范围暂无检查点"), node("p", "", "切换运行范围，或在首次训练保存后刷新。"));
+      const guide = node("a", "", "查看本地训练步骤");
+      guide.href = "/handbook#training";
+      empty.append(guide);
+    }
+    $("models").append(empty);
   }
   $("scope").textContent = visible.length + " / " + models.length + " 个运行 · 按保存时间排序";
   describe();
@@ -297,6 +318,7 @@ $("stage").addEventListener("change", () => { $("checkpoint-notice").hidden = tr
 $("family").addEventListener("change", renderModels);
 $("search").addEventListener("input", renderModels);
 $("mode").addEventListener("change", describe);
+$("edit-settings").addEventListener("click", () => { $("settings-panel").open = true; });
 $("image-upload").addEventListener("change", () => {
   shapeExample = null;
   $("shape-preview").hidden = true;

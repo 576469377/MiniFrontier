@@ -1,5 +1,3 @@
-![MiniFrontier，蓝绿色与金色的折纸双峰](docs/assets/minifrontier-cover.webp)
-
 # MiniFrontier
 
 MiniFrontier 把前沿语言模型和多模态模型缩小到个人可以训练的规模。七个模型版本都有可读的 PyTorch 实现。你可以改一段计算、从随机权重开始训练，再用同一批留出样本看这项改动带来了什么。
@@ -7,6 +5,8 @@ MiniFrontier 把前沿语言模型和多模态模型缩小到个人可以训练�
 ## 从 MiniInkling-2 开始
 
 一个词在模型里可以多次经过同一组层。159 万参数的教学版只有四个物理层，中间两层走三圈，所以每个词一共经历八次层计算。较大的 2,489 万参数版本也能在一张 RTX 3090 上训练：每批两条、每条 128 个位置时，进程实测占用约 1.27 GiB。[模型结构与配置](docs/models/miniinkling2.md) · [训练记录与验证曲线](docs/experiments/miniinkling2-training.md)
+
+![教学版单个 token 的路径。先走第 1 层，依次把第 2、3 层走三遍，最后走第 4 层，共八次层调用。](docs/assets/miniinkling2-loop-path.png)
 
 在仓库根目录运行下面四行。第一次会下载固定版本的公开文本，后续训练可以离线。最后打开终端显示的地址，在检查点页面试一段文本续写；同一地址的 `/handbook` 可以切换圈数，查看同一组层如何重复计算。
 

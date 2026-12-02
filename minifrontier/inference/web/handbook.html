@@ -2,109 +2,324 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%23142e3e%22%2F%3E%3Cpath%20d%3D%22M16%2089%20L42%2034%20L64%2076%20L53%2096%20L41%2070%20L32%2089%20Z%22%20fill%3D%22%2384b4cb%22%2F%3E%3Cpath%20d%3D%22M51%2054%20L64%2076%20L86%2034%20L112%2089%20L96%2089%20L85%2066%20L64%20106%20L43%2065%20Z%22%20fill%3D%22%23e8b970%22%2F%3E%3Cpath%20d%3D%22M32%2089%20L51%2054%20L64%2076%20L85%2066%20L74%2086%20L62%2093%20L51%2076%20L44%2089%20Z%22%20fill%3D%22%23eef2f4%22%2F%3E%3C%2Fsvg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>MiniInkling-2 · MiniFrontier 训练手册</title>
+<title>MiniInkling-2 循环模型训练手册 · MiniFrontier</title>
 <style>
-:root { --paper:#f7f5ef; --ink:#193e33; --mute:#52665a; --line:#cbd0c0; --gold:#f3c76d; --green:#c7d9b6; --dark:#123a30; --serif:"Source Serif 4","Noto Serif CJK SC","Songti SC",Georgia,serif; --sans:"Source Sans 3","Noto Sans CJK SC","PingFang SC",system-ui,sans-serif; --mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace; }
-* { box-sizing:border-box; } html { scroll-padding-top:20px; } body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.8 var(--sans); }
-a { color:inherit; text-underline-offset:.25em; } a:hover { color:#90501c; } button,select { font:inherit; } :focus-visible { outline:3px solid #bb7418; outline-offset:4px; }
-.wrap { width:min(1220px,92%); margin:auto; }
-header { border-bottom:1px solid var(--line); } header .wrap,footer .wrap { display:flex; align-items:center; justify-content:space-between; gap:22px; padding:18px 0; }
-.wordmark { display:flex; align-items:center; gap:11px; font:650 1.32rem var(--serif); text-decoration:none; }
-.mark { width:29px; height:26px; position:relative; background:linear-gradient(120deg,transparent 31%,var(--ink) 32% 51%,transparent 52%); }
-.mark::after { content:""; position:absolute; inset:0 -6px 0 6px; background:linear-gradient(120deg,transparent 45%,#bd8f41 46% 62%,transparent 63%); }
-.headerlinks { display:flex; gap:22px; font-size:.85rem; } .headerlinks a { text-decoration:none; }
-.hero { padding:clamp(40px,6vw,88px) 0; display:grid; grid-template-columns:.92fr 1.22fr; gap:clamp(24px,5vw,72px); align-items:center; }
-.kicker { display:flex; align-items:center; gap:12px; font:600 .84rem var(--sans); } .kicker::before { content:""; width:36px; height:3px; background:#b58339; }
-h1,h2,h3,p,figure { margin:0; } h1,h2,h3 { font-family:var(--serif); } h1 { font-size:clamp(2.7rem,4.8vw,4.6rem); letter-spacing:-.055em; line-height:1.18; margin:18px 0; } .intro { font-size:1.04rem; max-width:35em; }
-figure { background:var(--dark); color:#f8f5e8; padding:clamp(18px,2.3vw,34px); border-bottom:5px solid #c89a51; }
-figcaption,.diagram-footer { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-figcaption strong { font:600 1.05rem var(--serif); } .controls { display:inline-flex; border:1px solid #8ba494; } .controls button { color:#e7eedd; background:transparent; border:0; padding:6px 11px; cursor:pointer; font:600 .84rem var(--mono); } .controls button[aria-pressed="true"] { background:var(--gold); color:#17392e; }
-.diagram { margin:28px 0 24px; display:grid; gap:10px; } .lane { display:grid; gap:9px; grid-template-columns:65px repeat(4,minmax(0,1fr)); align-items:center; } .lane-label { color:#c4d3c7; font-size:.78rem; }
-.block { height:30px; display:flex; align-items:center; justify-content:center; background:#829f87; color:#102e23; font:650 .76rem var(--mono); } .block.core { background:var(--gold); } .block.tail { background:var(--green); }
-.lane[hidden] { display:none; } .family-list { list-style:none; margin:0; padding:0; } .family-list li { border-bottom:1px solid var(--line); padding:10px 0; display:grid; grid-template-columns:minmax(9em,1fr) 2fr; column-gap:16px; align-items:baseline; } .family-list li span { color:var(--mute); font-size:.9rem; } @media(max-width:460px){ .family-list li { display:block; } .family-list span { display:block; } }
-.diagram-footer { border-top:1px solid #527063; padding-top:14px; font-size:.8rem; color:#cbd7ca; }
-.diagram-footer output { font-weight:700; color:#fff4ce; font-size:.96rem; }
-main { border-top:1px solid var(--line); } .reader { display:grid; grid-template-columns:200px minmax(0,760px); gap:clamp(30px,7vw,110px); padding:48px 0 64px; justify-content:center; }
-aside nav { position:sticky; top:24px; display:grid; gap:10px; padding-left:16px; border-left:2px solid var(--line); } nav a { font-size:.91rem; text-decoration:none; color:var(--mute); } nav a:hover,nav a[aria-current] { color:var(--ink); text-decoration:underline; }
-article { min-width:0; } article section + section { border-top:1px solid var(--line); padding-top:30px; margin-top:32px; }
-h2 { font-size:clamp(1.55rem,2.7vw,2.25rem); line-height:1.4; margin:0 0 14px; } article p + p, article p + pre { margin-top:12px; } article p { max-width:45em; } article .source { margin-top:12px; color:var(--mute); font-size:.85rem; }
-pre { background:#e7eadf; color:#203e32; padding:15px 20px; border-left:3px solid #74916e; white-space:pre-wrap; overflow-wrap:anywhere; font: .85rem/1.8 var(--mono); }
-code { font-family:var(--mono); font-size:.9em; }
-.results { width:100%; border-collapse:collapse; margin:18px 0; font-variant-numeric:tabular-nums; }
-.results caption { text-align:left; color:var(--mute); font-size:.82rem; margin-bottom:6px; }
-.results th,.results td { padding:.48em .6em; text-align:right; border-bottom:1px solid var(--line); }
-.results th:first-child { text-align:left; }
-.results thead { background:#e8ebdf; }
-@media(max-width:460px) { .results { font-size:.84rem; } .results th,.results td { padding:.4em .25em; } }
-footer { border-top:1px solid var(--line); font-size:.85rem; color:var(--mute); } [hidden] { display:none !important; }
-@media(max-width:880px) { .hero { grid-template-columns:1fr 1.1fr; gap:20px; } .reader { grid-template-columns:140px minmax(0,1fr); gap:28px; } .lane { grid-template-columns:46px repeat(4,minmax(0,1fr)); gap:5px; } }
-@media(max-width:660px) { .wrap { width:min(92%,540px); } header .wrap { padding:14px 0; } .hero { display:block; padding:28px 0; } figure { margin-top:24px; } h1 { font-size:2.8rem; } .reader { display:block; padding:22px 0 40px; } aside nav { position:static; display:flex; flex-wrap:wrap; gap:8px 18px; margin-bottom:24px; } .headerlinks { gap:12px; } }
+:root {
+  --ink:#142e3e; --quiet:#506676; --link:#205e79; --paper:#fcfdff; --mist:#edf3f5;
+  --line:#cbd8dd; --sea:#84b4cb; --amber:#e8b970; --navy:#142e3e;
+  --sans:"Instrument Sans","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"STIX Two Text","Noto Serif CJK SC","Songti SC",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color:var(--ink); background:var(--paper); font:16px/1.8 var(--sans);
+}
+* { box-sizing:border-box; }
+body,figure,h1,h2,h3,p,dl,dd { margin:0; }
+html { scroll-padding-top:24px; }
+button,select { font:inherit; }
+button { cursor:pointer; }
+a { color:var(--link); text-underline-offset:.23em; }
+a:hover { text-decoration-thickness:2px; }
+:focus-visible { outline:3px solid #bd7513; outline-offset:3px; }
+[hidden] { display:none !important; }
+.skip { position:fixed; top:8px; left:8px; z-index:9; padding:8px 14px; background:white; transform:translateY(-160%); }
+.skip:focus { transform:none; }
+.wrap { width:min(1240px, calc(100% - 80px)); margin-inline:auto; }
+header { border-bottom:1px solid var(--line); }
+header .wrap,footer .wrap { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+header .wrap { min-height:67px; }
+.wordmark { display:inline-flex; align-items:center; gap:9px; color:var(--ink); text-decoration:none; font:700 21px/1 var(--sans); letter-spacing:-.05em; }
+.wordmark svg { width:34px; height:34px; }
+.site-links { display:flex; align-items:center; gap:21px; font-size:.86rem; }
+.site-links a { color:var(--ink); text-decoration:none; }
+.site-links a:hover { text-decoration:underline; }
+.hero { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:clamp(30px,4.8vw,76px); align-items:center; padding:clamp(42px,6vw,88px) 0; }
+.crumb { color:var(--quiet); font-size:.9rem; margin-bottom:13px; }
+h1 { font:650 clamp(42px,4.6vw,70px)/1.12 var(--serif); letter-spacing:-.059em; overflow-wrap:anywhere; }
+h1 span { display:block; font:650 clamp(24px,2.5vw,40px)/1.4 var(--sans); letter-spacing:-.055em; margin-top:6px; }
+.lead { margin:18px 0 24px; font-size:1.03rem; max-width:33em; color:#364f5d; }
+.actions { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.action { background:var(--navy); color:white; border-radius:6px; display:inline-block; padding:9px 17px; font-weight:600; text-decoration:none; }
+.action:hover { background:#205471; }
+.actions a { font-size:.9rem; }
+.schematic { background:var(--navy); border-radius:14px 14px 3px 14px; color:#f6f9fa; padding:clamp(17px,2.1vw,30px); }
+.figure-head,.figure-foot,.toolrow,.code-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.figure-head strong { font-size:1.07rem; }
+.schematic select { padding:6px 8px; min-height:36px; border-radius:4px; background:#e4eef3; color:var(--navy); border:0; font-size:.82rem; max-width:100%; }
+.schematic .layers { margin:19px 0 15px; padding:16px 14px; border-block:1px solid #4f6979; background-image:radial-gradient(#46606e 0.8px,transparent 0.8px); background-size:9px 9px; }
+.lane { display:grid; grid-template-columns:clamp(50px,13%,74px) minmax(0,1fr); align-items:center; gap:12px; }
+.lane + .lane { margin-top:7px; }
+.lane-label { background:var(--navy); color:#c8dce5; font-size:.8rem; line-height:1.6; width:max-content; }
+.rail { display:grid; grid-template-columns:1fr 2.2fr 1fr; gap:7px; position:relative; min-height:28px; align-items:center; }
+.rail::before { position:absolute; content:""; height:1px; background:#78909b; inset-inline:0; top:50%; }
+.segment { z-index:1; display:flex; min-width:0; justify-content:center; align-items:center; text-align:center; gap:3px; }
+.layer { display:block; flex:1 1 0; height:24px; min-width:0; border-radius:2px; background:var(--sea); color:var(--navy); line-height:24px; font:650 12px/24px var(--mono); }
+.segment.core { grid-column:2; }
+.segment.core .layer { background:var(--amber); }
+.segment.tail { grid-column:3; }
+.segment.tail .layer { background:#d7e6db; }
+.pass-controls { display:inline-flex; gap:3px; border:1px solid #708695; padding:2px; border-radius:5px; }
+.pass-controls button { border:0; min-height:34px; padding:3px 10px; color:white; background:transparent; border-radius:3px; font-size:.82rem; }
+.pass-controls button[aria-pressed="true"] { background:var(--amber); color:var(--ink); font-weight:700; }
+.figure-foot { font-size:.9rem; }
+.figure-foot output { font-weight:650; }
+.diagram-note { font-size:.8rem; margin-top:9px; color:#c9dbe4; }
+.reading { border-top:1px solid var(--line); }
+.reader { display:grid; grid-template-columns:170px minmax(0,760px); gap:clamp(48px,8vw,128px); justify-content:center; align-items:start; }
+.contents { position:sticky; top:24px; margin-top:43px; }
+.contents strong { display:block; margin-bottom:10px; font-size:.92rem; }
+.contents nav { display:grid; gap:3px; }
+.contents a { padding:5px 10px; color:var(--quiet); border-left:2px solid var(--line); font-size:.86rem; text-decoration:none; }
+.contents a[aria-current],.contents a:hover { background:var(--mist); border-color:var(--link); color:var(--ink); }
+article { min-width:0; padding-bottom:56px; }
+article section { padding-top:42px; }
+article section + section { border-top:1px solid var(--line); margin-top:42px; }
+h2 { font:650 clamp(26px,2.45vw,36px)/1.35 var(--serif); letter-spacing:-.045em; margin-bottom:16px; }
+h3 { font-size:1.05rem; line-height:1.6; margin:20px 0 6px; }
+article p + p { margin-top:10px; }
+article p { max-width:45em; }
+.detail,.source { color:var(--quiet); font-size:.88rem; }
+.source { margin-top:16px; }
+.inline-tabs { display:flex; gap:5px; flex-wrap:wrap; margin:17px 0 12px; }
+.inline-tabs button { min-height:40px; background:var(--paper); color:var(--quiet); padding:6px 14px; border:1px solid var(--line); border-radius:5px; font-size:.9rem; }
+.inline-tabs button[aria-pressed="true"] { color:white; background:var(--navy); border-color:var(--navy); }
+.codebox { margin:12px 0; background:#eff4f6; border-left:3px solid #77a8bd; border-radius:0 5px 5px 0; }
+.code-head { padding:8px 13px 0; font-size:.8rem; color:var(--quiet); }
+.copy { padding:3px 10px; min-height:32px; background:white; color:var(--link); border:1px solid var(--line); border-radius:4px; font-size:.78rem; }
+pre { margin:0; padding:9px 14px 15px; overflow:auto; max-width:100%; color:#153b51; font:13px/1.7 var(--mono); tab-size:2; }
+code { font-family:var(--mono); font-size:.9em; overflow-wrap:anywhere; }
+pre code { font:inherit; overflow-wrap:normal; }
+.table-scroll { overflow:auto; margin:16px 0; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; }
+th,td { text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top; }
+thead { background:var(--mist); }
+th { font-weight:650; }
+.readout { margin:14px 0; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.readout div { border-top:3px solid var(--sea); padding:11px 0; }
+.readout div:last-child { border-color:#cd9c55; }
+.readout dt { color:var(--quiet); font-size:.85rem; }
+.readout dd { font:650 clamp(23px,3vw,36px)/1.45 var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-.045em; }
+.family-list { padding:0; margin:0; list-style:none; }
+.family-list li { display:grid; grid-template-columns:minmax(9rem,1fr) 1.5fr; gap:8px; border-bottom:1px solid var(--line); padding:10px 0; }
+.family-list span { color:var(--quiet); font-size:.9rem; }
+footer { background:var(--mist); font-size:.85rem; }
+footer .wrap { padding-block:20px; }
+@media(max-width:950px) {
+  .hero { grid-template-columns:.83fr 1.17fr; gap:24px; }
+  .wrap { width:calc(100% - 48px); }
+  .reader { grid-template-columns:134px minmax(0,1fr); gap:28px; }
+  .segment { gap:2px; }
+}
+@media(max-width:740px) {
+  .wrap { width:min(100% - 32px,600px); }
+  header .wrap { min-height:58px; }
+  .wordmark { font-size:19px; }
+  .site-links { gap:10px; font-size:.78rem; }
+  .hero { display:block; padding:27px 0; }
+  .lead { margin:10px 0 16px; }
+  .schematic { margin-top:24px; }
+  .layers { padding-inline:4px !important; }
+  .lane { grid-template-columns:42px minmax(0,1fr); gap:7px; }
+  .rail { grid-template-columns:1fr 2.2fr 1fr; gap:3px; }
+  .segment { gap:1px; }
+  .layer { font-size:10px; }
+  .schematic[data-profile="upstream"] .core .layer:nth-child(even) { color:transparent; }
+  .reader { display:block; }
+  .contents { position:static; margin-top:20px; }
+  .contents nav { display:flex; flex-wrap:wrap; column-gap:5px; row-gap:6px; }
+  .contents a { padding:3px 7px; }
+  article section { padding-top:27px; }
+  article section + section { margin-top:27px; }
+  th,td { padding:8px 6px; }
+  .family-list li { grid-template-columns:minmax(0,1fr) 1.3fr; }
+  pre { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } }
 </style>
 </head>
 <body id="top">
-<header><div class="wrap"><a class="wordmark" href="#top"><span class="mark" aria-hidden="true"></span>MiniFrontier</a><div class="headerlinks"><a id="demo-link" href="/" hidden>检查点测试</a><a href="https://github.com/576469377/MiniFrontier">项目仓库 ↗</a></div></div></header>
+<a class="skip" href="#training">跳到训练步骤</a>
+<header><div class="wrap">
+<a class="wordmark" href="#top"><svg aria-hidden="true" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#142e3e"/>
+  <path d="M16 89 L42 34 L64 76 L53 96 L41 70 L32 89 Z" fill="#84b4cb"/>
+  <path d="M51 54 L64 76 L86 34 L112 89 L96 89 L85 66 L64 106 L43 65 Z" fill="#e8b970"/>
+  <path d="M32 89 L51 54 L64 76 L85 66 L74 86 L62 93 L51 76 L44 89 Z" fill="#eef2f4"/>
+</svg>MiniFrontier</a>
+<nav class="site-links" aria-label="项目"><a id="demo-link" href="#open-workbench">检查点工作台</a><a href="https://github.com/576469377/MiniFrontier">项目仓库</a></nav>
+</div></header>
 <div class="wrap hero">
-  <div><p class="kicker">模型训练手册</p><h1>MiniInkling-2</h1><p class="intro">一个 token 可以多次经过同一组层。沿着它走一遍，看看模型如何传递上一圈的消息，又为每一圈保留哪些状态。</p></div>
-  <figure aria-label="上游 Inkling 2 Mini 的循环展开图">
-    <figcaption><strong>一次前向的计算路径</strong><div class="controls" role="group" aria-label="图示循环次数"><button data-passes="1" aria-pressed="false">1 圈</button><button data-passes="2" aria-pressed="false">2 圈</button><button data-passes="3" aria-pressed="true">3 圈</button></div></figcaption>
-    <div class="diagram">
-      <div class="lane"><span class="lane-label">输入段</span><span class="block">1–6</span></div>
-      <div class="lane" data-pass="1"><span class="lane-label">第一圈</span><i></i><span class="block core">7–12</span><span class="block core">13–18</span></div>
-      <div class="lane" data-pass="2"><span class="lane-label">第二圈</span><i></i><span class="block core">7–12</span><span class="block core">13–18</span></div>
-      <div class="lane" data-pass="3"><span class="lane-label">第三圈</span><i></i><span class="block core">7–12</span><span class="block core">13–18</span></div>
-      <div class="lane"><span class="lane-label">输出段</span><i></i><i></i><i></i><span class="block tail">19–24</span></div>
-    </div>
-    <div class="diagram-footer"><span>上游的 24 个物理层</span><output id="visits" aria-live="polite">共调用 48 次</output></div>
-  </figure>
-</div>
-<main><div class="wrap reader">
-<aside><nav aria-label="本章目录"><a href="#mechanism">一组层怎样循环</a><a href="#cache">每一圈的记忆</a><a href="#training">训练与恢复</a><a href="#evaluation">怎样读评测</a><a href="#results">训练实测</a><a href="#families">模型索引</a></nav></aside>
+<div><p class="crumb">模型训练手册</p><h1>MiniInkling-2<span>训练一个循环语言模型</span></h1>
+<p class="lead">让同一组中间层处理一个 token 三次。你可以先在 CPU 上做一次短训练，再到单卡运行 12 层模型，检查多走几圈究竟学到了什么。</p>
+<div class="actions"><a class="action" href="#training">开始本地训练</a><a href="#results">查看实测结果</a></div></div>
+<figure class="schematic" id="schematic" data-profile="teaching">
+<figcaption class="figure-head"><strong>一个 token 的计算路径</strong><select id="profile" aria-label="图示模型"><option value="teaching">本地教学版 · 4 层</option><option value="reference">本地参考版 · 12 层</option><option value="upstream">上游 Inkling 2 Mini · 24 层</option></select></figcaption>
+<div class="layers" id="layers" aria-label="层编号与访问顺序"></div>
+<div class="figure-foot"><div class="pass-controls" role="group" aria-label="图示循环次数"><button type="button" data-passes="1" aria-pressed="false">1 圈</button><button type="button" data-passes="2" aria-pressed="false">2 圈</button><button type="button" data-passes="3" aria-pressed="true">3 圈</button></div><output id="visits" aria-live="polite">4 个物理层，共调用 8 次</output></div>
+<p class="diagram-note" id="diagram-note">本地教学配置。相同编号的金色方块共享权重。</p>
+</figure></div>
+<main class="reading"><div class="wrap reader">
+<aside class="contents"><strong>手册目录</strong><nav aria-label="本章目录"><a href="#training">在自己的机器上训练</a><a href="#mechanism">共享层与缓存</a><a href="#scale">三个实验规模</a><a href="#results">阅读评测结果</a><a href="#depth-control">一圈与三圈对照</a><a href="#families">其他模型</a></nav></aside>
 <article>
-<section id="mechanism"><h2>一组层怎样循环</h2><p>上图的编号来自 Thinking Machines Lab 发布的 Inkling 2 Mini。输入段和输出段各走一次，中间的十二层共享参数，正式模型固定走三圈。选择图上的圈数可以查看计算量如何变化。</p><p>每一圈都能读到输入段的输出。从第二圈开始，注意力的查询、键、值以及专家网络的输入，还能通过各自的门读取上一圈中间块留下的消息。训练决定每条消息写入多少。</p><p class="source"><a href="https://thinkingmachines.ai/news/inkling-2-mini/">上游结构与固定三圈模型</a> · <a href="https://huggingface.co/thinkingmachines/TML-d24-varloop-research">可变圈数研究模型</a></p></section>
-<section id="cache"><h2>为什么每一圈都要留缓存？</h2><p>同一个词在第一圈和第三圈看到的消息不同，即使调用的是同一层，算出的键和值也会不同。生成下一个词时，要读回对应圈的历史。可以把相同前缀分别整段送入和逐词送入，比较两种方式给出的下一个词分数。</p></section>
-<section id="training"><h2>从一个能恢复的训练开始</h2><p>准备独立的训练文件和输出目录，先跑一段文本预训练。每次保存时，将新权重和优化器状态一起写入临时文件，再替换 <code>latest.pt</code>。继续训练时沿用原语料、分词器和配置。</p><pre>minifrontier inkling2 prepare --public-sample --output outputs/inkling/data
-minifrontier inkling2 train --config configs/miniinkling2-teaching.json \
-  --data outputs/inkling/data --output outputs/inkling/run \
-  --device cpu --steps 20 --checkpoint-every 10</pre><p>在同一命令中把步数改为 40，并加上 <code>--resume</code>，就会从第 20 步的样本游标继续。4,096 行公开示例用于试跑。在 241 上训练的双语课程另外使用了独立分组的 4,000 篇训练文档和 160 篇验证文档。</p></section>
-<section id="evaluation"><h2>怎样读一对句子的分数</h2><p>BLiMP 用一对几乎相同的英语句子测试语法偏好。例如把主语换成复数，观察模型是否更倾向于匹配的动词。评测逐词累加整句的对数概率，统计语法正确的句子得到更高分的比例。随机选择的期望准确率为 50%。</p><p>查看每个语法现象的分数和样本数，再看汇总。这个分数衡量英语最小句对上的偏好；开放式对话、中文和看图能力需要各自的测量。</p><p class="source"><a href="https://github.com/alexwarstadt/blimp">BLiMP 作者数据与说明</a></p></section>
-<section id="results"><h2>训练让预测变准了多少？</h2>
-<p>我们用同一分词器和种子对比训练前后的教学版。它有 159 万个独立参数，每个 token 都经过三圈，2,048 次更新共预测 208 万个位置。验证损失在双语语料上测量。WikiText-2 和 BLiMP 另外测试英语文章和语法句对。</p>
-<table class="results"><caption>MiniInkling-2 教学版，同一配置、同一评测集</caption>
-<thead><tr><th scope="col">测量</th><th scope="col">随机初始化</th><th scope="col">第 2,048 步</th></tr></thead>
-<tbody><tr><th scope="row">双语验证 NLL ↓</th><td>8.342</td><td>4.761</td></tr>
-<tr><th scope="row">WikiText-2 bits/byte ↓</th><td>4.323</td><td>2.727</td></tr>
-<tr><th scope="row">BLiMP 正确率 ↑</th><td>50.02%</td><td>51.79%</td></tr>
-</tbody></table>
-<p>WikiText-2 的完整测试文本共有 1,296,370 个 UTF-8 字节。用模型给出的概率对原文编码，训练后的模型平均每个字节需要的比特更少。BLiMP 共 67,000 对句子，训练后多选对了 1,189 对。细分结果有升有降，例如限定词与名词的一致性由 51.5% 提高到 63.8%，带关系从句干扰的主谓一致性由 53.1% 降到 32.3%。</p>
+<section id="training"><h2>在自己的机器上训练</h2>
+<p>在 Linux 上安装 Git、Python 3.11 或更高版本及 uv，然后在 MiniFrontier 仓库根目录运行。CPU 路线使用 159 万参数的教学模型。支持 BF16 的 NVIDIA 单卡可以选择 2,489 万参数版本。</p>
+<h3>准备一份小语料</h3>
+<p>下面的命令下载固定版本的 4,096 行公开文本，按文档划分训练集和验证集，只在训练文本上学习词表。已有本地语料时，可用 <code>--train-jsonl</code> 和 <code>--val-jsonl</code> 替代 <code>--public-sample</code>，每行提供一个 <code>text</code> 字段。若自己的文本很少，请核对 <code>manifest.json</code> 中实际词表大小，让训练配置的 <code>vocab_size</code> 与其一致。</p>
+<div class="codebox"><div class="code-head"><span>在仓库根目录运行一次</span><button class="copy" type="button">复制</button></div><pre><code>uv sync --locked
+uv run minifrontier inkling2 prepare --public-sample \
+  --output outputs/inkling-public/data</code></pre></div>
+<h3>选择设备，训练 20 步</h3>
+<div class="inline-tabs" role="group" aria-label="训练设备"><button type="button" data-device="cpu" aria-pressed="true">CPU · 教学版</button><button type="button" data-device="gpu" aria-pressed="false">单卡 · 12 层版</button></div>
+<p class="detail" id="device-note">每步读 2 条长度为 128 的序列。先拿到能加载的检查点，再增加训练步数。</p>
+<div class="codebox"><div class="code-head"><span id="train-label">CPU 训练</span><button class="copy" type="button">复制</button></div><pre><code id="train-code">OMP_NUM_THREADS=2 uv run minifrontier inkling2 train --device cpu \
+  --config configs/miniinkling2-teaching.json \
+  --data outputs/inkling-public/data --output outputs/inkling-public/cpu \
+  --batch-size 2 --sequence-length 128 --steps 20 --checkpoint-every 10</code></pre></div>
+<h3>恢复训练并生成文本</h3><p>目标步数改为 40，加上 <code>--resume</code>。训练器从第 20 步的模型、AdamW 状态、数据游标和随机数状态继续。输出目录中的 <code>latest.pt</code> 在每次成功保存时原子替换，<code>status.json</code> 记录累计步数、预测位置数和验证损失。</p>
+<div class="codebox"><div class="code-head"><span id="resume-label">恢复到 40 步，再用同一权重续写</span><button class="copy" type="button">复制</button></div><pre><code id="resume-code"></code></pre></div>
+<div id="open-workbench"><h3>打开检查点工作台</h3><p>在运行命令的机器上，用浏览器打开终端打印的地址。工作台按保存时间列出权重，可以固定提示和采样参数，比较两次生成。</p>
+<div class="codebox"><div class="code-head"><span>用 CPU 提供本地页面</span><button class="copy" type="button">复制</button></div><pre><code>uv run minifrontier demo --root outputs/inkling-public \
+  --device cpu --default-stage latest</code></pre></div></div>
 </section>
-<section id="families"><h2>模型索引</h2><ul class="family-list"><li><a href="#mechanism">MiniInkling-2</a><span>循环深度、跨圈消息与缓存</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier1.md">MiniFrontier 1.0</a><span>递推记忆、压缩历史和稀疏检索</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier11.md">MiniFrontier 1.1</a><span>单遍 mHC 如何混合残差信息</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv4.md">MiniDeepSeek-V4</a><span>局部窗口与压缩注意力</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv41.md">MiniDeepSeek-V4.1</a><span>跨层共享读取、视觉塔训练与换图评测</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/miniqwen4.md">MiniQwen4</a><span>递推状态和专家路由</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minikimik3.md">MiniKimi-K3</a><span>KDA、潜在空间专家与长序列</span></li></ul></section>
-</article></div></main>
-<footer><div class="wrap"><span>MiniFrontier · 模型训练手册</span><a href="#top">返回页首 ↑</a></div></footer>
+<section id="mechanism"><h2>同一组层怎样计算三次？</h2>
+<p>以教学版为例，第一层将输入词向量变成前置表示。第 2、3 层组成共享中间块，三圈都从同一份前置表示开始。第二圈起，上一圈的输出还会通过可学习的门进入当前层的查询、键、值和专家网络。最后，第 4 层将结果传给语言模型输出头。</p>
+<h3 id="cache">每一圈为什么要单独留缓存？</h3><p>每一圈共享参数，却可能算出不同的键和值。逐 token 生成时，各次访问分别保存键值缓存和短卷积状态。一个直接检验是将同一串 token 整段输入，再逐词输入，对齐最后一位的预测分数。</p>
+<p class="source"><a href="#schematic">切换图中的模型和圈数</a>。图中层号随配置变化。Thinking Machines Lab 发布的上游模型有 24 个物理层，前后各 6 层，中间 12 层走三圈，合计 48 次层调用。<a href="https://thinkingmachines.ai/news/inkling-2-mini/">上游发布说明</a> · <a href="https://thinkingmachines.ai/model-card/tml-d24-varloop-research/">可变圈数研究模型</a></p>
+</section>
+<section id="scale"><h2>同一机制的三个实验规模</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">本地模型</th><th scope="col">词表</th><th scope="col">前置 + 中间 × 圈数 + 输出</th><th scope="col">保存步数</th></tr></thead><tbody>
+<tr><th scope="row">159 万参数</th><td>4,096</td><td>1 + 2 × 3 + 1</td><td>2,048</td></tr>
+<tr><th scope="row">2,489 万参数</th><td>4,096</td><td>3 + 6 × 3 + 3</td><td>1,024</td></tr>
+<tr><th scope="row">3,303 万参数</th><td>20,000</td><td>3 + 6 × 3 + 3</td><td>128</td></tr>
+</tbody></table></div>
+<p>这三组实验均从随机权重开始。前两组使用 4,000 篇双语训练文档和 160 篇验证文档。3,303 万参数的参考配置使用 16,000 篇训练文档。上面的公开入门语料用于自行试跑，归档实验使用独立语料。三个规模的训练步数和数据预算不同，读评测时请在同一组内比较。</p>
+<h3>一次具体的单卡续训</h3>
+<p>12 层版前 640 步在两张 RTX 3090 上完成，每卡 1 条序列。单卡接手时每步读 2 条，继续到第 1,024 步。本轮新增 97,536 个预测位置，固定验证集的平均负对数似然从 5.7622 降到 5.4612。</p>
+<p>序列长 128，精度为 BF16。PyTorch 记录峰值分配 858 MiB、峰值保留 932 MiB，<code>nvidia-smi</code> 观察到进程占用约 <strong>1.27 GiB</strong>，包括 CUDA 上下文。序列长度、批量和软件版本都会影响显存。命令中的普通恢复沿用原卡数与每卡批量。这次改变拓扑时另存了迁移检查点，单独核对游标和样本顺序。</p>
+</section>
+<section id="results"><h2 id="evaluation">损失下降后，语法也学好了吗？</h2>
+<p>WikiText-2 测量模型预测英文文章需要多少比特，每个 UTF-8 字节的比特数越低越好。BLiMP 把结构相近的正确句与错误句配成一对，比较整句的对数概率。模型给正确句更高分才算答对。例如在英文例句 <code>The dogs near the tree bark.</code> 中，把 <code>bark</code> 换成 <code>barks</code> 会破坏主谓一致。两项预选任务各含 1,000 对，随机二选一的期望正确率为 50%。</p>
+<div class="inline-tabs" role="group" aria-label="评测模型"><button type="button" data-report="reference" aria-pressed="true">2,489 万参数 · 1,024 步</button><button type="button" data-report="teaching" aria-pressed="false">159 万参数 · 2,048 步</button></div>
+<div aria-live="polite" id="report"><p class="detail">同配置的随机初始化与训练后权重，CPU FP32 评测。</p>
+<dl class="readout"><div><dt>WikiText-2 · bits/byte ↓</dt><dd id="bpb">4.337 → 3.036</dd></div><div><dt>两项 BLiMP · 正确率 ↑</dt><dd id="blimp">49.1% → 46.0%</dd></div></dl>
+<p id="finding">12 层版对外部文章的预测有所改善。两项预选语法范式合计 2,000 对，终点答对 920 对。限定词与名词的一致性由 48.9% 升至 51.6%，带关系从句干扰的主谓一致性由 49.3% 降至 40.4%。这次测量只覆盖这两个范式。</p></div>
+<div class="codebox"><div class="code-head"><span>在自己的检查点测试两个语法范式</span><button class="copy" type="button">复制</button></div><pre><code id="eval-code"></code></pre></div>
+<p class="detail">以上命令使用你在训练步骤中选择的运行目录。第一次评测需要下载固定版本的数据。将 <code>--suite agreement</code> 改为 <code>--suite blimp</code> 可测量全部 67 个范式。选择 <code>--suite wikitext</code> 前先运行 <code>uv sync --extra data</code>。评测随机基线时增加 <code>--initial-seed 42</code> 并指定另一个输出文件。</p>
+<p class="source"><a href="https://github.com/alexwarstadt/blimp">BLiMP 数据</a> · <a href="https://huggingface.co/datasets/Salesforce/wikitext">WikiText 数据</a></p>
+</section>
+<section id="depth-control"><h2>把训练也改成一圈，会怎样？</h2>
+<p>从同一个教学模型起点出发，一份配置只走一圈，另一份走三圈。两次训练的 125 个初始张量逐一相同，按相同次序读取 16,384 条序列。每份模型都更新 2,048 步，预测 2,080,768 个位置。每个 token 经过的层调用从 4 次增至 8 次，三圈使用了更多计算。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">同一份留出集</th><th scope="col">一圈训练与推理</th><th scope="col">三圈训练与推理</th></tr></thead><tbody>
+<tr><th scope="row">双语验证 NLL ↓</th><td>4.77438</td><td>4.76050</td></tr>
+<tr><th scope="row">WikiText-2 · bits/byte ↓</th><td>2.73865</td><td>2.72663</td></tr>
+<tr><th scope="row">中文 SLING · 九类等权 ↑</th><td>57.10%</td><td>57.87%</td></tr>
+<tr><th scope="row">中文 SLING · 按题计分 ↑</th><td>50.62%</td><td>50.70%</td></tr>
+</tbody></table></div>
+<p>本次 SLING 固定抽取 2,432 对普通话句子。九类等权先计算每一类的正确率，再求平均。按题计分则让每一对句子的权重相同。上表只覆盖一个随机种子。将评测命令改为 <code>--suite sling</code>，可用自己的权重在同一批句对上复算。<a href="https://github.com/Yixiao-Song/SLING_Data_Code">SLING 作者数据</a></p>
+<h3>用同一份权重缩短推理</h3><p>还有一个可以在本机做的实验。给上面的评测命令增加 <code>--loop-passes 1</code>，另设一个输出文件。在三圈训练的教学版权重上，两项预选英语语法任务从三圈推理的 48.05% 降到一圈推理的 43.70%。这个实验固定了训练历史，只改变测试时的计算量。</p>
+</section>
+<section id="families"><h2>模型索引</h2><ul class="family-list"><li><a href="#mechanism">MiniInkling-2</a><span>循环深度、跨圈消息与缓存</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier1.md">MiniFrontier 1.0</a><span>递推记忆、压缩历史和稀疏检索</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier11.md">MiniFrontier 1.1</a><span>单遍 mHC 如何混合残差信息</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv4.md">MiniDeepSeek-V4</a><span>局部窗口与压缩注意力</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv41.md">MiniDeepSeek-V4.1</a><span>跨层共享读取、视觉塔训练与换图评测</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/miniqwen4.md">MiniQwen4</a><span>递推状态和专家路由</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minikimik3.md">MiniKimi-K3</a><span>KDA、潜在空间专家与长序列</span></li></ul></section></article></div></main>
+<footer><div class="wrap"><span>MiniFrontier 模型训练手册</span><a href="#top">返回页首</a></div></footer>
 <script>
-const buttons = document.querySelectorAll("[data-passes]");
-for (const button of buttons) {
-  button.addEventListener("click", () => {
-    const passes = Number(button.dataset.passes);
-    for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
-    for (const lane of document.querySelectorAll("[data-pass]")) lane.hidden = Number(lane.dataset.pass) > passes;
-    document.getElementById("visits").textContent = "共调用 " + (12 + 12 * passes) + " 次";
-  });
+"use strict";
+const byId = id => document.getElementById(id);
+const profiles = {
+  teaching: {parts:[1,2,1], label:"本地教学配置"},
+  reference: {parts:[3,6,3], label:"本地 12 层配置，包括 2,489 万和 3,303 万参数版本"},
+  upstream: {parts:[6,12,6], label:"上游 Inkling 2 Mini 的结构，本页按发布说明绘制"}
+};
+let passes = 3;
+function choose(buttons, active) {
+  for (const button of buttons) button.setAttribute("aria-pressed", String(button === active));
 }
-if (location.pathname === "/handbook") document.getElementById("demo-link").hidden = false;
-const links = document.querySelectorAll("nav a");
+function draw() {
+  const key = byId("profile").value;
+  const {parts:[first,middle,last], label} = profiles[key];
+  const layers = byId("layers");
+  layers.replaceChildren();
+  byId("schematic").dataset.profile = key;
+  function lane(title, kind, start, count) {
+    const row = document.createElement("div");
+    row.className = "lane";
+    const name = document.createElement("span");
+    name.className = "lane-label"; name.textContent = title;
+    const rail = document.createElement("div");
+    rail.className = "rail";
+    const segment = document.createElement("div");
+    segment.className = "segment " + kind;
+    for (let i = start; i < start + count; i++) {
+      const layer = document.createElement("span");
+      layer.className = "layer"; layer.textContent = i; segment.append(layer);
+    }
+    rail.append(segment); row.append(name,rail); layers.append(row);
+  }
+  lane("前置","entry",1,first);
+  for (let i=1; i<=passes; i++) lane("第"+["一","二","三"][i-1]+"圈","core",first+1,middle);
+  lane("输出","tail",first+middle+1,last);
+  byId("visits").textContent = (first+middle+last)+" 个物理层，共调用 "+(first+middle*passes+last)+" 次";
+  const upstreamNote = key === "upstream" && passes !== 3 ? "上游发布版固定跑三圈，图中显示所选圈数的计算量。" : "";
+  byId("diagram-note").textContent = label+"。"+upstreamNote+"相同编号的金色方块共享权重。";
+}
+byId("profile").addEventListener("change", draw);
+for (const button of document.querySelectorAll("[data-passes]")) button.addEventListener("click", () => {
+  choose(document.querySelectorAll("[data-passes]"),button); passes=Number(button.dataset.passes); draw();
+});
+draw();
+const slash = " " + String.fromCharCode(92) + "\n  ";
+function recipe(device) {
+  const gpu = device === "gpu";
+  const target = "outputs/inkling-public/"+device;
+  const config = "configs/miniinkling2-"+(gpu?"24m":"teaching")+".json";
+  function train(steps, resume) {
+    return [(gpu?"":"OMP_NUM_THREADS=2 ")+"uv run minifrontier inkling2 train --device "+(gpu?"cuda --precision bf16":"cpu"),
+      "--config "+config, "--data outputs/inkling-public/data --output "+target,
+      "--batch-size 2 --sequence-length 128 --steps "+steps+" --checkpoint-every 10"+(resume?" --resume":"")].join(slash);
+  }
+  byId("train-code").textContent = train(20,false);
+  byId("train-label").textContent = gpu ? "单卡 BF16 训练" : "CPU 训练";
+  byId("device-note").textContent = gpu ? "使用 4,096 词表的 12 层配置，从头训练。每步 254 个预测位置。同设置的 RTX 3090 续训实测见下文。" : "每步读 2 条长度为 128 的序列。先拿到能加载的检查点，再增加训练步数。";
+  byId("resume-code").textContent = train(40,true)+"\n\n"+[
+    "uv run minifrontier generate --device cpu --completion --temperature 0",
+    "--checkpoint "+target+"/latest.pt --prompt '研究发现' --max-new-tokens 24"].join(slash);
+  byId("eval-code").textContent = ["uv run minifrontier inkling2 evaluate --device cpu --suite agreement",
+    "--checkpoint "+target+"/latest.pt --tokenizer "+target+"/tokenizer.json","--output "+target+"/agreement.json"].join(slash);
+}
+for (const button of document.querySelectorAll("[data-device]")) button.addEventListener("click", () => {
+  choose(document.querySelectorAll("[data-device]"),button); recipe(button.dataset.device);
+});
+recipe("cpu");
+const reports = {
+  reference: {bpb:"4.337 → 3.036",blimp:"49.1% → 46.0%",finding:byId("finding").textContent},
+  teaching: {bpb:"4.324 → 2.727",blimp:"52.30% → 48.05%",finding:"教学版在 67 个范式、67,000 对句子上的总体正确率由 50.02% 升至 51.79%。单看预选的两项，限定词与名词的一致性由 51.5% 升至 63.8%，带关系从句干扰的主谓一致性由 53.1% 降至 32.3%。"}
+};
+for (const button of document.querySelectorAll("[data-report]")) button.addEventListener("click", () => {
+  choose(document.querySelectorAll("[data-report]"),button);
+  for (const [id, value] of Object.entries(reports[button.dataset.report])) byId(id).textContent = value;
+});
+for (const button of document.querySelectorAll(".copy")) button.addEventListener("click", async () => {
+  const pre = button.closest(".codebox").querySelector("code");
+  try {
+    await navigator.clipboard.writeText(pre.textContent);
+    button.textContent = "已复制";
+  } catch {
+    const range = document.createRange(); range.selectNodeContents(pre);
+    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
+    button.textContent = "已选中命令";
+  }
+  setTimeout(() => { button.textContent="复制"; },1600);
+});
+if (location.pathname === "/handbook" && location.protocol !== "file:") byId("demo-link").href = "/";
+const links = document.querySelectorAll(".contents a");
 function markSection() {
   let active = links[0];
+  for (const link of links) if (document.querySelector(link.hash).getBoundingClientRect().top < innerHeight*.42) active=link;
   for (const link of links) {
-    if (document.querySelector(link.hash).getBoundingClientRect().top < innerHeight * .45) active = link;
-  }
-  for (const link of links) {
-    if (link === active) link.setAttribute("aria-current", "location");
+    if (link === active) link.setAttribute("aria-current","location");
     else link.removeAttribute("aria-current");
   }
 }
-addEventListener("scroll", markSection, {passive:true});
+addEventListener("scroll",markSection,{passive:true});
 markSection();
 </script>
 </body></html>

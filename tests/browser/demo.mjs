@@ -97,8 +97,11 @@ async function screenshot(name, width = 1440, height = 1100) {
   await writeFile(join(screenshotDir, name + ".png"), Buffer.from(result.data, "base64"));
 }
 async function navigate(name) {
-  const css = await readFile(join(assets, "demo.css"), "utf8"), js = await readFile(join(assets, name + ".js"), "utf8");
-  const html = (await readFile(join(assets, name + ".html"), "utf8")).replace("<!--STYLE-->", () => css).replace("<!--SCRIPT-->", () => js);
+  let html = await readFile(join(assets, name + ".html"), "utf8");
+  if (name !== "handbook") {
+    const css = await readFile(join(assets, "demo.css"), "utf8"), js = await readFile(join(assets, name + ".js"), "utf8");
+    html = html.replace("<!--STYLE-->", () => css).replace("<!--SCRIPT-->", () => js);
+  }
   const path = join(temp, name + ".html"); await writeFile(path, html);
   await cdp("Page.navigate", {url: pathToFileURL(path).href});
   await until("location.href === " + JSON.stringify(pathToFileURL(path).href) + " && document.readyState === 'complete'");
@@ -116,7 +119,9 @@ try {
   for (let i = 0; i < 100; i++) { try { port = (await readFile(join(temp, "DevToolsActivePort"), "utf8")).split("\n")[0]; break; } catch { await delay(50); } }
   assert(port, "Browser did not start: " + failures.join("; "));
   const tabs = await (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
-  socket = new WebSocket(tabs[0].webSocketDebuggerUrl);
+  const tab = tabs.find(target => target.type === "page" && target.url === "about:blank");
+  assert(tab, "Chromium did not expose the test tab");
+  socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise(resolve => socket.addEventListener("open", resolve, {once: true}));
   socket.addEventListener("message", event => {
     const data = JSON.parse(event.data);
@@ -125,6 +130,19 @@ try {
   });
   await cdp("Page.enable"); await cdp("Runtime.enable");
   await cdp("Page.addScriptToEvaluateOnNewDocument", {source: "(" + installMock.toString() + ")(" + JSON.stringify(fixtures) + ")"});
+  await navigate("handbook");
+  assert.equal(await evaluate("document.getElementById('demo-link').getAttribute('href')"), "#open-workbench");
+  assert.equal(await evaluate("document.getElementById('visits').textContent"), "4 个物理层，共调用 8 次");
+  await screenshot("handbook-desktop");
+  await evaluate("document.getElementById('profile').value = 'upstream'; document.getElementById('profile').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate("document.getElementById('visits').textContent"), "24 个物理层，共调用 48 次");
+  await evaluate("document.querySelector('[data-passes=\"2\"]').click()");
+  assert.equal(await evaluate("document.getElementById('visits').textContent"), "24 个物理层，共调用 36 次");
+  await screenshot("handbook-mobile", 360, 800);
+  await evaluate("document.querySelector('[data-device=\"gpu\"]').click()");
+  assert(await evaluate("document.getElementById('train-code').textContent.includes('configs/miniinkling2-24m.json') && document.getElementById('resume-code').textContent.includes('--resume')"));
+  await evaluate("document.querySelector('[data-report=\"teaching\"]').click()");
+  assert(await evaluate("document.getElementById('finding').textContent.includes('51.79%')"));
   await navigate("checkpoint");
   await until("document.querySelectorAll('.run-card').length === 7 && !document.getElementById('send').disabled");
   assert.equal(await evaluate("document.getElementById('stage').value"), "formal");
@@ -139,7 +157,7 @@ try {
   await screenshot("checkpoint-desktop");
   await evaluate("document.getElementById('search').value = 'does-not-exist'; document.getElementById('search').dispatchEvent(new Event('input'))");
   assert(await evaluate("document.getElementById('send').disabled && !document.querySelector('.run-card')"));
-  await evaluate("document.getElementById('search').value = ''; document.getElementById('search').dispatchEvent(new Event('input')); document.getElementById('send').click()");
+  await evaluate("document.querySelector('#models .empty-state button').click(); document.getElementById('send').click()");
   assert(await evaluate("['stage','family','prompt','temperature'].every(id => document.getElementById(id).disabled)"));
   await until("document.querySelector('.result-output') && !document.getElementById('send').disabled");
   assert.equal(await evaluate("document.querySelectorAll('.result-output img').length"), 0);
@@ -164,6 +182,8 @@ try {
   await until("!document.getElementById('refresh').disabled");
   assert.equal(await evaluate("document.querySelectorAll('.run-card').length"), 1);
   await screenshot("checkpoint-mobile", 390, 844);
+  await evaluate("document.getElementById('settings-panel').open = false; document.getElementById('edit-settings').click()");
+  assert(await evaluate("document.getElementById('settings-panel').open"));
 
   await navigate("mf1");
   await until("!document.getElementById('prepare').disabled");
@@ -193,7 +213,7 @@ try {
   await screenshot("mf1-desktop");
   await screenshot("mf1-mobile", 390, 844);
   assert.deepEqual(failures, []);
-  console.log("PASS: checkpoint selection, request identity, history/compare, version conflicts, stale refresh, MF1 prepare race, SHA binding, image preview, safe output text, desktop/mobile layout.");
+  console.log("PASS: offline handbook, layer visits, training recipes, reported metrics, checkpoint selection, request identity, history/compare, version conflicts, stale refresh, MF1 prepare race, SHA binding, image preview, safe output text, desktop/mobile layout.");
   if (screenshotDir) console.log("Screenshots: " + screenshotDir);
 } finally {
   if (socket) socket.close();
