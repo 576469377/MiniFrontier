@@ -143,6 +143,9 @@ try {
   assert(await evaluate("document.getElementById('train-code').textContent.includes('configs/miniinkling2-24m.json') && document.getElementById('resume-code').textContent.includes('--resume')"));
   await evaluate("document.querySelector('[data-report=\"teaching\"]').click()");
   assert(await evaluate("document.getElementById('finding').textContent.includes('51.79%')"));
+  await evaluate("document.getElementById('loss-step').value = 1; document.getElementById('loss-step').dispatchEvent(new Event('input'))");
+  assert.equal(await evaluate("document.getElementById('loss-step-label').textContent"), "第 250 步");
+  assert(await evaluate("document.getElementById('loss-values').textContent.includes('+0.00779')"));
   await navigate("checkpoint");
   await until("document.querySelectorAll('.run-card').length === 7 && !document.getElementById('send').disabled");
   assert.equal(await evaluate("document.getElementById('stage').value"), "formal");

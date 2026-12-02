@@ -24,8 +24,8 @@ a { color:var(--link); text-underline-offset:.23em; }
 a:hover { text-decoration-thickness:2px; }
 :focus-visible { outline:3px solid #bd7513; outline-offset:3px; }
 [hidden] { display:none !important; }
-.skip { position:fixed; top:8px; left:8px; z-index:9; padding:8px 14px; background:white; transform:translateY(-160%); }
-.skip:focus { transform:none; }
+.skip { position:fixed; top:8px; left:8px; z-index:9; padding:8px 14px; background:white; opacity:0; pointer-events:none; transform:translateY(-160%); }
+.skip:focus { opacity:1; pointer-events:auto; transform:none; }
 .wrap { width:min(1240px, calc(100% - 80px)); margin-inline:auto; }
 header { border-bottom:1px solid var(--line); }
 header .wrap,footer .wrap { display:flex; align-items:center; justify-content:space-between; gap:18px; }
@@ -82,6 +82,16 @@ article p + p { margin-top:10px; }
 article p { max-width:45em; }
 .detail,.source { color:var(--quiet); font-size:.88rem; }
 .source { margin-top:16px; }
+.loss-figure { border:1px solid var(--line); border-radius:6px; padding:15px 16px; margin:16px 0 20px; background:var(--mist); }
+.loss-figure figcaption { font-weight:650; }
+.loss-figure canvas { display:block; width:100%; height:140px; margin:8px 0; }
+.loss-figure label { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.88rem; }
+.loss-figure input { width:100%; accent-color:var(--link); cursor:pointer; }
+.loss-figure output { font-variant-numeric:tabular-nums; }
+.loss-figure .loss-values { display:block; color:var(--quiet); font-size:.87rem; }
+.experiment-recipe { margin-top:18px; }
+.experiment-recipe summary { cursor:pointer; color:var(--link); font-weight:650; }
+.experiment-recipe[open] summary { margin-bottom:8px; }
 .inline-tabs { display:flex; gap:5px; flex-wrap:wrap; margin:17px 0 12px; }
 .inline-tabs button { min-height:40px; background:var(--paper); color:var(--quiet); padding:6px 14px; border:1px solid var(--line); border-radius:5px; font-size:.9rem; }
 .inline-tabs button[aria-pressed="true"] { color:white; background:var(--navy); border-color:var(--navy); }
@@ -147,7 +157,7 @@ footer .wrap { padding-block:20px; }
   <path d="M51 54 L64 76 L86 34 L112 89 L96 89 L85 66 L64 106 L43 65 Z" fill="#e8b970"/>
   <path d="M32 89 L51 54 L64 76 L85 66 L74 86 L62 93 L51 76 L44 89 Z" fill="#eef2f4"/>
 </svg>MiniFrontier</a>
-<nav class="site-links" aria-label="项目"><a id="demo-link" href="#open-workbench">检查点工作台</a><a href="https://github.com/576469377/MiniFrontier">项目仓库</a></nav>
+<nav class="site-links" aria-label="项目"><a id="demo-link" href="#open-workbench">检查点工作台</a><a href="https://github.com/576469377/MiniFrontier/tree/work/miniinkling-2">项目仓库</a></nav>
 </div></header>
 <div class="wrap hero">
 <div><p class="crumb">模型训练手册</p><h1>MiniInkling-2<span>训练一个循环语言模型</span></h1>
@@ -163,12 +173,15 @@ footer .wrap { padding-block:20px; }
 <aside class="contents"><strong>手册目录</strong><nav aria-label="本章目录"><a href="#training">在自己的机器上训练</a><a href="#mechanism">共享层与缓存</a><a href="#scale">三个实验规模</a><a href="#results">阅读评测结果</a><a href="#depth-control">一圈与三圈对照</a><a href="#families">其他模型</a></nav></aside>
 <article>
 <section id="training"><h2>在自己的机器上训练</h2>
-<p>在 Linux 上安装 Git、Python 3.11 或更高版本及 uv，然后在 MiniFrontier 仓库根目录运行。CPU 路线使用 159 万参数的教学模型。支持 BF16 的 NVIDIA 单卡可以选择 2,489 万参数版本。</p>
+<p>在 Linux 上安装 Git、Python 3.11 或更高版本及 uv。克隆仓库后，在项目根目录准备数据和训练。CPU 路线使用 159 万参数的教学模型。支持 BF16 的 NVIDIA 单卡可以选择 2,489 万参数版本。</p>
+<div class="codebox"><div class="code-head"><span>首次使用，克隆包含 MiniInkling-2 的分支</span><button class="copy" type="button">复制</button></div><pre><code>git clone --branch work/miniinkling-2 --single-branch https://github.com/576469377/MiniFrontier.git
+cd MiniFrontier</code></pre></div>
 <h3>准备一份小语料</h3>
 <p>下面的命令下载固定版本的 4,096 行公开文本，按文档划分训练集和验证集，只在训练文本上学习词表。已有本地语料时，可用 <code>--train-jsonl</code> 和 <code>--val-jsonl</code> 替代 <code>--public-sample</code>，每行提供一个 <code>text</code> 字段。若自己的文本很少，请核对 <code>manifest.json</code> 中实际词表大小，让训练配置的 <code>vocab_size</code> 与其一致。</p>
 <div class="codebox"><div class="code-head"><span>在仓库根目录运行一次</span><button class="copy" type="button">复制</button></div><pre><code>uv sync --locked
 uv run minifrontier inkling2 prepare --public-sample \
   --output outputs/inkling-public/data</code></pre></div>
+<p class="detail">只使用 CPU 时，可以单独安装 PyTorch CPU 版，省去 CUDA 运行库下载。<a href="https://github.com/576469377/MiniFrontier/blob/work/miniinkling-2/docs/models/miniinkling2.md#只安装-cpu-运行环境">纯 CPU 安装步骤</a></p>
 <h3>选择设备，训练 20 步</h3>
 <div class="inline-tabs" role="group" aria-label="训练设备"><button type="button" data-device="cpu" aria-pressed="true">CPU · 教学版</button><button type="button" data-device="gpu" aria-pressed="false">单卡 · 12 层版</button></div>
 <p class="detail" id="device-note">每步读 2 条长度为 128 的序列。先拿到能加载的检查点，再增加训练步数。</p>
@@ -210,13 +223,37 @@ uv run minifrontier inkling2 prepare --public-sample \
 </section>
 <section id="depth-control"><h2>把训练也改成一圈，会怎样？</h2>
 <p>从同一个教学模型起点出发，一份配置只走一圈，另一份走三圈。两次训练的 125 个初始张量逐一相同，按相同次序读取 16,384 条序列。每份模型都更新 2,048 步，预测 2,080,768 个位置。每个 token 经过的层调用从 4 次增至 8 次，三圈使用了更多计算。</p>
+<figure class="loss-figure"><figcaption>不同训练步数的验证损失差</figcaption><p class="detail">纵轴是一圈 NLL 减三圈 NLL。正值表示三圈的损失更低。折线连接两次训练都记录过的保存点。</p>
+<canvas id="loss-chart" role="img" aria-label="十个保存点的验证损失差，下方滑块可逐点读取"></canvas>
+<label for="loss-step">查看保存点 <output id="loss-step-label" for="loss-step">第 2,048 步</output></label>
+<input id="loss-step" type="range" min="0" max="9" value="9" step="1">
+<output class="loss-values" id="loss-values" aria-live="polite" for="loss-step">一圈 4.77438 · 三圈 4.76050 · 差值 +0.01388</output></figure>
 <div class="table-scroll"><table><thead><tr><th scope="col">同一份留出集</th><th scope="col">一圈训练与推理</th><th scope="col">三圈训练与推理</th></tr></thead><tbody>
 <tr><th scope="row">双语验证 NLL ↓</th><td>4.77438</td><td>4.76050</td></tr>
 <tr><th scope="row">WikiText-2 · bits/byte ↓</th><td>2.73865</td><td>2.72663</td></tr>
+<tr><th scope="row">完整英语 BLiMP · 67,000 对 ↑</th><td>52.59%</td><td>51.79%</td></tr>
 <tr><th scope="row">中文 SLING · 九类等权 ↑</th><td>57.10%</td><td>57.87%</td></tr>
 <tr><th scope="row">中文 SLING · 按题计分 ↑</th><td>50.62%</td><td>50.70%</td></tr>
 </tbody></table></div>
+<p>三圈在 WikiText-2 上每字节少用 0.012 比特，在完整 BLiMP 上则少答对 535 对，正确率低 0.80 个百分点。其中 2,649 对只有三圈答对，3,184 对只有一圈答对。相同的数据预算下，增加层调用对不同任务的影响并不一致。</p>
 <p>本次 SLING 固定抽取 2,432 对普通话句子。九类等权先计算每一类的正确率，再求平均。按题计分则让每一对句子的权重相同。上表只覆盖一个随机种子。将评测命令改为 <code>--suite sling</code>，可用自己的权重在同一批句对上复算。<a href="https://github.com/Yixiao-Song/SLING_Data_Code">SLING 作者数据</a></p>
+<details class="experiment-recipe"><summary>在 CPU 上复现两组短训练</summary>
+<p>先完成上面的数据准备。这里用独立运行目录、同一随机种子和每组 40 步来验证流程。将两组的 <code>--steps</code> 一起提高，可以扩大相同的数据预算。</p>
+<div class="codebox"><div class="code-head"><span>只改变共享中间层的圈数</span><button class="copy" type="button">复制</button></div><pre><code>uv run python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+
+base = json.loads(Path("configs/miniinkling2-teaching.json").read_text())
+for passes in (1, 3):
+    path = Path(f"outputs/inkling-public/loop-{passes}.json")
+    path.write_text(json.dumps(dict(base, loop_num_passes=passes)))
+PY
+for passes in 1 3; do
+  OMP_NUM_THREADS=2 uv run minifrontier inkling2 train --device cpu \
+    --config "outputs/inkling-public/loop-$passes.json" \
+    --data outputs/inkling-public/data --output "outputs/inkling-public/run-$passes" \
+    --batch-size 2 --sequence-length 128 --steps 40 --seed 42 --checkpoint-every 20
+done</code></pre></div></details>
 <h3>用同一份权重缩短推理</h3><p>还有一个可以在本机做的实验。给上面的评测命令增加 <code>--loop-passes 1</code>，另设一个输出文件。在三圈训练的教学版权重上，两项预选英语语法任务从三圈推理的 48.05% 降到一圈推理的 43.70%。这个实验固定了训练历史，只改变测试时的计算量。</p>
 </section>
 <section id="families"><h2>模型索引</h2><ul class="family-list"><li><a href="#mechanism">MiniInkling-2</a><span>循环深度、跨圈消息与缓存</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier1.md">MiniFrontier 1.0</a><span>递推记忆、压缩历史和稀疏检索</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier11.md">MiniFrontier 1.1</a><span>单遍 mHC 如何混合残差信息</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv4.md">MiniDeepSeek-V4</a><span>局部窗口与压缩注意力</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv41.md">MiniDeepSeek-V4.1</a><span>跨层共享读取、视觉塔训练与换图评测</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/miniqwen4.md">MiniQwen4</a><span>递推状态和专家路由</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minikimik3.md">MiniKimi-K3</a><span>KDA、潜在空间专家与长序列</span></li></ul></section></article></div></main>
@@ -289,6 +326,64 @@ for (const button of document.querySelectorAll("[data-device]")) button.addEvent
   choose(document.querySelectorAll("[data-device]"),button); recipe(button.dataset.device);
 });
 recipe("cpu");
+// Common saved checkpoints from docs/experiments/miniinkling2/loop-comparison.json.
+const pairedLoss = [
+  [0, 8.341820002, 8.341841221],
+  [250, 6.453044295, 6.445257008],
+  [500, 5.880985618, 5.874396145],
+  [750, 5.468625188, 5.461150467],
+  [1000, 5.226839423, 5.222169578],
+  [1250, 5.065323472, 5.054843426],
+  [1500, 4.952860951, 4.949279368],
+  [1750, 4.860725522, 4.855598152],
+  [2000, 4.78766489, 4.779516399],
+  [2048, 4.774379611, 4.760502398]
+];
+const lossSlider = byId("loss-step");
+const chart = byId("loss-chart");
+function drawLoss() {
+  const index = Number(lossSlider.value);
+  const [step, one, three] = pairedLoss[index];
+  const stepText = "第 " + step.toLocaleString("zh-CN") + " 步";
+  byId("loss-step-label").textContent = stepText;
+  lossSlider.setAttribute("aria-valuetext", stepText);
+  byId("loss-values").textContent = "一圈 " + one.toFixed(5) + " · 三圈 " + three.toFixed(5)
+    + " · 差值 " + (one >= three ? "+" : "") + (one-three).toFixed(5);
+  const width = chart.clientWidth, height = chart.clientHeight;
+  const scale = window.devicePixelRatio || 1;
+  chart.width = Math.round(width * scale);
+  chart.height = Math.round(height * scale);
+  const context = chart.getContext("2d");
+  if (!context) return;
+  context.scale(scale, scale);
+  const left = 40, right = width - 19, top = 10, bottom = height - 25;
+  const x = s => left + s / 2048 * (right - left);
+  const y = delta => bottom - (delta + .001) / .016 * (bottom - top);
+  function line(x0, y0, x1, y1, color) {
+    context.beginPath(); context.strokeStyle = color; context.moveTo(x0,y0); context.lineTo(x1,y1); context.stroke();
+  }
+  context.font = "11px ui-monospace, monospace";
+  context.fillStyle = "#425866"; context.textAlign = "right";
+  for (const tick of [0,.007,.014]) {
+    const at = y(tick);
+    line(left, at, right, at, "#c0d0d8");
+    context.fillText(tick.toFixed(3),left-4,at+4);
+  }
+  context.textAlign = "center";
+  for (const s of [0,1000,2048]) context.fillText(s.toLocaleString("zh-CN"),x(s),height-4);
+  line(x(step),top,x(step),bottom,"#be975b");
+  const points = pairedLoss.map(([s,a,b]) => [x(s),y(a-b)]);
+  context.lineWidth = 2;
+  for (let i=1; i<points.length; i++) line(...points[i-1],...points[i],"#326981");
+  points.forEach(([px,py],i) => {
+    context.beginPath(); context.fillStyle = i === index ? "#a26014" : "#326981";
+    context.arc(px,py,i === index ? 5 : 2.7,0,Math.PI*2); context.fill();
+  });
+}
+lossSlider.max = pairedLoss.length-1;
+lossSlider.addEventListener("input", drawLoss);
+new ResizeObserver(drawLoss).observe(chart);
+drawLoss();
 const reports = {
   reference: {bpb:"4.337 → 3.036",blimp:"49.1% → 46.0%",finding:byId("finding").textContent},
   teaching: {bpb:"4.324 → 2.727",blimp:"52.30% → 48.05%",finding:"教学版在 67 个范式、67,000 对句子上的总体正确率由 50.02% 升至 51.79%。单看预选的两项，限定词与名词的一致性由 51.5% 升至 63.8%，带关系从句干扰的主谓一致性由 53.1% 降至 32.3%。"}

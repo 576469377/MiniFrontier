@@ -191,8 +191,8 @@ details[open] summary { margin-bottom: 10px; }
 .device-label { display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: #d4e2e8; border: 1px solid #597685; border-radius: 5px; padding: 6px 10px; font-size: 12px; }
 .device-label strong { color: white; }
 .device-label .device-dot { background: #e8b970; margin: 0; }
-.work-skip { position: fixed; z-index: 4; top: 8px; left: 8px; padding: 8px 14px; background: white; transform: translateY(-160%); }
-.work-skip:focus { transform: none; }
+.work-skip { position: fixed; z-index: 4; top: 8px; left: 8px; padding: 8px 14px; background: white; opacity: 0; pointer-events: none; transform: translateY(-160%); }
+.work-skip:focus { opacity: 1; pointer-events: auto; transform: none; }
 .checkpoint .workspace { padding: 25px 0 36px; gap: 18px; grid-template-columns: minmax(230px, .92fr) minmax(0, 2.05fr) minmax(250px, .97fr); }
 .checkpoint .panel, .checkpoint .result-card { border-radius: 7px; }
 .checkpoint .panel-heading { background: #f7fafb; padding: 14px 16px; }

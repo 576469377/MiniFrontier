@@ -30,6 +30,10 @@ function savedTime(value) {
   return value ? new Date(value * 1000).toLocaleString("zh-CN", {hour12: false}) : "未记录";
 }
 function selected() { return models.find(model => model.id === selectedId); }
+function runLabel(model) {
+  const label = model.run_label || model.run;
+  return label === "." ? "启动时指定的目录" : label;
+}
 function setStatus(message, error = false) { $("status").textContent = message; $("status").classList.toggle("error", error); }
 let shapeExample = null;
 function updateControls() {
@@ -87,7 +91,7 @@ function describe() {
   if (["minifrontier1", "minifrontier11"].includes(model.model_name) && model.main_ce_tokens != null) details.append(node("p", "hint", "累计主 CE " + tokens(model.main_ce_tokens) + " tokens"));
   details.append(node("div", "divider"));
   const list = node("dl", "detail-list");
-  for (const [label, value] of [["运行", model.run_label || model.run], ["保存时间", savedTime(model.saved_at)], ["权重文件", model.artifact]]) {
+  for (const [label, value] of [["运行", runLabel(model)], ["保存时间", savedTime(model.saved_at)], ["权重文件", model.artifact]]) {
     const item = node("div"); item.append(node("dt", "", label), node("dd", "", value)); list.append(item);
   }
   details.append(list, node("div", "divider"));
@@ -108,8 +112,16 @@ function renderModels() {
     card.setAttribute("aria-pressed", String(model.id === selectedId));
     const top = node("div", "row"); top.append(node("span", "run-name", model.name), node("span", "badge", stages[model.stage] || model.stage || "—"));
     const bottom = node("div", "row"); bottom.append(node("span", "run-step", "step " + (model.step == null ? "待确认" : Number(model.step).toLocaleString())), node("span", "hint", tokens(model.phase_tokens ?? model.ce_tokens) + " tokens"));
-    card.append(top, node("span", "run-label", model.run_label || model.run), bottom);
-    card.addEventListener("click", () => { if (busy) return; selectedId = model.id; $("checkpoint-notice").hidden = true; renderModels(); });
+    card.append(top, node("span", "run-label", runLabel(model)), bottom);
+    card.addEventListener("click", () => {
+      if (busy) return;
+      selectedId = model.id;
+      $("checkpoint-notice").hidden = true;
+      for (const run of $("models").querySelectorAll(".run-card")) {
+        run.setAttribute("aria-pressed", String(run === card));
+      }
+      describe();
+    });
     $("models").append(card);
   }
   if (!visible.length) {
@@ -302,7 +314,7 @@ async function init() {
   updateControls();
   try {
     const info = await request("/api/info");
-    $("device").textContent = info.device;
+    $("device").textContent = info.device === "cpu" ? "CPU" : info.device;
     if (info.include_experiments) {
       const option = node("option", "", info.experiments_scoped ? "本次实验（未验收）" : "实验与诊断（未验收）"); option.value = "experiments"; $("stage").append(option);
       if (info.experiments_scoped) { const history = node("option", "", "历史实验（未验收）"); history.value = "history"; $("stage").append(history); }
