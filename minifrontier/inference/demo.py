@@ -43,6 +43,7 @@ STAGES = {
     "history",
 }
 MODEL_NAMES = {
+    "miniinkling2": "MiniInkling-2",
     "minifrontier11": "MiniFrontier1.1",
     "minifrontier1": "MiniFrontier1.0",
     "miniqwen4": "MiniQwen4",
@@ -120,6 +121,8 @@ def saved_progress(run, state):
             "response_tokens": "response_token_budget",
         }.get(unit, "token_budget")
     )
+    if run.get("model_name") == "miniinkling2" and state.get("tokens") is not None:
+        ledger = dict(ledger, ce_tokens=state["tokens"])
     consumed = ledger.get("phase_tokens", ledger.get(unit))
     return dict(
         ce_tokens=ledger.get("ce_tokens"),
@@ -191,7 +194,8 @@ def checkpoints(root, stage=None, *, include_experiments=False, experiment_roots
             and saved_stage != stage
         ):
             continue
-        candidates = [path.parent / name for name in ("model.pt", "checkpoint.pt")]
+        names = ("latest.pt",) if family == "miniinkling2" else ("model.pt", "checkpoint.pt")
+        candidates = [path.parent / name for name in names]
         try:
             ckpt = max((p for p in candidates if p.is_file()), key=lambda p: p.stat().st_mtime_ns)
             stat = ckpt.stat()
@@ -221,6 +225,9 @@ def checkpoints(root, stage=None, *, include_experiments=False, experiment_roots
         )
         if stage == "accepted" and capability != "passed":
             continue
+        model_config = run.get("config")
+        if family == "miniinkling2" and isinstance(run.get("run_spec"), dict):
+            model_config = run["run_spec"].get("config", model_config)
         found[relative] = dict(
             id=relative,
             name=MODEL_NAMES[family],
@@ -234,9 +241,14 @@ def checkpoints(root, stage=None, *, include_experiments=False, experiment_roots
             state=state.get("state", "saved"),
             metadata_scope="saved_checkpoint",
             supports_image=(
-                family == "minideepseekv41"
-                and isinstance(run.get("config"), dict)
-                and bool(run["config"].get("vision_config"))
+                isinstance(model_config, dict)
+                and (
+                    (family == "minideepseekv41" and bool(model_config.get("vision_config")))
+                    or (
+                        family == "miniinkling2"
+                        and isinstance(model_config.get("vision_config"), dict)
+                    )
+                )
             ),
             artifact=ckpt.name,
             version=checkpoint_version(ckpt, stat),
@@ -430,8 +442,8 @@ def create_server(
 
         def do_GET(self):
             url = urlparse(self.path)
-            if url.path == "/":
-                raw = PAGE.encode()
+            if url.path in {"/", "/handbook"}:
+                raw = (PAGE if url.path == "/" else page("handbook")).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(raw)))
@@ -490,8 +502,12 @@ def create_server(
                     raise CheckpointChanged("所选检查点已不可用，请刷新列表后重新选择")
                 verify_version(candidate, data["version"])
                 if image_bytes is not None and not candidate["supports_image"]:
-                    raise ValueError("此检查点没有可用的 V4.1 视觉塔")
-                if image_bytes is not None and settings["mode"] == "completion":
+                    raise ValueError("此检查点没有可用的视觉塔")
+                if (
+                    image_bytes is not None
+                    and settings["mode"] == "completion"
+                    and candidate["model_name"] != "miniinkling2"
+                ):
                     raise ValueError("图片问答请使用对话模式")
                 model = None
                 try:
@@ -520,7 +536,7 @@ def create_server(
                         raise CheckpointChanged("检查点与保存记录暂不一致，请刷新列表后重试")
                     load_seconds = time.perf_counter() - load_start
                     chat = (
-                        image_bytes is not None
+                        (image_bytes is not None and meta["model_name"] != "miniinkling2")
                         or "messages" in data
                         or settings["mode"] == "chat"
                         or (settings["mode"] == "auto" and meta["stage"] in CHAT_STAGES)

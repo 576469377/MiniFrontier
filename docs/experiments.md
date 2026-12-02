@@ -1,5 +1,7 @@
 # 实验档案
 
+[本轮保留哪些实验](experiments/current-plan.md) · [MiniInkling-2 个人训练与英文评测](experiments/miniinkling2-training.md) · [普通话语法评测](experiments/miniinkling2-chinese.md)
+
 原四模型于 2026-09-11 开始正式预训练，2026-09-14 新增 [MiniDeepSeek-V4.1](models/minideepseekv41.md) 与 [MF1.1](models/minifrontier11.md) 两项独立训练。当前阶段、预算与安排见[预训练主计划](pretraining-plan.md)；本页索引实验记录和复现方法。带日期的快照保留采集时状态，实时进度从本地训练日志读取。
 
 ## 阅读顺序
@@ -36,7 +38,7 @@
 
 ## 运行产物
 
-来源模型使用 `minifrontier train`，MF1.0 / MF1.1 使用 `minifrontier mf1 train`，通过配置与版本字段区分。两类训练器的状态格式不同，读取时应按实际模型、阶段解释。
+来源模型使用 `minifrontier train`，MF1.0 / MF1.1 使用 `minifrontier mf1 train`，通过配置与版本字段区分。MiniInkling-2 使用 `minifrontier inkling2 train`，滚动恢复点名为 `latest.pt`，验证曲线写入 `status.json`。读取记录时应按模型、阶段和训练器解释。
 
 | 文件 | 用途 |
 | --- | --- |

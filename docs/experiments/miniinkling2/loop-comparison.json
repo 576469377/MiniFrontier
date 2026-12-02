@@ -1,0 +1,579 @@
+{
+  "question": "One versus three core passes during both training and evaluation, matched data/unique parameters.",
+  "seed": 42,
+  "parameters": 1589952,
+  "initial_parameter_tensors_matched": 125,
+  "ordered_sequences_matched": 16384,
+  "global_training_sequences_per_update": 8,
+  "sequence_length": 128,
+  "training_target_tokens_per_update": 1016,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0005,
+  "weight_decay": 0.01,
+  "training_precision": "BF16",
+  "torch_train": "2.10.0+cu128",
+  "evaluation_precision": "FP32",
+  "device_evaluation": "CPU",
+  "runs": {
+    "1": {
+      "training_passes": 1,
+      "evaluation_passes": 1,
+      "layer_calls_per_token": 4,
+      "training_ranks": 1,
+      "sequences_per_rank": 8,
+      "step": 2048,
+      "training_target_tokens": 2080768,
+      "checkpoint_sha256": "687848b710c83e803223e6a831e3d29e922e2612043df958d3012a8d4da85c2d",
+      "tokenizer_sha256": "654a190c1ece7e7b6b01afda782553bed97dde689958f19c404bdb39abe01d4d",
+      "validation_history": [
+        {
+          "step": 0,
+          "tokens": 0,
+          "validation_nll": 8.341820001602173
+        },
+        {
+          "step": 250,
+          "tokens": 254000,
+          "validation_nll": 6.453044295310974
+        },
+        {
+          "step": 500,
+          "tokens": 508000,
+          "validation_nll": 5.880985617637634
+        },
+        {
+          "step": 750,
+          "tokens": 762000,
+          "validation_nll": 5.46862518787384
+        },
+        {
+          "step": 875,
+          "tokens": 889000,
+          "validation_nll": 5.3278480768203735
+        },
+        {
+          "step": 1000,
+          "tokens": 1016000,
+          "validation_nll": 5.2268394231796265
+        },
+        {
+          "step": 1125,
+          "tokens": 1143000,
+          "validation_nll": 5.137537956237793
+        },
+        {
+          "step": 1250,
+          "tokens": 1270000,
+          "validation_nll": 5.06532347202301
+        },
+        {
+          "step": 1375,
+          "tokens": 1397000,
+          "validation_nll": 5.0007758140563965
+        },
+        {
+          "step": 1500,
+          "tokens": 1524000,
+          "validation_nll": 4.952860951423645
+        },
+        {
+          "step": 1625,
+          "tokens": 1651000,
+          "validation_nll": 4.900305986404419
+        },
+        {
+          "step": 1750,
+          "tokens": 1778000,
+          "validation_nll": 4.860725522041321
+        },
+        {
+          "step": 1875,
+          "tokens": 1905000,
+          "validation_nll": 4.834217190742493
+        },
+        {
+          "step": 2000,
+          "tokens": 2032000,
+          "validation_nll": 4.787664890289307
+        },
+        {
+          "step": 2048,
+          "tokens": 2080768,
+          "validation_nll": 4.77437961101532
+        }
+      ],
+      "wikitext2_raw_test": {
+        "tokens": 465517,
+        "utf8_bytes": 1296370,
+        "total_nll": 2460879.629750233,
+        "nll_per_token": 5.286336760526969,
+        "perplexity": 197.61817513794688,
+        "bits_per_utf8_byte": 2.7386462491922288
+      },
+      "blimp_all": {
+        "pairs": 67000,
+        "correct": 35237,
+        "ties": 7,
+        "accuracy": 0.5259253731343284,
+        "shorter_tokenization_baseline": 0.48895522388059703
+      },
+      "blimp_excluding_full_sentence_overlap": {
+        "pairs": 66995,
+        "correct": 35234,
+        "ties": 7,
+        "accuracy": 0.5259198447645347,
+        "shorter_tokenization_baseline": 0.48893200985148144
+      },
+      "sling_sample": {
+        "pairs": 2432,
+        "correct": 1231,
+        "ties": 2,
+        "accuracy": 0.5061677631578947,
+        "macro_phenomenon_accuracy": 0.5709780092592592
+      },
+      "sling_sample_sha256": "d04b00b02d8fa483531a610fbdd067ededcf533755d4ecabc2498699a7e4263a"
+    },
+    "3": {
+      "training_passes": 3,
+      "evaluation_passes": 3,
+      "layer_calls_per_token": 8,
+      "training_ranks": 2,
+      "sequences_per_rank": 4,
+      "step": 2048,
+      "training_target_tokens": 2080768,
+      "checkpoint_sha256": "8c297dd68db038ae70df562435c0a863fc385f89129f6a791c79597442e3460b",
+      "tokenizer_sha256": "654a190c1ece7e7b6b01afda782553bed97dde689958f19c404bdb39abe01d4d",
+      "validation_history": [
+        {
+          "step": 0,
+          "tokens": 0,
+          "validation_nll": 8.341841220855713
+        },
+        {
+          "step": 10,
+          "tokens": 10160,
+          "validation_nll": 8.142275333404541
+        },
+        {
+          "step": 250,
+          "tokens": 254000,
+          "validation_nll": 6.445257008075714
+        },
+        {
+          "step": 500,
+          "tokens": 508000,
+          "validation_nll": 5.8743961453437805
+        },
+        {
+          "step": 750,
+          "tokens": 762000,
+          "validation_nll": 5.4611504673957825
+        },
+        {
+          "step": 1000,
+          "tokens": 1016000,
+          "validation_nll": 5.222169578075409
+        },
+        {
+          "step": 1250,
+          "tokens": 1270000,
+          "validation_nll": 5.054843425750732
+        },
+        {
+          "step": 1500,
+          "tokens": 1524000,
+          "validation_nll": 4.949279367923737
+        },
+        {
+          "step": 1750,
+          "tokens": 1778000,
+          "validation_nll": 4.855598151683807
+        },
+        {
+          "step": 2000,
+          "tokens": 2032000,
+          "validation_nll": 4.779516398906708
+        },
+        {
+          "step": 2048,
+          "tokens": 2080768,
+          "validation_nll": 4.760502398014069
+        }
+      ],
+      "wikitext2_raw_test": {
+        "tokens": 465517,
+        "utf8_bytes": 1296370,
+        "total_nll": 2450078.3326091226,
+        "nll_per_token": 5.2631339620446145,
+        "perplexity": 193.08566722296803,
+        "bits_per_utf8_byte": 2.7266257783230725
+      },
+      "blimp_all": {
+        "pairs": 67000,
+        "correct": 34702,
+        "ties": 6,
+        "accuracy": 0.5179402985074627,
+        "shorter_tokenization_baseline": 0.48895522388059703
+      },
+      "blimp_excluding_full_sentence_overlap": {
+        "pairs": 66995,
+        "correct": 34700,
+        "ties": 6,
+        "accuracy": 0.5179491006791551,
+        "shorter_tokenization_baseline": 0.48893200985148144
+      },
+      "sling_sample": {
+        "pairs": 2432,
+        "correct": 1233,
+        "ties": 2,
+        "accuracy": 0.5069901315789473,
+        "macro_phenomenon_accuracy": 0.5787037037037037
+      },
+      "sling_sample_sha256": "d04b00b02d8fa483531a610fbdd067ededcf533755d4ecabc2498699a7e4263a"
+    }
+  },
+  "blimp_paired": {
+    "both_correct": 32053,
+    "only_one_pass_correct": 3184,
+    "only_three_passes_correct": 2649,
+    "both_incorrect": 29114
+  },
+  "blimp_paradigms": {
+    "adjunct_island": {
+      "one_pass_correct": 632,
+      "three_passes_correct": 660,
+      "pairs": 1000
+    },
+    "anaphor_gender_agreement": {
+      "one_pass_correct": 239,
+      "three_passes_correct": 244,
+      "pairs": 1000
+    },
+    "anaphor_number_agreement": {
+      "one_pass_correct": 466,
+      "three_passes_correct": 423,
+      "pairs": 1000
+    },
+    "animate_subject_passive": {
+      "one_pass_correct": 551,
+      "three_passes_correct": 549,
+      "pairs": 1000
+    },
+    "animate_subject_trans": {
+      "one_pass_correct": 557,
+      "three_passes_correct": 566,
+      "pairs": 1000
+    },
+    "causative": {
+      "one_pass_correct": 491,
+      "three_passes_correct": 474,
+      "pairs": 1000
+    },
+    "complex_NP_island": {
+      "one_pass_correct": 423,
+      "three_passes_correct": 445,
+      "pairs": 1000
+    },
+    "coordinate_structure_constraint_complex_left_branch": {
+      "one_pass_correct": 247,
+      "three_passes_correct": 264,
+      "pairs": 1000
+    },
+    "coordinate_structure_constraint_object_extraction": {
+      "one_pass_correct": 399,
+      "three_passes_correct": 477,
+      "pairs": 1000
+    },
+    "determiner_noun_agreement_1": {
+      "one_pass_correct": 631,
+      "three_passes_correct": 638,
+      "pairs": 1000
+    },
+    "determiner_noun_agreement_2": {
+      "one_pass_correct": 563,
+      "three_passes_correct": 566,
+      "pairs": 1000
+    },
+    "determiner_noun_agreement_irregular_1": {
+      "one_pass_correct": 501,
+      "three_passes_correct": 505,
+      "pairs": 1000
+    },
+    "determiner_noun_agreement_irregular_2": {
+      "one_pass_correct": 604,
+      "three_passes_correct": 568,
+      "pairs": 1000
+    },
+    "determiner_noun_agreement_with_adj_2": {
+      "one_pass_correct": 513,
+      "three_passes_correct": 520,
+      "pairs": 1000
+    },
+    "determiner_noun_agreement_with_adj_irregular_1": {
+      "one_pass_correct": 513,
+      "three_passes_correct": 484,
+      "pairs": 1000
+    },
+    "determiner_noun_agreement_with_adj_irregular_2": {
+      "one_pass_correct": 536,
+      "three_passes_correct": 536,
+      "pairs": 1000
+    },
+    "determiner_noun_agreement_with_adjective_1": {
+      "one_pass_correct": 546,
+      "three_passes_correct": 567,
+      "pairs": 1000
+    },
+    "distractor_agreement_relational_noun": {
+      "one_pass_correct": 334,
+      "three_passes_correct": 302,
+      "pairs": 1000
+    },
+    "distractor_agreement_relative_clause": {
+      "one_pass_correct": 320,
+      "three_passes_correct": 323,
+      "pairs": 1000
+    },
+    "drop_argument": {
+      "one_pass_correct": 709,
+      "three_passes_correct": 711,
+      "pairs": 1000
+    },
+    "ellipsis_n_bar_1": {
+      "one_pass_correct": 115,
+      "three_passes_correct": 120,
+      "pairs": 1000
+    },
+    "ellipsis_n_bar_2": {
+      "one_pass_correct": 301,
+      "three_passes_correct": 308,
+      "pairs": 1000
+    },
+    "existential_there_object_raising": {
+      "one_pass_correct": 691,
+      "three_passes_correct": 686,
+      "pairs": 1000
+    },
+    "existential_there_quantifiers_1": {
+      "one_pass_correct": 806,
+      "three_passes_correct": 848,
+      "pairs": 1000
+    },
+    "existential_there_quantifiers_2": {
+      "one_pass_correct": 16,
+      "three_passes_correct": 1,
+      "pairs": 1000
+    },
+    "existential_there_subject_raising": {
+      "one_pass_correct": 673,
+      "three_passes_correct": 661,
+      "pairs": 1000
+    },
+    "expletive_it_object_raising": {
+      "one_pass_correct": 644,
+      "three_passes_correct": 648,
+      "pairs": 1000
+    },
+    "inchoative": {
+      "one_pass_correct": 386,
+      "three_passes_correct": 382,
+      "pairs": 1000
+    },
+    "intransitive": {
+      "one_pass_correct": 560,
+      "three_passes_correct": 566,
+      "pairs": 1000
+    },
+    "irregular_past_participle_adjectives": {
+      "one_pass_correct": 710,
+      "three_passes_correct": 655,
+      "pairs": 1000
+    },
+    "irregular_past_participle_verbs": {
+      "one_pass_correct": 545,
+      "three_passes_correct": 519,
+      "pairs": 1000
+    },
+    "irregular_plural_subject_verb_agreement_1": {
+      "one_pass_correct": 566,
+      "three_passes_correct": 558,
+      "pairs": 1000
+    },
+    "irregular_plural_subject_verb_agreement_2": {
+      "one_pass_correct": 587,
+      "three_passes_correct": 488,
+      "pairs": 1000
+    },
+    "left_branch_island_echo_question": {
+      "one_pass_correct": 786,
+      "three_passes_correct": 743,
+      "pairs": 1000
+    },
+    "left_branch_island_simple_question": {
+      "one_pass_correct": 240,
+      "three_passes_correct": 273,
+      "pairs": 1000
+    },
+    "matrix_question_npi_licensor_present": {
+      "one_pass_correct": 3,
+      "three_passes_correct": 8,
+      "pairs": 1000
+    },
+    "npi_present_1": {
+      "one_pass_correct": 448,
+      "three_passes_correct": 478,
+      "pairs": 1000
+    },
+    "npi_present_2": {
+      "one_pass_correct": 427,
+      "three_passes_correct": 453,
+      "pairs": 1000
+    },
+    "only_npi_licensor_present": {
+      "one_pass_correct": 0,
+      "three_passes_correct": 2,
+      "pairs": 1000
+    },
+    "only_npi_scope": {
+      "one_pass_correct": 17,
+      "three_passes_correct": 34,
+      "pairs": 1000
+    },
+    "passive_1": {
+      "one_pass_correct": 588,
+      "three_passes_correct": 613,
+      "pairs": 1000
+    },
+    "passive_2": {
+      "one_pass_correct": 568,
+      "three_passes_correct": 595,
+      "pairs": 1000
+    },
+    "principle_A_c_command": {
+      "one_pass_correct": 728,
+      "three_passes_correct": 634,
+      "pairs": 1000
+    },
+    "principle_A_case_1": {
+      "one_pass_correct": 999,
+      "three_passes_correct": 999,
+      "pairs": 1000
+    },
+    "principle_A_case_2": {
+      "one_pass_correct": 554,
+      "three_passes_correct": 466,
+      "pairs": 1000
+    },
+    "principle_A_domain_1": {
+      "one_pass_correct": 999,
+      "three_passes_correct": 999,
+      "pairs": 1000
+    },
+    "principle_A_domain_2": {
+      "one_pass_correct": 571,
+      "three_passes_correct": 577,
+      "pairs": 1000
+    },
+    "principle_A_domain_3": {
+      "one_pass_correct": 489,
+      "three_passes_correct": 516,
+      "pairs": 1000
+    },
+    "principle_A_reconstruction": {
+      "one_pass_correct": 190,
+      "three_passes_correct": 206,
+      "pairs": 1000
+    },
+    "regular_plural_subject_verb_agreement_1": {
+      "one_pass_correct": 702,
+      "three_passes_correct": 692,
+      "pairs": 1000
+    },
+    "regular_plural_subject_verb_agreement_2": {
+      "one_pass_correct": 594,
+      "three_passes_correct": 619,
+      "pairs": 1000
+    },
+    "sentential_negation_npi_licensor_present": {
+      "one_pass_correct": 1000,
+      "three_passes_correct": 1000,
+      "pairs": 1000
+    },
+    "sentential_negation_npi_scope": {
+      "one_pass_correct": 451,
+      "three_passes_correct": 406,
+      "pairs": 1000
+    },
+    "sentential_subject_island": {
+      "one_pass_correct": 300,
+      "three_passes_correct": 264,
+      "pairs": 1000
+    },
+    "superlative_quantifiers_1": {
+      "one_pass_correct": 505,
+      "three_passes_correct": 463,
+      "pairs": 1000
+    },
+    "superlative_quantifiers_2": {
+      "one_pass_correct": 947,
+      "three_passes_correct": 706,
+      "pairs": 1000
+    },
+    "tough_vs_raising_1": {
+      "one_pass_correct": 385,
+      "three_passes_correct": 387,
+      "pairs": 1000
+    },
+    "tough_vs_raising_2": {
+      "one_pass_correct": 678,
+      "three_passes_correct": 667,
+      "pairs": 1000
+    },
+    "transitive": {
+      "one_pass_correct": 611,
+      "three_passes_correct": 597,
+      "pairs": 1000
+    },
+    "wh_island": {
+      "one_pass_correct": 540,
+      "three_passes_correct": 479,
+      "pairs": 1000
+    },
+    "wh_questions_object_gap": {
+      "one_pass_correct": 606,
+      "three_passes_correct": 625,
+      "pairs": 1000
+    },
+    "wh_questions_subject_gap": {
+      "one_pass_correct": 977,
+      "three_passes_correct": 975,
+      "pairs": 1000
+    },
+    "wh_questions_subject_gap_long_distance": {
+      "one_pass_correct": 960,
+      "three_passes_correct": 963,
+      "pairs": 1000
+    },
+    "wh_vs_that_no_gap": {
+      "one_pass_correct": 1000,
+      "three_passes_correct": 1000,
+      "pairs": 1000
+    },
+    "wh_vs_that_no_gap_long_distance": {
+      "one_pass_correct": 998,
+      "three_passes_correct": 1000,
+      "pairs": 1000
+    },
+    "wh_vs_that_with_gap": {
+      "one_pass_correct": 0,
+      "three_passes_correct": 1,
+      "pairs": 1000
+    },
+    "wh_vs_that_with_gap_long_distance": {
+      "one_pass_correct": 1,
+      "three_passes_correct": 0,
+      "pairs": 1000
+    }
+  },
+  "scope": "Single seed at fixed sample and parameter budget. Three passes doubles block calls. The one-pass run used one rank and the three-pass run two; BF16 floating-point reduction can differ."
+}

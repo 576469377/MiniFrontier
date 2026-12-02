@@ -11,6 +11,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     import sys
 
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "inkling2":
+        from minifrontier.commands.inkling2 import main as inkling2
+
+        inkling2(argv[1:])
+        return
     if argv and argv[0] == "mf1":
         from minifrontier.commands.minifrontier1 import main as mf1
 
@@ -191,6 +196,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     commands.add_parser("doctor", help="inspect the local GPU environment")
     for name, help_text in {
+        "inkling2": "train, resume and benchmark the MiniInkling-2 looped model",
         "quickstart": "run the offline tiny data/train/resume/evaluate/generate example",
         "prepare-public-data": "sample pinned public sources with a storage budget",
         "prepare-tokenizers": "train same-byte 32K/64K tokenizer candidates",

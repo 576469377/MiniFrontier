@@ -18,6 +18,7 @@ def test_public_catalog_and_packaged_configuration_paths():
     result = inspect_current_models(default_manifest_path())
     assert set(result) == {
         "miniqwen4",
+        "miniinkling2",
         "minikimik3",
         "minideepseekv4",
         "minifrontier1",
@@ -56,6 +57,7 @@ def test_repository_has_only_current_model_packages():
     }
     assert folders == {
         "miniqwen4",
+        "miniinkling2",
         "minikimik3",
         "minideepseekv4",
         "minifrontier1",
@@ -72,6 +74,9 @@ def test_repository_has_only_current_model_packages():
         "experiments.json",
         "strategies",
         "miniqwen4.json",
+        "miniinkling2.json",
+        "miniinkling2-teaching.json",
+        "miniinkling2-24m.json",
         "minikimik3.json",
         "minideepseekv4.json",
         "minideepseekv41.json",

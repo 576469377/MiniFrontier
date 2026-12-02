@@ -2,6 +2,21 @@
   "schema_version": 1,
   "scope": "source_reproductions_and_fusion",
   "models": {
+    "miniinkling2": {
+      "display_name": "MiniInkling-2",
+      "implementation": "miniinkling2",
+      "config": "miniinkling2.json",
+      "source_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "status": "educational_looped_language_model",
+      "gpus_per_model": 1,
+      "training_ready": true,
+      "training_ready_scope": "text pretraining with rolling resume and external language-model evaluation",
+      "training_module": "minifrontier.models.miniinkling2.MiniInkling2ForCausalLM",
+      "training_components": ["text_pretraining", "shared_loop_weights", "gated_cross_loop_messages"],
+      "inference_components": ["per_visit_cache", "native_image_prefill"],
+      "trained_status": "text_pretraining_checkpoints",
+      "usable_chat_checkpoint": false
+    },
     "miniqwen4": {
       "display_name": "MiniQwen4",
       "implementation": "miniqwen4",

@@ -202,8 +202,8 @@ def serve(checkpoint, *, device="cpu", host="127.0.0.1", port=7861, allow_unqual
             self.wfile.write(raw)
 
         def do_GET(self):
-            if self.path == "/":
-                raw = PAGE.encode()
+            if self.path in {"/", "/handbook"}:
+                raw = (PAGE if self.path == "/" else page("handbook")).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()

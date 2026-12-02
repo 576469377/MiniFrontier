@@ -1,13 +1,14 @@
 # 架构与目录
 
-MiniFrontier 按模型、数据、训练、评估和推理划分代码。当前六个模型版本由 [models/factory.py](../minifrontier/models/factory.py) 统一构造，分别放在六个独立模型目录中。MF1.0 与 MF1.1 各自维护配置、计算层、媒体处理和缓存。[configs/models.json](../configs/models.json) 记录入口与能力字段；实际训练进度见[预训练主计划](pretraining-plan.md)。
+MiniFrontier 按模型、数据、训练、评估和推理划分代码。当前七个模型版本由 [models/factory.py](../minifrontier/models/factory.py) 统一构造，分别放在七个独立模型目录中。MF1.0 与 MF1.1 各自维护配置、计算层、媒体处理和缓存。[configs/models.json](../configs/models.json) 记录入口与能力字段；实际训练进度见[预训练主计划](pretraining-plan.md)。
 
 ## 模型与流程
 
-模型结构详解：[MF1.0](models/minifrontier1.md) · [MF1.1](models/minifrontier11.md) · [Kimi](models/minikimik3.md) · [Qwen](models/miniqwen4.md) · [DeepSeek-V4](models/minideepseekv4.md) · [DeepSeek-V4.1](models/minideepseekv41.md)。本页说明工程目录，层序、张量形状和模块计算见对应模型页。
+各模型的结构详解见 [MiniInkling-2](models/miniinkling2.md) · [MF1.0](models/minifrontier1.md) · [MF1.1](models/minifrontier11.md) · [Kimi](models/minikimik3.md) · [Qwen](models/miniqwen4.md) · [DeepSeek-V4](models/minideepseekv4.md) · [DeepSeek-V4.1](models/minideepseekv41.md)。本页说明工程目录，层序、张量形状和模块计算见对应模型页。
 
 | 路径 | 职责 |
 |---|---|
+| `minifrontier/models/miniinkling2/` | 深度循环、跨圈消息门、分圈缓存及可选视觉塔；训练与评测入口见 [MiniInkling-2](models/miniinkling2.md) |
 | `minifrontier/models/minifrontier1/` | MF1.0 的 KDA / CSA / QSA-MLA、LatentMoE、lookup、ViT、四流 GR、MTP、媒体处理与缓存 |
 | `minifrontier/models/minifrontier11/` | MF1.1 的独立计算副本，使用 Single-Pass mHC；保留媒体协议，关闭 MTP，尚无草稿实现 |
 | `minifrontier/models/miniqwen4/` | 固定 Qwen 计算与原生视觉、PLE/GDN/QSA、四流 MTP 和缓存 |
@@ -17,7 +18,7 @@ MiniFrontier 按模型、数据、训练、评估和推理划分代码。当前�
 | `minifrontier/data/` | 各模型的数据来源、清洗、分组、tokenizer、媒体和训练编码；`text.py` 保留旧文本流程，`corpus.py` 管理来源与去重，`pretraining.py` 构造/合并候选切片，`evaluation.py` 准备固定评测排除清单，`minifrontier1*.py` 执行融合数据规则 |
 | `minifrontier/training/` | 各版本的训练、恢复与后训练入口；`runtime.py` 等共用基础能力，`minifrontier1*.py` 保存融合配方差异，`v41_optim.py` 提供 V4.1 / MF1.1 的 Muon / Sinkhorn 更新 |
 | `minifrontier/evaluation/` | 独立生成评测、视觉/时序对照；训练中的验证损失仍由训练器调用 |
-| `minifrontier/inference/` | `runtime.py` 统一加载六版本权重；`demo.py` 与 `web/` 提供六版本文本比较页，`minifrontier1*.py` 提供 MF1.0 / MF1.1 原生媒体生成、导出和独立 Demo |
+| `minifrontier/inference/` | `runtime.py` 统一加载七个版本的权重；`demo.py` 与 `web/` 提供七个版本的文本比较页，`minifrontier1*.py` 提供 MF1.0 / MF1.1 原生媒体生成、导出和独立 Demo |
 | `minifrontier/commands/` | 命令编排和离线示例；通用 `quickstart` 支持 Kimi / Qwen / DeepSeek-V4，独立 `mf1 quickstart` 用 `--model-version 1.0` 或 `1.1` 选择融合版本 |
 | `minifrontier/cli.py` | 顶层命令解析与委派，保留已有用户命令 |
 | `configs/minifrontier1/` | 融合配置、各阶段预算、数据/教师/评测规则及来源映射 |

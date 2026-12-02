@@ -1,0 +1,664 @@
+{
+  "date": "2026-12-03",
+  "model": "MiniInkling-2 text-only educational pretraining",
+  "training": {
+    "step": 2048,
+    "tokens": 2080768,
+    "parameter_count": 1589952,
+    "history": [
+      {
+        "step": 0,
+        "tokens": 0,
+        "validation_nll": 8.341841220855713
+      },
+      {
+        "step": 10,
+        "tokens": 10160,
+        "validation_nll": 8.142275333404541
+      },
+      {
+        "step": 250,
+        "tokens": 254000,
+        "validation_nll": 6.445257008075714
+      },
+      {
+        "step": 500,
+        "tokens": 508000,
+        "validation_nll": 5.8743961453437805
+      },
+      {
+        "step": 750,
+        "tokens": 762000,
+        "validation_nll": 5.4611504673957825
+      },
+      {
+        "step": 1000,
+        "tokens": 1016000,
+        "validation_nll": 5.222169578075409
+      },
+      {
+        "step": 1250,
+        "tokens": 1270000,
+        "validation_nll": 5.054843425750732
+      },
+      {
+        "step": 1500,
+        "tokens": 1524000,
+        "validation_nll": 4.949279367923737
+      },
+      {
+        "step": 1750,
+        "tokens": 1778000,
+        "validation_nll": 4.855598151683807
+      },
+      {
+        "step": 2000,
+        "tokens": 2032000,
+        "validation_nll": 4.779516398906708
+      },
+      {
+        "step": 2048,
+        "tokens": 2080768,
+        "validation_nll": 4.760502398014069
+      }
+    ]
+  },
+  "checkpoint_sha256": {
+    "reconstructed_seed42_initial": "29a64c8c1b31c54a9d4a88c5151acb08004511c4c31edbacd979322677a2103e",
+    "trained": "8c297dd68db038ae70df562435c0a863fc385f89129f6a791c79597442e3460b"
+  },
+  "tokenizer_sha256": "654a190c1ece7e7b6b01afda782553bed97dde689958f19c404bdb39abe01d4d",
+  "pretraining_sources": [
+    "FineWeb-Edu (English)",
+    "Fineweb-Edu-Chinese-V2.1"
+  ],
+  "protocol": {
+    "inference": "FP32 CPU, zero-shot, fixed test sets",
+    "training_loop_passes": 3,
+    "initialization": "Seed 42. Reconstructed CPU initialization compared tensor-for-tensor by digest against both archived training-source initializers on the original training host (Torch 2.10.0+cu128). Evaluation used Torch 2.13.0+cu130 on CPU.",
+    "initial_state_verification": {
+      "digest": "sha256 of sorted state_dict names, NUL, then contiguous CPU tensor bytes for each name",
+      "teaching_sha256": "eb709875469e5b5ee3958733316d10250227884c40971b73a52cc694bcbdfdb0",
+      "reference_sha256": "d06c6a2c6256eeb9b6dbfbead5d95318e4d9354c6c3e1a15243d314eb98c5274"
+    },
+    "notes": "Descriptive comparisons from one seed and one small base-training budget. One pass is an inference intervention on the fixed-three-pass model."
+  },
+  "blimp": {
+    "source": "https://github.com/alexwarstadt/blimp",
+    "revision": "3e56b06fcabca9b30822fc66435fca6b1aa40bb1",
+    "license": "CC BY 4.0",
+    "attribution": "Warstadt et al. (2020), https://doi.org/10.1162/tacl_a_00321",
+    "scoring": "Sum of content token log probabilities given BOS, no EOS. Strictly higher wins.",
+    "source_tree_sha256": "302592ff7f5f921bd95fd9fd1af96e22708a52368a6aa9e97b12b57091f764af",
+    "random_choice_expected_accuracy": 0.5,
+    "shorter_tokenization_baseline_rule": "Prefer fewer tokens, split ties equally",
+    "paradigms": 67,
+    "pairs_per_paradigm": 1000,
+    "full_suite": {
+      "initial": {
+        "pairs": 67000,
+        "correct": 33513,
+        "ties": 7,
+        "accuracy": 0.5001940298507462,
+        "shorter_tokenization_baseline": 0.48895522388059703
+      },
+      "trained": {
+        "pairs": 67000,
+        "correct": 34702,
+        "ties": 6,
+        "accuracy": 0.5179402985074627,
+        "shorter_tokenization_baseline": 0.48895522388059703
+      },
+      "initial_macro_accuracy": 0.5001940298507462,
+      "trained_macro_accuracy": 0.5179402985074627
+    },
+    "paired_initial_to_trained": {
+      "both_correct": 21828,
+      "gained": 12874,
+      "lost": 11685,
+      "both_incorrect": 20613
+    },
+    "paradigms_improved": 43,
+    "paradigms_tied": 0,
+    "corpus_overlap": [
+      {
+        "sha256": "40a882cc30854911859cfc4d553687de3e3a13f8619f06fb559d6f63938defa5",
+        "items_overlapping": [
+          [
+            "inchoative",
+            "110"
+          ],
+          [
+            "inchoative",
+            "18"
+          ],
+          [
+            "inchoative",
+            "97"
+          ],
+          [
+            "irregular_past_participle_verbs",
+            "373"
+          ],
+          [
+            "irregular_past_participle_verbs",
+            "76"
+          ]
+        ],
+        "file": "pretrain.train.jsonl"
+      },
+      {
+        "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+        "items_overlapping": [],
+        "file": "pretrain.val.jsonl"
+      }
+    ],
+    "complete_sentence_overlap_filtered": {
+      "initial": {
+        "excluded": 5,
+        "remaining": {
+          "pairs": 66995,
+          "correct": 33509,
+          "ties": 7,
+          "accuracy": 0.5001716546010896,
+          "shorter_tokenization_baseline": 0.48893200985148144
+        }
+      },
+      "trained": {
+        "excluded": 5,
+        "remaining": {
+          "pairs": 66995,
+          "correct": 34700,
+          "ties": 6,
+          "accuracy": 0.5179491006791551,
+          "shorter_tokenization_baseline": 0.48893200985148144
+        }
+      }
+    },
+    "prespecified_agreement_correct_out_of_1000": {
+      "initial_trained_depth": {
+        "determiner_noun_agreement_1": 515,
+        "distractor_agreement_relative_clause": 531
+      },
+      "trained_one_pass": {
+        "determiner_noun_agreement_1": 560,
+        "distractor_agreement_relative_clause": 314
+      },
+      "trained_three_passes": {
+        "determiner_noun_agreement_1": 638,
+        "distractor_agreement_relative_clause": 323
+      }
+    },
+    "prespecified_paired_three_passes_to_one": {
+      "both_correct": 791,
+      "gained": 83,
+      "lost": 170,
+      "both_incorrect": 956
+    },
+    "per_paradigm_correct_out_of_1000": {
+      "adjunct_island": {
+        "initial": 613,
+        "trained": 660
+      },
+      "anaphor_gender_agreement": {
+        "initial": 621,
+        "trained": 244
+      },
+      "anaphor_number_agreement": {
+        "initial": 479,
+        "trained": 423
+      },
+      "animate_subject_passive": {
+        "initial": 542,
+        "trained": 549
+      },
+      "animate_subject_trans": {
+        "initial": 622,
+        "trained": 566
+      },
+      "causative": {
+        "initial": 454,
+        "trained": 474
+      },
+      "complex_NP_island": {
+        "initial": 450,
+        "trained": 445
+      },
+      "coordinate_structure_constraint_complex_left_branch": {
+        "initial": 451,
+        "trained": 264
+      },
+      "coordinate_structure_constraint_object_extraction": {
+        "initial": 571,
+        "trained": 477
+      },
+      "determiner_noun_agreement_1": {
+        "initial": 515,
+        "trained": 638
+      },
+      "determiner_noun_agreement_2": {
+        "initial": 503,
+        "trained": 566
+      },
+      "determiner_noun_agreement_irregular_1": {
+        "initial": 443,
+        "trained": 505
+      },
+      "determiner_noun_agreement_irregular_2": {
+        "initial": 459,
+        "trained": 568
+      },
+      "determiner_noun_agreement_with_adj_2": {
+        "initial": 511,
+        "trained": 520
+      },
+      "determiner_noun_agreement_with_adj_irregular_1": {
+        "initial": 455,
+        "trained": 484
+      },
+      "determiner_noun_agreement_with_adj_irregular_2": {
+        "initial": 501,
+        "trained": 536
+      },
+      "determiner_noun_agreement_with_adjective_1": {
+        "initial": 520,
+        "trained": 567
+      },
+      "distractor_agreement_relational_noun": {
+        "initial": 488,
+        "trained": 302
+      },
+      "distractor_agreement_relative_clause": {
+        "initial": 531,
+        "trained": 323
+      },
+      "drop_argument": {
+        "initial": 718,
+        "trained": 711
+      },
+      "ellipsis_n_bar_1": {
+        "initial": 461,
+        "trained": 120
+      },
+      "ellipsis_n_bar_2": {
+        "initial": 250,
+        "trained": 308
+      },
+      "existential_there_object_raising": {
+        "initial": 545,
+        "trained": 686
+      },
+      "existential_there_quantifiers_1": {
+        "initial": 639,
+        "trained": 848
+      },
+      "existential_there_quantifiers_2": {
+        "initial": 0,
+        "trained": 1
+      },
+      "existential_there_subject_raising": {
+        "initial": 631,
+        "trained": 661
+      },
+      "expletive_it_object_raising": {
+        "initial": 520,
+        "trained": 648
+      },
+      "inchoative": {
+        "initial": 418,
+        "trained": 382
+      },
+      "intransitive": {
+        "initial": 564,
+        "trained": 566
+      },
+      "irregular_past_participle_adjectives": {
+        "initial": 374,
+        "trained": 655
+      },
+      "irregular_past_participle_verbs": {
+        "initial": 697,
+        "trained": 519
+      },
+      "irregular_plural_subject_verb_agreement_1": {
+        "initial": 542,
+        "trained": 558
+      },
+      "irregular_plural_subject_verb_agreement_2": {
+        "initial": 475,
+        "trained": 488
+      },
+      "left_branch_island_echo_question": {
+        "initial": 684,
+        "trained": 743
+      },
+      "left_branch_island_simple_question": {
+        "initial": 441,
+        "trained": 273
+      },
+      "matrix_question_npi_licensor_present": {
+        "initial": 190,
+        "trained": 8
+      },
+      "npi_present_1": {
+        "initial": 547,
+        "trained": 478
+      },
+      "npi_present_2": {
+        "initial": 493,
+        "trained": 453
+      },
+      "only_npi_licensor_present": {
+        "initial": 0,
+        "trained": 2
+      },
+      "only_npi_scope": {
+        "initial": 5,
+        "trained": 34
+      },
+      "passive_1": {
+        "initial": 491,
+        "trained": 613
+      },
+      "passive_2": {
+        "initial": 479,
+        "trained": 595
+      },
+      "principle_A_c_command": {
+        "initial": 690,
+        "trained": 634
+      },
+      "principle_A_case_1": {
+        "initial": 953,
+        "trained": 999
+      },
+      "principle_A_case_2": {
+        "initial": 415,
+        "trained": 466
+      },
+      "principle_A_domain_1": {
+        "initial": 967,
+        "trained": 999
+      },
+      "principle_A_domain_2": {
+        "initial": 421,
+        "trained": 577
+      },
+      "principle_A_domain_3": {
+        "initial": 491,
+        "trained": 516
+      },
+      "principle_A_reconstruction": {
+        "initial": 584,
+        "trained": 206
+      },
+      "regular_plural_subject_verb_agreement_1": {
+        "initial": 489,
+        "trained": 692
+      },
+      "regular_plural_subject_verb_agreement_2": {
+        "initial": 506,
+        "trained": 619
+      },
+      "sentential_negation_npi_licensor_present": {
+        "initial": 898,
+        "trained": 1000
+      },
+      "sentential_negation_npi_scope": {
+        "initial": 530,
+        "trained": 406
+      },
+      "sentential_subject_island": {
+        "initial": 503,
+        "trained": 264
+      },
+      "superlative_quantifiers_1": {
+        "initial": 234,
+        "trained": 463
+      },
+      "superlative_quantifiers_2": {
+        "initial": 584,
+        "trained": 706
+      },
+      "tough_vs_raising_1": {
+        "initial": 319,
+        "trained": 387
+      },
+      "tough_vs_raising_2": {
+        "initial": 687,
+        "trained": 667
+      },
+      "transitive": {
+        "initial": 486,
+        "trained": 597
+      },
+      "wh_island": {
+        "initial": 699,
+        "trained": 479
+      },
+      "wh_questions_object_gap": {
+        "initial": 424,
+        "trained": 625
+      },
+      "wh_questions_subject_gap": {
+        "initial": 347,
+        "trained": 975
+      },
+      "wh_questions_subject_gap_long_distance": {
+        "initial": 361,
+        "trained": 963
+      },
+      "wh_vs_that_no_gap": {
+        "initial": 455,
+        "trained": 1000
+      },
+      "wh_vs_that_no_gap_long_distance": {
+        "initial": 477,
+        "trained": 1000
+      },
+      "wh_vs_that_with_gap": {
+        "initial": 532,
+        "trained": 1
+      },
+      "wh_vs_that_with_gap_long_distance": {
+        "initial": 568,
+        "trained": 0
+      }
+    }
+  },
+  "wikitext_2_raw_v1_test": {
+    "source": "https://huggingface.co/datasets/Salesforce/wikitext",
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+    "license": "CC BY-SA 3.0 / GFDL",
+    "attribution": "Merity et al. (2016), https://arxiv.org/abs/1609.07843, and Wikipedia contributors",
+    "serialization": "Join all text rows with two newlines, including empty rows. Prepend BOS, no EOS.",
+    "context_tokens": 128,
+    "stride_tokens": 64,
+    "test_rows": 4358,
+    "test_text_sha256": "696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83",
+    "overlap_scope": "Complete normalized test lines of eight or more words",
+    "lines_checked": 1931,
+    "initial": {
+      "tokens": 465517,
+      "utf8_bytes": 1296370,
+      "total_nll": 3884961.663421154,
+      "nll_per_token": 8.345477530189347,
+      "perplexity": 4211.093072666007,
+      "bits_per_utf8_byte": 4.323468551309763
+    },
+    "trained": {
+      "tokens": 465517,
+      "utf8_bytes": 1296370,
+      "total_nll": 2450078.3326091226,
+      "nll_per_token": 5.2631339620446145,
+      "perplexity": 193.08566722296803,
+      "bits_per_utf8_byte": 2.7266257783230725
+    },
+    "corpus_overlap": [
+      {
+        "sha256": "40a882cc30854911859cfc4d553687de3e3a13f8619f06fb559d6f63938defa5",
+        "items_overlapping": [],
+        "file": "pretrain.train.jsonl"
+      },
+      {
+        "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+        "items_overlapping": [],
+        "file": "pretrain.val.jsonl"
+      }
+    ]
+  },
+  "reference_single_gpu0_step1024": {
+    "scope": "24.89M text model, seed 42. The two prespecified BLiMP agreement paradigms and the complete WikiText-2 raw-v1 official test.",
+    "parameter_count": 24889600,
+    "vocab_size": 4096,
+    "training": {
+      "steps": 1024,
+      "predicted_tokens": 260096,
+      "transferred_at_step": 640,
+      "global_batch_size_sequences": 2,
+      "sequence_length": 128,
+      "steps_1_to_640": "Two RTX 3090s, one sequence per rank.",
+      "steps_641_to_1024": "One RTX 3090 (physical GPU 0 on host 241), two sequences per rank.",
+      "training_precision": "bf16",
+      "validation_prediction_positions": 4064,
+      "validation_nll": {
+        "0": 8.368265837430954,
+        "640": 5.76224347949028,
+        "1024": 5.461244642734528
+      }
+    },
+    "checkpoint_sha256": {
+      "seed42_initial": "5b682d3e987d620564b7d6cc9462f1a064b74d7dd40b512093dd2fac3c957b27",
+      "step1024_single_gpu0": "c79f7625621d4077d3980ebe1fef5cabd9477e73358049b55fbd1e2da821f9f0"
+    },
+    "initial_state_sha256": "d06c6a2c6256eeb9b6dbfbead5d95318e4d9354c6c3e1a15243d314eb98c5274",
+    "tokenizer_sha256": "654a190c1ece7e7b6b01afda782553bed97dde689958f19c404bdb39abe01d4d",
+    "inference": {
+      "device": "CPU on host 175",
+      "precision": "FP32",
+      "torch_version": "2.13.0+cu130",
+      "loop_passes": 3
+    },
+    "blimp_agreement": {
+      "source": "https://github.com/alexwarstadt/blimp",
+      "revision": "3e56b06fcabca9b30822fc66435fca6b1aa40bb1",
+      "source_tree_sha256": "302592ff7f5f921bd95fd9fd1af96e22708a52368a6aa9e97b12b57091f764af",
+      "scoring": "Sum of content token log probabilities given BOS, no EOS. Strictly higher wins.",
+      "pairs_per_paradigm": 1000,
+      "random_choice_expected_accuracy": 0.5,
+      "initial": {
+        "pairs": 2000,
+        "correct": 982,
+        "ties": 0,
+        "accuracy": 0.491,
+        "shorter_tokenization_baseline": 0.506
+      },
+      "trained": {
+        "pairs": 2000,
+        "correct": 920,
+        "ties": 0,
+        "accuracy": 0.46,
+        "shorter_tokenization_baseline": 0.506
+      },
+      "per_paradigm": {
+        "determiner_noun_agreement_1": {
+          "initial": {
+            "pairs": 1000,
+            "correct": 489,
+            "ties": 0,
+            "accuracy": 0.489,
+            "shorter_tokenization_baseline": 0.5035
+          },
+          "trained": {
+            "pairs": 1000,
+            "correct": 516,
+            "ties": 0,
+            "accuracy": 0.516,
+            "shorter_tokenization_baseline": 0.5035
+          }
+        },
+        "distractor_agreement_relative_clause": {
+          "initial": {
+            "pairs": 1000,
+            "correct": 493,
+            "ties": 0,
+            "accuracy": 0.493,
+            "shorter_tokenization_baseline": 0.5085
+          },
+          "trained": {
+            "pairs": 1000,
+            "correct": 404,
+            "ties": 0,
+            "accuracy": 0.404,
+            "shorter_tokenization_baseline": 0.5085
+          }
+        }
+      },
+      "paired_initial_to_trained": {
+        "both_correct": 639,
+        "gained": 281,
+        "lost": 343,
+        "both_incorrect": 737
+      },
+      "corpus_overlap": [
+        {
+          "file": "pretrain.train.jsonl",
+          "sha256": "40a882cc30854911859cfc4d553687de3e3a13f8619f06fb559d6f63938defa5",
+          "items_overlapping": []
+        },
+        {
+          "file": "pretrain.val.jsonl",
+          "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+          "items_overlapping": []
+        }
+      ]
+    },
+    "wikitext_2_raw_v1_test": {
+      "source": "https://huggingface.co/datasets/Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "test_text_sha256": "696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83",
+      "source_file_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "serialization": "Join all text rows with two newlines, including empty rows. Prepend BOS, no EOS.",
+      "context_tokens": 128,
+      "stride_tokens": 64,
+      "test_rows": 4358,
+      "overlap_scope": "Complete normalized test lines of eight or more words",
+      "lines_checked": 1931,
+      "initial": {
+        "tokens": 465517,
+        "utf8_bytes": 1296370,
+        "total_nll": 3897166.8478221893,
+        "nll_per_token": 8.371696088053046,
+        "perplexity": 4322.961972402402,
+        "bits_per_utf8_byte": 4.3370513702646205
+      },
+      "trained": {
+        "tokens": 465517,
+        "utf8_bytes": 1296370,
+        "total_nll": 2728443.0866351947,
+        "nll_per_token": 5.861103002973457,
+        "perplexity": 351.11120722031876,
+        "bits_per_utf8_byte": 3.0364103692899187
+      },
+      "corpus_overlap": [
+        {
+          "file": "pretrain.train.jsonl",
+          "sha256": "40a882cc30854911859cfc4d553687de3e3a13f8619f06fb559d6f63938defa5",
+          "items_overlapping": []
+        },
+        {
+          "file": "pretrain.val.jsonl",
+          "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+          "items_overlapping": []
+        }
+      ]
+    },
+    "raw_reports_relative_to_repo": {
+      "blimp_initial": "outputs/miniinkling2-eval/reference-agreement-init.json",
+      "blimp_trained": "outputs/miniinkling2-eval/reference-single-gpu0-step1024-agreement.json",
+      "wikitext_initial": "outputs/miniinkling2-eval/reference-wikitext-init.json",
+      "wikitext_trained": "outputs/miniinkling2-eval/reference-single-gpu0-step1024-wikitext.json"
+    }
+  }
+}

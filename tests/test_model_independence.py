@@ -11,6 +11,7 @@ import pytest
 import torch
 
 FAMILIES = (
+    "miniinkling2",
     "minikimik3",
     "miniqwen4",
     "minideepseekv4",

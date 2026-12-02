@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const names = {minifrontier11: "MiniFrontier1.1", minifrontier1: "MiniFrontier1.0", minikimik3: "MiniKimi-K3", miniqwen4: "MiniQwen4", minideepseekv4: "MiniDeepSeek-V4", minideepseekv41: "MiniDeepSeek-V4.1"};
+const names = {miniinkling2: "MiniInkling-2", minifrontier11: "MiniFrontier1.1", minifrontier1: "MiniFrontier1.0", minikimik3: "MiniKimi-K3", miniqwen4: "MiniQwen4", minideepseekv4: "MiniDeepSeek-V4", minideepseekv41: "MiniDeepSeek-V4.1"};
 const stages = {pretrain: "预训练", dense_distill: "稠密蒸馏", sparse_cpt: "稀疏续训", sft: "SFT", dpo: "DPO", grpo: "GRPO", mopd: "MOPD", opd: "OPD", rl: "RL", teacher: "教师蒸馏"};
 const units = {ce_tokens: "CE tokens", input_tokens: "输入 tokens", response_tokens: "回答 tokens"};
 const states = {running: "记录：训练中", complete: "本次运行已结束", budget_complete_unqualified: "预算完成 · 未验收", failed: "记录：失败", stopped: "记录：已停止", saved: "已保存"};
@@ -30,6 +30,10 @@ function savedTime(value) {
   return value ? new Date(value * 1000).toLocaleString("zh-CN", {hour12: false}) : "未记录";
 }
 function selected() { return models.find(model => model.id === selectedId); }
+function runLabel(model) {
+  const label = model.run_label || model.run;
+  return label === "." ? "启动时指定的目录" : label;
+}
 function setStatus(message, error = false) { $("status").textContent = message; $("status").classList.toggle("error", error); }
 let shapeExample = null;
 function updateControls() {
@@ -56,9 +60,9 @@ function describe() {
   $("capability").textContent = model ? (capabilities[model.capability_status] || "未验收") : "未选择";
   $("capability").className = "badge" + (model?.capability_status === "passed" ? " accent" : "");
   if (!model) {
-    details.append(node("p", "hint", "选择左侧检查点查看详情。"));
+    details.append(node("p", "hint", "选择一个检查点查看详情。"));
     $("selected-summary").textContent = "请选择检查点";
-    $("mode-summary").textContent = "预训练适合文本续写；后训练可使用对话模板。";
+    $("mode-summary").textContent = "预训练适合文本续写。后训练可使用对话模板。";
     updateControls();
     return;
   }
@@ -75,16 +79,19 @@ function describe() {
   const progress = model.phase_tokens ?? model.ce_tokens;
   const budget = model.token_budget ?? model.ce_token_budget;
   if (progress != null) {
-    const track = node("div", "progress-track");
-    const fill = node("span", "progress-fill");
-    fill.style.width = budget ? Math.max(0, Math.min(100, 100 * progress / budget)) + "%" : "0%";
-    track.append(fill);
-    details.append(track, node("p", "hint", "已保存 " + tokens(progress) + (budget ? " / " + tokens(budget) : "") + " " + (units[model.budget_unit] || "tokens")));
+    if (budget > 0) {
+      const track = node("div", "progress-track");
+      const fill = node("span", "progress-fill");
+      fill.style.width = Math.max(0, Math.min(100, 100 * progress / budget)) + "%";
+      track.append(fill);
+      details.append(track);
+    }
+    details.append(node("p", "hint", "已保存 " + tokens(progress) + (budget ? " / " + tokens(budget) : "") + " " + (units[model.budget_unit] || "tokens")));
   }
   if (["minifrontier1", "minifrontier11"].includes(model.model_name) && model.main_ce_tokens != null) details.append(node("p", "hint", "累计主 CE " + tokens(model.main_ce_tokens) + " tokens"));
   details.append(node("div", "divider"));
   const list = node("dl", "detail-list");
-  for (const [label, value] of [["运行", model.run_label || model.run], ["保存时间", savedTime(model.saved_at)], ["权重文件", model.artifact]]) {
+  for (const [label, value] of [["运行", runLabel(model)], ["保存时间", savedTime(model.saved_at)], ["权重文件", model.artifact]]) {
     const item = node("div"); item.append(node("dt", "", label), node("dd", "", value)); list.append(item);
   }
   details.append(list, node("div", "divider"));
@@ -105,12 +112,38 @@ function renderModels() {
     card.setAttribute("aria-pressed", String(model.id === selectedId));
     const top = node("div", "row"); top.append(node("span", "run-name", model.name), node("span", "badge", stages[model.stage] || model.stage || "—"));
     const bottom = node("div", "row"); bottom.append(node("span", "run-step", "step " + (model.step == null ? "待确认" : Number(model.step).toLocaleString())), node("span", "hint", tokens(model.phase_tokens ?? model.ce_tokens) + " tokens"));
-    card.append(top, node("span", "run-label", model.run_label || model.run), bottom);
-    card.addEventListener("click", () => { if (busy) return; selectedId = model.id; $("checkpoint-notice").hidden = true; renderModels(); });
+    card.append(top, node("span", "run-label", runLabel(model)), bottom);
+    card.addEventListener("click", () => {
+      if (busy) return;
+      selectedId = model.id;
+      $("checkpoint-notice").hidden = true;
+      for (const run of $("models").querySelectorAll(".run-card")) {
+        run.setAttribute("aria-pressed", String(run === card));
+      }
+      describe();
+    });
     $("models").append(card);
   }
   if (!visible.length) {
-    $("models").append(node("p", "empty-state", models.length ? "没有匹配的运行，请调整筛选。" : "当前范围没有已保存的检查点。可切换范围，或在训练首次保存后刷新。"));
+    const empty = node("div", "empty-state");
+    if (models.length) {
+      empty.append(node("strong", "", "没有匹配的运行"));
+      const reset = node("button", "secondary small-button", "清除模型和名称筛选");
+      reset.type = "button";
+      reset.addEventListener("click", () => {
+        $("family").value = "all";
+        $("search").value = "";
+        renderModels();
+        $("search").focus();
+      });
+      empty.append(reset);
+    } else {
+      empty.append(node("strong", "", "这个范围暂无检查点"), node("p", "", "切换运行范围，或在首次训练保存后刷新。"));
+      const guide = node("a", "", "查看本地训练步骤");
+      guide.href = "/handbook#training";
+      empty.append(guide);
+    }
+    $("models").append(empty);
   }
   $("scope").textContent = visible.length + " / " + models.length + " 个运行 · 按保存时间排序";
   describe();
@@ -244,20 +277,21 @@ async function send() {
   try {
     const requestBody = {...payload};
     const file = $("image-upload").files[0];
+    const imageMode = checkpoint.model_name === "miniinkling2" ? payload.mode : "chat";
     if (checkpoint.supports_image && file) {
       if (file.size > 3 * 1024 * 1024) throw Error("图片超过 3 MiB");
-      requestBody.mode = "chat";
+      requestBody.mode = imageMode;
       requestBody.image_upload = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
         reader.onerror = () => reject(Error("无法读取图片"));
         reader.readAsDataURL(file);
       });
-      record.request.mode = "chat";
+      record.request.mode = imageMode;
       record.imageName = file.name;
     }
     if (checkpoint.supports_image && !file && shapeExample) {
-      requestBody.mode = record.request.mode = "chat";
+      requestBody.mode = record.request.mode = imageMode;
       requestBody.image_upload = shapeExample;
       record.imageName = "课堂示例";
     }
@@ -280,7 +314,7 @@ async function init() {
   updateControls();
   try {
     const info = await request("/api/info");
-    $("device").textContent = info.device;
+    $("device").textContent = info.device === "cpu" ? "CPU" : info.device;
     if (info.include_experiments) {
       const option = node("option", "", info.experiments_scoped ? "本次实验（未验收）" : "实验与诊断（未验收）"); option.value = "experiments"; $("stage").append(option);
       if (info.experiments_scoped) { const history = node("option", "", "历史实验（未验收）"); history.value = "history"; $("stage").append(history); }
@@ -296,6 +330,7 @@ $("stage").addEventListener("change", () => { $("checkpoint-notice").hidden = tr
 $("family").addEventListener("change", renderModels);
 $("search").addEventListener("input", renderModels);
 $("mode").addEventListener("change", describe);
+$("edit-settings").addEventListener("click", () => { $("settings-panel").open = true; });
 $("image-upload").addEventListener("change", () => {
   shapeExample = null;
   $("shape-preview").hidden = true;

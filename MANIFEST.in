@@ -3,9 +3,10 @@ include LICENSE MODEL_CARD_TEMPLATE.md NOTICE SECURITY.md THIRD_PARTY_NOTICES.md
 include uv.lock
 recursive-include configs *.json
 recursive-include minifrontier *.py py.typed
+include minifrontier/models/miniinkling2/SOURCES.md
 recursive-include minifrontier/inference/web *.html *.css *.js
 recursive-include docs *.md *.json
-recursive-include docs/experiments *.csv *.svg
+recursive-include docs/experiments *.csv *.svg *.png
 recursive-include docs/assets *.png *.svg *.webp
 recursive-include LICENSES *
 recursive-include tests *.py *.mjs

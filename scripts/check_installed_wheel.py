@@ -46,6 +46,7 @@ def main():
         )
     models = json.loads(run_cli("models", capture_output=True).stdout)
     assert set(models) == {
+        "miniinkling2",
         "minikimik3",
         "miniqwen4",
         "minideepseekv4",
@@ -63,6 +64,11 @@ def main():
     assert json.loads((config_root / "strategies/minideepseekv41-plan.json").read_text())
 
     assets = files("minifrontier.inference").joinpath("web")
+    assert (config_root / "miniinkling2-teaching.json").is_file()
+    reference = json.loads((config_root / "miniinkling2-24m.json").read_text())
+    assert reference["vocab_size"] == 4096 and reference["num_hidden_layers"] == 12
+    assert "MiniInkling-2" in assets.joinpath("handbook.html").read_text(encoding="utf-8")
+    assert files("minifrontier.models.miniinkling2").joinpath("SOURCES.md").is_file()
     stylesheet = assets.joinpath("demo.css").read_text(encoding="utf-8")
     assert stylesheet.strip()
     for name in ("checkpoint", "mf1"):
@@ -171,7 +177,7 @@ def main():
     else:
         raise AssertionError("wheel accepted formal strategy training without Git resources")
     print(
-        "Installed wheel: six-model catalog, bundled configs/demo assets, four CPU offline runs, "
+        "Installed wheel: seven-model catalog, bundled configs/demo assets, four CPU offline runs, "
         "MF1.0 resume/SFT/media generation, MF1.1 Git requirement, licenses and formal gate passed"
     )
 

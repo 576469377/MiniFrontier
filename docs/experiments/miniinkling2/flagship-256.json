@@ -1,0 +1,289 @@
+{
+  "model": "MiniInkling-2, 12 physical layers, shared middle block visited three times",
+  "independent_parameters": 33032448,
+  "steps": 256,
+  "training_targets": 3133440,
+  "training_corpus": {
+    "sources": {
+      "en_edu": {
+        "repo": "HuggingFaceFW/fineweb-edu",
+        "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+        "prefix": "sample/10BT",
+        "license": "odc-by; original CommonCrawl page rights retained",
+        "task": "en_edu",
+        "lang": "en"
+      },
+      "zh_edu": {
+        "repo": "opencsg/Fineweb-Edu-Chinese-V2.1",
+        "revision": "a5b574efa48beb3a8f6887ef0b093becf004328b",
+        "prefix": "4_5",
+        "license": "apache-2.0; retain original CCI subsource",
+        "task": "zh_edu",
+        "lang": "zh"
+      }
+    },
+    "documents": {
+      "train": 16000,
+      "val": 160
+    },
+    "sequence_length": 256,
+    "source_manifest_sha256": "826274b0a4f4f1523233cd03dadf8c1faf2e4e6998e0279fbb0b53a8ac765d76",
+    "tokenizer": {
+      "vocab_size": 20000,
+      "sha256": "def7c0133d4c918c9f4c8f0040d2c729eaef811dd1c0fa73aa5675cb98812b3e"
+    },
+    "splits": {
+      "train": {
+        "file": "pretrain.train.bin",
+        "sha256": "f4ed930aa4f09f9999262137a1f114664018b1304b713f4f102f347842a96513",
+        "raw_sha256": "20868d49e7290d19f2a6a08a457afc0cec67e89fa54a0e8252329eabe13a984b",
+        "token_count": 16162652
+      },
+      "val": {
+        "file": "pretrain.val.bin",
+        "sha256": "8af4eccdfa674918dc7f8d91facfd730f1ac78a1d704ff6ac131de3abfc18d0e",
+        "raw_sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+        "token_count": 165126
+      }
+    }
+  },
+  "training": {
+    "seed": 42,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.01,
+    "precision": "bf16",
+    "torch_version": "2.10.0+cu128",
+    "validation_samples": 48,
+    "optimizer": "AdamW",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "effective_sequences_per_update": 48,
+    "process_restarted_after_step": 130,
+    "optimizer_state_entries_restored": 345,
+    "gradient_clip_norm": 1.0,
+    "next_token_targets_per_update": 12240,
+    "layout_changes": [
+      {
+        "step": 128,
+        "from": {
+          "world_size": 3,
+          "batch_size": 16,
+          "accumulation_steps": 1
+        },
+        "to": {
+          "world_size": 1,
+          "batch_size": 16,
+          "accumulation_steps": 3
+        }
+      }
+    ],
+    "resume_source": {
+      "step": 128,
+      "training_targets": 1566720,
+      "global_sequence_cursor": 6144,
+      "checkpoint_sha256": "42d93eed4b92b8c4f4fa5e68ebc5bc62f54d44eedf36a9f817f4c223e7a007a4"
+    },
+    "endpoint": {
+      "step": 256,
+      "training_targets": 3133440,
+      "global_sequence_cursor": 12288,
+      "checkpoint_sha256": "fde0a7587ae149258483aed5112312b5440bb7a4710eacbd19d4231fe199c0d6"
+    },
+    "single_gpu_peak_allocated_bytes": 9608521728,
+    "single_gpu_peak_reserved_bytes": 10171187200,
+    "validation_history": [
+      {
+        "step": 0,
+        "tokens": 0,
+        "validation_nll": 9.952060381571451
+      },
+      {
+        "step": 4,
+        "tokens": 48960,
+        "validation_nll": 9.458038012186686
+      },
+      {
+        "step": 64,
+        "tokens": 783360,
+        "validation_nll": 7.366962432861328
+      },
+      {
+        "step": 128,
+        "tokens": 1566720,
+        "validation_nll": 6.8875555992126465
+      },
+      {
+        "step": 130,
+        "tokens": 1591200,
+        "validation_nll": 6.8787689208984375
+      },
+      {
+        "step": 160,
+        "tokens": 1958400,
+        "validation_nll": 6.744579950968425
+      },
+      {
+        "step": 192,
+        "tokens": 2350080,
+        "validation_nll": 6.609112739562988
+      },
+      {
+        "step": 224,
+        "tokens": 2741760,
+        "validation_nll": 6.492869218190511
+      },
+      {
+        "step": 256,
+        "tokens": 3133440,
+        "validation_nll": 6.37915023167928
+      }
+    ]
+  },
+  "evaluation": {
+    "device": "cpu",
+    "precision": "FP32",
+    "torch_version": "2.13.0+cu130",
+    "loop_passes": 3,
+    "initial_checkpoint_sha256": "1e339fb5fcaa3b8c3a2e193026007fde9ccebda6d6ba25d465abb77abe5995cd",
+    "seed_42_reconstruction_state_dict_tensors_verified_equal": 357,
+    "checkpoint_sha256": "fde0a7587ae149258483aed5112312b5440bb7a4710eacbd19d4231fe199c0d6",
+    "wikitext2_raw": {
+      "benchmark": "WikiText-2 raw-v1 (complete official test split)",
+      "source": "https://huggingface.co/datasets/Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "source_file_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "test_text_sha256": "696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83",
+      "test_rows": 4358,
+      "serialization": "Join all text rows with two newlines, including empty rows. Prepend BOS, no EOS.",
+      "context_tokens": 128,
+      "stride_tokens": 64,
+      "overlap_scope": "Complete normalized test lines of eight or more words",
+      "lines_checked": 1931,
+      "corpus_overlap": {
+        "train": {
+          "sha256": "20868d49e7290d19f2a6a08a457afc0cec67e89fa54a0e8252329eabe13a984b",
+          "matching_items": 0
+        },
+        "validation": {
+          "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+          "matching_items": 0
+        }
+      },
+      "initial": {
+        "tokens": 340795,
+        "utf8_bytes": 1296370,
+        "total_nll": 3394817.1522083282,
+        "nll_per_token": 9.961464083124248,
+        "perplexity": 21193.802502288567,
+        "bits_per_utf8_byte": 3.7780000078802725
+      },
+      "trained": {
+        "tokens": 340795,
+        "utf8_bytes": 1296370,
+        "total_nll": 2350450.037640013,
+        "nll_per_token": 6.896961626901841,
+        "perplexity": 989.2643903646323,
+        "bits_per_utf8_byte": 2.6157521488159428
+      }
+    },
+    "blimp_agreement": {
+      "benchmark": "BLiMP (two selected agreement paradigms)",
+      "source": "https://github.com/alexwarstadt/blimp",
+      "revision": "3e56b06fcabca9b30822fc66435fca6b1aa40bb1",
+      "source_tree_sha256": "302592ff7f5f921bd95fd9fd1af96e22708a52368a6aa9e97b12b57091f764af",
+      "scoring": "Sum of content token log probabilities given BOS, no EOS. Strictly higher wins.",
+      "corpus_overlap": {
+        "train": {
+          "sha256": "20868d49e7290d19f2a6a08a457afc0cec67e89fa54a0e8252329eabe13a984b",
+          "matching_items": 0
+        },
+        "validation": {
+          "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+          "matching_items": 0
+        }
+      },
+      "initial": {
+        "combined": {
+          "pairs": 2000,
+          "correct": 974,
+          "ties": 0,
+          "accuracy": 0.487,
+          "shorter_tokenization_baseline": 0.50575
+        },
+        "paradigms": {
+          "determiner_noun_agreement_1": {
+            "pairs": 1000,
+            "correct": 476,
+            "ties": 0,
+            "accuracy": 0.476,
+            "shorter_tokenization_baseline": 0.508
+          },
+          "distractor_agreement_relative_clause": {
+            "pairs": 1000,
+            "correct": 498,
+            "ties": 0,
+            "accuracy": 0.498,
+            "shorter_tokenization_baseline": 0.5035
+          }
+        }
+      },
+      "trained": {
+        "combined": {
+          "pairs": 2000,
+          "correct": 924,
+          "ties": 0,
+          "accuracy": 0.462,
+          "shorter_tokenization_baseline": 0.50575
+        },
+        "paradigms": {
+          "determiner_noun_agreement_1": {
+            "pairs": 1000,
+            "correct": 573,
+            "ties": 0,
+            "accuracy": 0.573,
+            "shorter_tokenization_baseline": 0.508
+          },
+          "distractor_agreement_relative_clause": {
+            "pairs": 1000,
+            "correct": 351,
+            "ties": 0,
+            "accuracy": 0.351,
+            "shorter_tokenization_baseline": 0.5035
+          }
+        }
+      }
+    },
+    "sling_mandarin_sample": {
+      "benchmark": "SLING 2022 (64 pairs per original paradigm)",
+      "source": "https://github.com/Yixiao-Song/SLING_Data_Code",
+      "revision": "824aaeaf5fc1065916f1b2316bb68a12cfc98c41",
+      "selected_ids_sha256": "d04b00b02d8fa483531a610fbdd067ededcf533755d4ecabc2498699a7e4263a",
+      "selection": "Per canonical paradigm path without extension, take the 64 lowest SHA256('sling-2022-v1' + NUL + path + NUL + decimal pair_ID). Excludes two alternate _v2 files.",
+      "scoring": "From BOS, score all BPE content tokens including punctuation; omit EOS. Strictly higher mean token log probability wins. Primary metric is accuracy averaged equally over the nine phenomena.",
+      "initial": {
+        "pairs": 2432,
+        "correct": 1359,
+        "ties": 2,
+        "accuracy": 0.5587993421052632,
+        "macro_phenomenon_accuracy": 0.5424479166666667
+      },
+      "trained": {
+        "pairs": 2432,
+        "correct": 1031,
+        "ties": 2,
+        "accuracy": 0.4239309210526316,
+        "macro_phenomenon_accuracy": 0.5171296296296296
+      },
+      "corpus_overlap": {
+        "train": {
+          "sha256": "20868d49e7290d19f2a6a08a457afc0cec67e89fa54a0e8252329eabe13a984b",
+          "matching_items": 3
+        },
+        "validation": {
+          "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+          "matching_items": 0
+        }
+      },
+      "per_phenomenon_and_pairwise_changes": "../miniinkling2-chinese.json"
+    }
+  }
+}

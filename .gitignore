@@ -8,6 +8,7 @@ __pycache__/
 .coverage
 htmlcov/
 .venv/
+.venv-cpu/
 venv/
 # Local configuration and credentials. Reviewed templates remain publishable.
 .env
