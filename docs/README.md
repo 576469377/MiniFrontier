@@ -23,6 +23,7 @@
 
 | 模型展示页 | 阅读重点 | 操作入口 |
 |---|---|---|
+| [MiniInkling-2](models/miniinkling2.md) | 跨圈消息、分圈缓存和滚动训练 | [交互手册](../minifrontier/inference/web/handbook.html) |
 | [MiniFrontier1.1](models/minifrontier11.md) | MF1 注意力与视觉输入、Single-Pass mHC、Muon / Sinkhorn、关闭 MTP | [MF1 指南](guides/minifrontier1.md) |
 | [MiniDeepSeek-V4.1](models/minideepseekv41.md) | CED / CSA2、Single-Pass mHC、Engram 与直接稀疏训练 | [模型页操作入口](models/minideepseekv41.md) |
 | [MiniFrontier1.0](models/minifrontier1.md) | 原生视觉输入、16 层融合顺序、四路 GR 与 MTP 数据流 | [MF1 指南](guides/minifrontier1.md) |
@@ -48,7 +49,7 @@
 | 目录 | 保存内容 |
 |---|---|
 | [guides/](guides/README.md) | 安装、数据、训练、评估和推理步骤 |
-| [models/](models) | 六个版本的结构图、模块计算、来源与能力状态 |
+| [models/](models) | 七个版本的结构图、模块计算、来源与能力状态 |
 | [training-strategies/](training-strategies/README.md) | 按日期保存的研究方案及现行安排的差异 |
 | [experiments/](experiments.md) | 实验条件、指标、曲线和结论；不包含权重与原始语料 |
 | [audits/](audits/README.md) | 实现检查、数值对照和历史审计 |

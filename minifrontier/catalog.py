@@ -35,7 +35,7 @@ def inspect_current_models(
     if manifest.get("scope") == "source_reproductions_and_fusion":
         expected.add("minifrontier1")
     actual = set(manifest.get("models", {}))
-    optional = {"minideepseekv41", "minifrontier11"}
+    optional = {"minideepseekv41", "minifrontier11", "miniinkling2"}
     if not expected <= actual or actual - expected - optional:
         raise ValueError("catalog model set differs from its declared source/fusion scope")
     from minifrontier.models.factory import build_model, model_classes

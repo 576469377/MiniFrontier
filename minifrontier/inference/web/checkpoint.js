@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const names = {minifrontier11: "MiniFrontier1.1", minifrontier1: "MiniFrontier1.0", minikimik3: "MiniKimi-K3", miniqwen4: "MiniQwen4", minideepseekv4: "MiniDeepSeek-V4", minideepseekv41: "MiniDeepSeek-V4.1"};
+const names = {miniinkling2: "MiniInkling-2", minifrontier11: "MiniFrontier1.1", minifrontier1: "MiniFrontier1.0", minikimik3: "MiniKimi-K3", miniqwen4: "MiniQwen4", minideepseekv4: "MiniDeepSeek-V4", minideepseekv41: "MiniDeepSeek-V4.1"};
 const stages = {pretrain: "预训练", dense_distill: "稠密蒸馏", sparse_cpt: "稀疏续训", sft: "SFT", dpo: "DPO", grpo: "GRPO", mopd: "MOPD", opd: "OPD", rl: "RL", teacher: "教师蒸馏"};
 const units = {ce_tokens: "CE tokens", input_tokens: "输入 tokens", response_tokens: "回答 tokens"};
 const states = {running: "记录：训练中", complete: "本次运行已结束", budget_complete_unqualified: "预算完成 · 未验收", failed: "记录：失败", stopped: "记录：已停止", saved: "已保存"};
@@ -244,20 +244,21 @@ async function send() {
   try {
     const requestBody = {...payload};
     const file = $("image-upload").files[0];
+    const imageMode = checkpoint.model_name === "miniinkling2" ? payload.mode : "chat";
     if (checkpoint.supports_image && file) {
       if (file.size > 3 * 1024 * 1024) throw Error("图片超过 3 MiB");
-      requestBody.mode = "chat";
+      requestBody.mode = imageMode;
       requestBody.image_upload = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
         reader.onerror = () => reject(Error("无法读取图片"));
         reader.readAsDataURL(file);
       });
-      record.request.mode = "chat";
+      record.request.mode = imageMode;
       record.imageName = file.name;
     }
     if (checkpoint.supports_image && !file && shapeExample) {
-      requestBody.mode = record.request.mode = "chat";
+      requestBody.mode = record.request.mode = imageMode;
       requestBody.image_upload = shapeExample;
       record.imageName = "课堂示例";
     }

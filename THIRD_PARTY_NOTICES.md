@@ -112,3 +112,7 @@ from the MiniFrontier code license. Each generated manifest records the revision
 source URL, SHA256, split and tokenizer. Raw or processed data and trained weights
 are not included in distributions. Locally generated arithmetic task definitions
 are MiniFrontier-authored.
+
+## MiniInkling-2
+
+The scaled decoder and optional image tower use code adapted from Hugging Face Transformers under Apache-2.0. The config and topology follow Thinking Machines Lab’s Inkling 2 Mini. See [the pinned sources, modifications, and license](minifrontier/models/miniinkling2/SOURCES.md).

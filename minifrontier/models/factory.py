@@ -8,6 +8,10 @@ from pathlib import Path
 
 
 def model_classes(name):
+    if name == "miniinkling2":
+        from .miniinkling2 import MiniInkling2Config, MiniInkling2ForCausalLM
+
+        return MiniInkling2Config, MiniInkling2ForCausalLM
     if name == "minifrontier11":
         from .minifrontier11 import MiniFrontier11Config, MiniFrontier11ForCausalLM
 

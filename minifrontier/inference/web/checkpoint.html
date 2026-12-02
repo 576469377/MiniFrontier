@@ -9,8 +9,8 @@
 </head>
 <body class="checkpoint">
   <header class="app-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">MF</span><div><p class="eyebrow">MiniFrontier / Local inference</p><h1>检查点测试</h1></div></div>
-    <div class="header-meta"><span><span class="device-dot" aria-hidden="true"></span><span id="device">正在读取设备…</span></span><span class="badge">本地推理</span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">MF</span><div><p class="eyebrow">MiniFrontier</p><h1>检查点测试</h1></div></div>
+    <div class="header-meta"><span><span class="device-dot" aria-hidden="true"></span><span id="device">正在读取设备…</span></span><a href="/handbook">阅读实验手册 ↗</a></div>
   </header>
   <main class="workspace">
     <aside class="sidebar" aria-label="检查点选择">
@@ -18,7 +18,7 @@
         <div class="panel-heading"><h2>检查点</h2><button id="refresh" class="secondary small-button" type="button">刷新</button></div>
         <div class="panel-body">
           <label class="field" for="stage">运行范围<select id="stage"><option value="formal">正式训练</option><option value="latest">全部训练与教学</option><option value="pretrain">预训练</option><option value="dense_distill">稠密蒸馏</option><option value="sparse_cpt">稀疏续训</option><option value="sft">SFT</option><option value="dpo">DPO</option><option value="grpo">GRPO</option><option value="rl">RL</option><option value="teacher">教师蒸馏</option><option value="mopd">MOPD</option><option value="opd">OPD</option><option value="accepted">通过能力验收</option></select></label>
-          <label class="field" for="family">模型<select id="family"><option value="all">全部模型</option><option value="minifrontier11">MiniFrontier1.1</option><option value="minifrontier1">MiniFrontier1.0</option><option value="minikimik3">MiniKimi-K3</option><option value="miniqwen4">MiniQwen4</option><option value="minideepseekv41">MiniDeepSeek-V4.1</option><option value="minideepseekv4">MiniDeepSeek-V4</option></select></label>
+          <label class="field" for="family">模型<select id="family"><option value="all">全部模型</option><option value="miniinkling2">MiniInkling-2</option><option value="minifrontier11">MiniFrontier1.1</option><option value="minifrontier1">MiniFrontier1.0</option><option value="minikimik3">MiniKimi-K3</option><option value="miniqwen4">MiniQwen4</option><option value="minideepseekv41">MiniDeepSeek-V4.1</option><option value="minideepseekv4">MiniDeepSeek-V4</option></select></label>
           <label class="visually-hidden" for="search">搜索运行名称</label><input id="search" type="search" placeholder="搜索运行名称…" autocomplete="off">
           <p id="list-status" class="status" role="status" aria-live="polite"></p>
         </div>
@@ -31,7 +31,7 @@
     <div class="main-panel">
       <p id="checkpoint-notice" class="notice" role="status" hidden></p>
       <section class="panel" aria-labelledby="input-heading">
-        <div class="panel-heading"><h2 id="input-heading">测试输入</h2><span class="badge">单次生成</span></div>
+        <div class="panel-heading"><h2 id="input-heading">测试输入</h2></div>
         <div class="presets" aria-label="测试样例"><button class="preset" data-preset="zh" type="button">中文续写</button><button class="preset" data-preset="en" type="button">英文续写</button><button class="preset" data-preset="code" type="button">代码补全</button><button class="preset" data-preset="chat" type="button">问答示例</button></div>
         <div class="panel-body">
           <label class="visually-hidden" for="prompt">测试文本</label><textarea id="prompt" placeholder="输入要续写的文本或测试问题…" spellcheck="false">人工智能是一种</textarea>

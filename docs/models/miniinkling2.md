@@ -1,0 +1,62 @@
+# MiniInkling-2
+
+MiniInkling-2 用较小的 PyTorch 模型实现 Inkling 2 Mini 的深度循环。模型在生成一个 token 时，多次调用同一组中间层。前一圈的表示经过可学习的门进入下一圈，模型通过训练决定保留多少信息。[交互手册](../../minifrontier/inference/web/handbook.html) · [上游架构](https://thinkingmachines.ai/news/inkling-2-mini/) · [固定版本与实现来源](../../minifrontier/models/miniinkling2/SOURCES.md)
+
+## 从一次前向看结构
+
+| 配置 | 前置层 | 共享中间层 × 圈数 | 输出层 | 每个 token 的层调用次数 |
+|---|---:|---:|---:|---:|
+| 上游 Inkling 2 Mini | 6 | 12 × 3 | 6 | 48 |
+| [本地参考配置](../../configs/miniinkling2.json) | 3 | 6 × 3 | 3 | 24 |
+| [本地教学配置](../../configs/miniinkling2-teaching.json) | 1 | 2 × 3 | 1 | 8 |
+
+参考配置有 33,032,448 个文本参数，使用 20,000 词表。教学配置使用 4,096 词表、宽度 96、四个物理层，共 1,589,952 个文本参数。两份配置均从随机权重开始。训练中可以保留同一组权重并展开三圈，每圈的中间激活仍然消耗显存。
+
+在前向中找到 `run_layers`。先把前置层的结果保存下来，每一圈从这个结果进入中间块。第二、三圈另外读取上一圈中间块的输出，分别送给 Q、K、V 和专家网络的消息门。生成时每次访问中间层都有单独的键值和卷积状态。用同一段文本比较整段前向和逐词前向，是检查缓存是否串圈的一种办法。[循环与消息门](../../minifrontier/models/miniinkling2/modeling.py) · [缓存](../../minifrontier/models/miniinkling2/cache.py) · [验证用例](../../tests/test_miniinkling2.py)
+
+[双卡运行记录与其他六个基座的恢复点](../experiments/miniinkling2-training.md)
+
+## 在个人机器上训练
+
+在仓库根目录运行以下命令。示例从已固定版本的公开 MiniMind 语料读取 4,096 行，按文档划分训练和验证集，分词器只看训练文本。分词、训练与恢复都可以用 CPU 完成。第一次准备或下载评测数据需要网络。
+
+```bash
+uv sync --locked
+uv run minifrontier inkling2 prepare --public-sample --output outputs/inkling-public/data
+uv run minifrontier inkling2 train --config configs/miniinkling2-teaching.json \
+  --data outputs/inkling-public/data --output outputs/inkling-public/run \
+  --device cpu --batch-size 2 --sequence-length 128 --steps 20 --checkpoint-every 10
+uv run minifrontier inkling2 train --config configs/miniinkling2-teaching.json \
+  --data outputs/inkling-public/data --output outputs/inkling-public/run \
+  --device cpu --batch-size 2 --sequence-length 128 --steps 40 --checkpoint-every 10 --resume
+```
+
+`--steps 40` 表示累计完成 40 次更新。每次保存写入新的临时文件，再原子替换同一个 `latest.pt`。它包含模型、优化器、每个进程的随机数状态和样本游标。同目录的 `tokenizer.json` 用于推理和评测。运行状态保存在 `status.json`。可以把训练和验证 JSONL 交给 `prepare --train-jsonl TRAIN --val-jsonl VAL`，每行提供一个 `text` 字段。小语料实际得到的词表大小见 `manifest.json`，需要与训练配置中的 `vocab_size` 一致。
+
+```bash
+uv run minifrontier generate --device cpu --completion --temperature 0 \
+  --checkpoint outputs/inkling-public/run/latest.pt --prompt '研究发现' --max-new-tokens 24
+uv run minifrontier demo --root outputs/inkling-public --default-stage latest
+```
+
+打开终端显示的地址，可以查看当前权重和生成记录。同一地址的 `/handbook` 提供交互式结构图；也可以直接在浏览器打开仓库中的 [handbook.html](../../minifrontier/inference/web/handbook.html)。
+
+## 在外部句子上评分
+
+BLiMP 提供语法正确与有缺陷的英语最小句对。固定模型、词表和句对，逐句累加 next-token 对数概率。分数是正确句严格高于错误句的比例。默认评测完整 67 个范式、67,000 对句子。用 `--suite agreement` 选择两个预先登记的语法范式。另一个独立指标是 WikiText-2 raw 测试集的 bits/byte，使用 `--suite wikitext` 并先运行 `uv sync --extra data`。[作者数据](https://github.com/alexwarstadt/blimp)
+
+```bash
+uv run minifrontier inkling2 evaluate --device cpu \
+  --checkpoint outputs/inkling-public/run/latest.pt --tokenizer outputs/inkling-public/run/tokenizer.json \
+  --data-dir outputs/inkling-public/blimp --output outputs/inkling-public/result.json \
+  --check-corpus outputs/inkling-public/data/pretrain.train.jsonl \
+  --check-corpus outputs/inkling-public/data/pretrain.val.jsonl
+```
+
+在同一评测命令上增加 `--initial-seed 42` 并换一个输出文件，可以从相同配置重建训练前的随机基线。`--loop-passes 1` 可用同一份权重测试单圈推理。[本轮完整评测结果](../experiments/miniinkling2-benchmarks.json)
+
+## 视觉输入
+
+可选视觉塔有独立的图像分块、位置编码和图文投影。带视觉塔的检查点可以通过 `minifrontier generate --image PATH` 输入一张图，图文模板和剩余上下文共同决定可用的图像 token 数。教学文本配置关闭视觉塔。图像前向、特征对照和受训模型的视觉能力分别记录。[图像处理](../../minifrontier/models/miniinkling2/processing.py) · [视觉塔](../../minifrontier/models/miniinkling2/vision.py)
+
+手册的章节导航、图旁解释和逐项实验记录参考 [MoE 训练手册](https://huggingface.co/spaces/huggingface/moe-blogpost) 与[简体中文版](https://huggingface.co/spaces/fat-pig/moe-blogpost-zh#s-1)。页面排版参考 Anthropic 的 [Frontend Design](https://github.com/anthropics/skills/tree/main/skills/frontend-design)。

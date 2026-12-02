@@ -45,7 +45,11 @@ def generate_ids(
     finished = torch.zeros(input_ids.shape[0], dtype=torch.bool, device=input_ids.device)
     all_ids = input_ids
     cache: Any = None
-    if use_cache and model.__class__.__name__ == "MiniFrontier11ForCausalLM":
+    if use_cache and model.__class__.__name__ == "MiniInkling2ForCausalLM":
+        from minifrontier.models.miniinkling2 import MiniInkling2Cache
+
+        cache = MiniInkling2Cache()
+    elif use_cache and model.__class__.__name__ == "MiniFrontier11ForCausalLM":
         from minifrontier.models.minifrontier11 import MiniFrontier11Cache
 
         cache = MiniFrontier11Cache()
@@ -183,14 +187,20 @@ def respond(
         validate_history(prompt, messages, chat=chat, media=bool(images or video_frames))
     elif not isinstance(prompt, str):
         raise ValueError("provide prompt text or messages")
+    inkling_image = (
+        bool(images or video_frames) and type(model).__name__ == "MiniInkling2ForCausalLM"
+    )
     if (
         chat
+        and not inkling_image
         and mode is None
         and effort is None
         and getattr(model, "chat_template", "legacy") == "control-v1"
     ):
         mode, effort = "direct", "low"
-    if not chat and (mode is not None or effort is not None or images or video_frames):
+    if not chat and (
+        mode is not None or effort is not None or ((images or video_frames) and not inkling_image)
+    ):
         raise ValueError("controlled/native-media generation currently uses the chat template")
     device = next(model.parameters()).device
     media = None
@@ -218,6 +228,32 @@ def respond(
         from minifrontier.multimodal import move
 
         media = move(media, device)
+    elif inkling_image:
+        from minifrontier.models.miniinkling2.processing import prepare_image_prompt
+
+        if video_frames or len(images or []) != 1:
+            raise ValueError("MiniInkling2 generation accepts one still image")
+        if image_representation != "standard" or min_pixels is not None:
+            raise ValueError(
+                "MiniInkling2 uses native image tiles configured by --max-image-features"
+            )
+        if not chat and visual_protocol not in (None, "raw-document"):
+            raise ValueError("MiniInkling2 completion uses the raw-document visual protocol")
+        ids, media, selected_protocol = prepare_image_prompt(
+            model,
+            tokenizer,
+            prompt,
+            images[0],
+            max_new_tokens=max_new_tokens,
+            max_image_features=max_image_features,
+            protocol=visual_protocol if chat else "raw-document",
+            image_placeholders=image_placeholders,
+            mode=mode,
+            effort=effort,
+        )
+        if selected_protocol == "control-v1":
+            mode, effort = mode or "direct", effort or "low"
+        inputs = torch.tensor([ids], device=device)
     elif images or video_frames:
         from minifrontier.multimodal import LITERAL_VISUAL, VISUAL_CHAT, prepare_record
 
@@ -314,17 +350,20 @@ def respond(
             and any(turn.get("reasoning") for turn in messages)
         ):
             raise ValueError("reasoning history requires the control-v1 template")
-        ids = (
-            chat_tokens(
+        if chat:
+            ids = chat_tokens(
                 messages if messages is not None else [{"role": "user", "content": prompt}],
                 tokenizer,
                 generation_prompt=True,
                 mode=mode,
                 effort=effort,
             )[0]
-            if chat
-            else [1, *tokenizer.encode(prompt).ids]
-        )
+        elif type(model).__name__ == "MiniInkling2ForCausalLM":
+            from minifrontier.data.text import message_tokens
+
+            ids = [1, *message_tokens(prompt, tokenizer)]
+        else:
+            ids = [1, *tokenizer.encode(prompt).ids]
         inputs = torch.tensor([ids], device=device)
     if draft is None:
         result = generate_ids(

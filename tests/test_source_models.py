@@ -14,6 +14,7 @@ MANIFEST = ROOT / "configs/models.json"
 def test_current_targets_never_report_old_model_counts():
     result = inspect_current_models(MANIFEST)
     assert set(result) == {
+        "miniinkling2",
         "miniqwen4",
         "minikimik3",
         "minideepseekv4",
@@ -22,6 +23,7 @@ def test_current_targets_never_report_old_model_counts():
         "minifrontier11",
     }
     assert {key: item["display_name"] for key, item in result.items()} == {
+        "miniinkling2": "MiniInkling-2",
         "miniqwen4": "MiniQwen4",
         "minikimik3": "MiniKimi-K3",
         "minideepseekv4": "MiniDeepSeek-V4",
