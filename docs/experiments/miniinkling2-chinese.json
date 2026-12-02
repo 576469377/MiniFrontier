@@ -1,0 +1,799 @@
+{
+  "benchmark": {
+    "benchmark": "SLING 2022 (64 pairs per original paradigm)",
+    "source": "https://github.com/Yixiao-Song/SLING_Data_Code",
+    "revision": "824aaeaf5fc1065916f1b2316bb68a12cfc98c41",
+    "source_tree_sha256": "627eeab35ab140c89df5d28005da1aba500220ae74a57ed94cc9684bd28a572e",
+    "license": "MIT in the authors' repository; sentence templates primarily derive from Chinese Treebank 9.0.",
+    "attribution": "Song, Krishna, Bhatt and Iyyer (2022), https://aclanthology.org/2022.emnlp-main.305/",
+    "selection": "Per canonical paradigm path without extension, take the 64 lowest SHA256('sling-2022-v1' + NUL + path + NUL + decimal pair_ID). Excludes two alternate _v2 files.",
+    "selected_ids_sha256": "d04b00b02d8fa483531a610fbdd067ededcf533755d4ecabc2498699a7e4263a",
+    "scoring": "From BOS, score all BPE content tokens including punctuation; omit EOS. Strictly higher mean token log probability wins. Primary metric is accuracy averaged equally over the nine phenomena.",
+    "random_choice_expected_accuracy": 0.5,
+    "corpus_overlap_scope": "Whole sentence as contiguous NFKC/casefold alphanumeric characters in one corpus document, either member of each pair.",
+    "corpus_overlap_check": [
+      {
+        "file": "outputs/miniinkling2-20261203/data/pretrain.train.jsonl",
+        "sha256": "40a882cc30854911859cfc4d553687de3e3a13f8619f06fb559d6f63938defa5",
+        "items_overlapping": [
+          [
+            "Classifier-Noun/cl_simple_noun",
+            677
+          ],
+          [
+            "Classifier-Noun/dem_cl_swap",
+            342
+          ],
+          [
+            "Classifier-Noun/dem_cl_swap",
+            459
+          ]
+        ]
+      },
+      {
+        "file": "outputs/miniinkling2-20261203/data/pretrain.val.jsonl",
+        "sha256": "fa386bda79943caa62c56de27661b96c7d2f96ee60cdaec08d5ba2a8b52eb0ff",
+        "items_overlapping": []
+      }
+    ]
+  },
+  "inference": {
+    "host": "175",
+    "device": "cpu",
+    "precision": "FP32",
+    "torch": "2.13.0+cu130",
+    "loop_passes": 3,
+    "threads": 4,
+    "batch_size": 48,
+    "tokenizer_sha256": "654a190c1ece7e7b6b01afda782553bed97dde689958f19c404bdb39abe01d4d",
+    "scored_tokens_per_checkpoint": 67235
+  },
+  "results": {
+    "teaching": {
+      "parameters": 1589952,
+      "seed": 42,
+      "trained_step": 2048,
+      "trained_target_tokens": 2080768,
+      "trained_checkpoint_sha256": "8c297dd68db038ae70df562435c0a863fc385f89129f6a791c79597442e3460b",
+      "initial": {
+        "pairs": 2432,
+        "correct": 1418,
+        "ties": 2,
+        "accuracy": 0.5830592105263158,
+        "macro_phenomenon_accuracy": 0.5034722222222222
+      },
+      "trained": {
+        "pairs": 2432,
+        "correct": 1233,
+        "ties": 2,
+        "accuracy": 0.5069901315789473,
+        "macro_phenomenon_accuracy": 0.5787037037037037
+      },
+      "overlap_filtered": {
+        "initial": {
+          "pairs": 2429,
+          "correct": 1416,
+          "ties": 2,
+          "accuracy": 0.5829559489501852,
+          "macro_phenomenon_accuracy": 0.5032394962166468
+        },
+        "trained": {
+          "pairs": 2429,
+          "correct": 1230,
+          "ties": 2,
+          "accuracy": 0.5063812268423219,
+          "macro_phenomenon_accuracy": 0.5785097357341981
+        }
+      },
+      "scores_by_phenomenon": {
+        "AlternativeQuestion": {
+          "initial": {
+            "pairs": 64,
+            "correct": 17,
+            "ties": 0,
+            "accuracy": 0.265625,
+            "macro_paradigm_accuracy": 0.265625
+          },
+          "trained": {
+            "pairs": 64,
+            "correct": 0,
+            "ties": 0,
+            "accuracy": 0.0,
+            "macro_paradigm_accuracy": 0.0
+          }
+        },
+        "AnaphorGender": {
+          "initial": {
+            "pairs": 384,
+            "correct": 169,
+            "ties": 0,
+            "accuracy": 0.4401041666666667,
+            "macro_paradigm_accuracy": 0.4401041666666667
+          },
+          "trained": {
+            "pairs": 384,
+            "correct": 192,
+            "ties": 0,
+            "accuracy": 0.5,
+            "macro_paradigm_accuracy": 0.5
+          }
+        },
+        "AnaphorNumber": {
+          "initial": {
+            "pairs": 768,
+            "correct": 624,
+            "ties": 0,
+            "accuracy": 0.8125,
+            "macro_paradigm_accuracy": 0.8125
+          },
+          "trained": {
+            "pairs": 768,
+            "correct": 212,
+            "ties": 0,
+            "accuracy": 0.2760416666666667,
+            "macro_paradigm_accuracy": 0.2760416666666667
+          }
+        },
+        "Aspect": {
+          "initial": {
+            "pairs": 320,
+            "correct": 134,
+            "ties": 1,
+            "accuracy": 0.41875,
+            "macro_paradigm_accuracy": 0.41875
+          },
+          "trained": {
+            "pairs": 320,
+            "correct": 186,
+            "ties": 1,
+            "accuracy": 0.58125,
+            "macro_paradigm_accuracy": 0.58125
+          }
+        },
+        "Classifier-Noun": {
+          "initial": {
+            "pairs": 320,
+            "correct": 176,
+            "ties": 1,
+            "accuracy": 0.55,
+            "macro_paradigm_accuracy": 0.55
+          },
+          "trained": {
+            "pairs": 320,
+            "correct": 204,
+            "ties": 1,
+            "accuracy": 0.6375,
+            "macro_paradigm_accuracy": 0.6375
+          }
+        },
+        "DefinitenessEffect": {
+          "initial": {
+            "pairs": 128,
+            "correct": 63,
+            "ties": 0,
+            "accuracy": 0.4921875,
+            "macro_paradigm_accuracy": 0.4921875
+          },
+          "trained": {
+            "pairs": 128,
+            "correct": 122,
+            "ties": 0,
+            "accuracy": 0.953125,
+            "macro_paradigm_accuracy": 0.953125
+          }
+        },
+        "PolarityItem": {
+          "initial": {
+            "pairs": 192,
+            "correct": 109,
+            "ties": 0,
+            "accuracy": 0.5677083333333334,
+            "macro_paradigm_accuracy": 0.5677083333333334
+          },
+          "trained": {
+            "pairs": 192,
+            "correct": 83,
+            "ties": 0,
+            "accuracy": 0.4322916666666667,
+            "macro_paradigm_accuracy": 0.4322916666666667
+          }
+        },
+        "RelativeClause": {
+          "initial": {
+            "pairs": 128,
+            "correct": 95,
+            "ties": 0,
+            "accuracy": 0.7421875,
+            "macro_paradigm_accuracy": 0.7421875
+          },
+          "trained": {
+            "pairs": 128,
+            "correct": 106,
+            "ties": 0,
+            "accuracy": 0.828125,
+            "macro_paradigm_accuracy": 0.828125
+          }
+        },
+        "WhFronting": {
+          "initial": {
+            "pairs": 128,
+            "correct": 31,
+            "ties": 0,
+            "accuracy": 0.2421875,
+            "macro_paradigm_accuracy": 0.2421875
+          },
+          "trained": {
+            "pairs": 128,
+            "correct": 128,
+            "ties": 0,
+            "accuracy": 1.0,
+            "macro_paradigm_accuracy": 1.0
+          }
+        }
+      },
+      "correct_per_paradigm_out_of_64": {
+        "AlternativeQuestion/haishi_ma": [
+          17,
+          0
+        ],
+        "Anaphor/Plural/baseline_cl_female": [
+          51,
+          2
+        ],
+        "Anaphor/Plural/baseline_cl_male": [
+          47,
+          54
+        ],
+        "Anaphor/Plural/baseline_cl_men_female": [
+          38,
+          9
+        ],
+        "Anaphor/Plural/baseline_cl_men_male": [
+          44,
+          50
+        ],
+        "Anaphor/Plural/baseline_men_female": [
+          57,
+          9
+        ],
+        "Anaphor/Plural/baseline_men_male": [
+          64,
+          50
+        ],
+        "Anaphor/Plural/cl_men_self_female": [
+          61,
+          0
+        ],
+        "Anaphor/Plural/cl_men_self_male": [
+          43,
+          13
+        ],
+        "Anaphor/Plural/cl_self_female": [
+          60,
+          0
+        ],
+        "Anaphor/Plural/cl_self_male": [
+          39,
+          12
+        ],
+        "Anaphor/Plural/menself_female": [
+          59,
+          0
+        ],
+        "Anaphor/Plural/menself_male": [
+          61,
+          13
+        ],
+        "Anaphor/baseline_female": [
+          1,
+          64
+        ],
+        "Anaphor/baseline_male": [
+          48,
+          0
+        ],
+        "Anaphor/pp_female": [
+          2,
+          62
+        ],
+        "Anaphor/pp_male": [
+          64,
+          2
+        ],
+        "Anaphor/self_female": [
+          1,
+          64
+        ],
+        "Anaphor/self_male": [
+          53,
+          0
+        ],
+        "Aspect/temporal_guo": [
+          34,
+          58
+        ],
+        "Aspect/temporal_le": [
+          26,
+          61
+        ],
+        "Aspect/zai_guo": [
+          10,
+          51
+        ],
+        "Aspect/zai_le": [
+          27,
+          6
+        ],
+        "Aspect/zai_no_le": [
+          37,
+          10
+        ],
+        "Classifier-Noun/cl_adj_comp_noun": [
+          39,
+          34
+        ],
+        "Classifier-Noun/cl_adj_simple_noun": [
+          35,
+          36
+        ],
+        "Classifier-Noun/cl_comp_noun": [
+          41,
+          35
+        ],
+        "Classifier-Noun/cl_simple_noun": [
+          36,
+          41
+        ],
+        "Classifier-Noun/dem_cl_swap": [
+          25,
+          58
+        ],
+        "DefinitenessEffect/definiteness_demonstrative": [
+          49,
+          62
+        ],
+        "DefinitenessEffect/definiteness_every": [
+          14,
+          60
+        ],
+        "PolarityItem/any": [
+          32,
+          22
+        ],
+        "PolarityItem/even_wh": [
+          61,
+          0
+        ],
+        "PolarityItem/more_or_less": [
+          16,
+          61
+        ],
+        "RelativeClause/rc_resumptive_noun": [
+          45,
+          50
+        ],
+        "RelativeClause/rc_resumptive_pronoun": [
+          50,
+          56
+        ],
+        "WhFronting/bare_wh": [
+          18,
+          64
+        ],
+        "WhFronting/mod_wh": [
+          13,
+          64
+        ]
+      },
+      "preference_controls_separately": {
+        "initial": {
+          "test_paradigms": {
+            "pairs": 1920,
+            "correct": 1068,
+            "accuracy": 0.55625
+          },
+          "bias_control_paradigms": {
+            "pairs": 512,
+            "correct": 350,
+            "accuracy": 0.68359375
+          }
+        },
+        "trained": {
+          "test_paradigms": {
+            "pairs": 1920,
+            "correct": 995,
+            "accuracy": 0.5182291666666666
+          },
+          "bias_control_paradigms": {
+            "pairs": 512,
+            "correct": 238,
+            "accuracy": 0.46484375
+          }
+        }
+      },
+      "paired_changes": {
+        "both_correct": 556,
+        "gained": 677,
+        "lost": 862,
+        "both_incorrect": 337
+      },
+      "raw_reports": [
+        "outputs/miniinkling2-eval/sling-teaching-step0.json",
+        "outputs/miniinkling2-eval/sling-teaching-step2048.json"
+      ]
+    },
+    "reference": {
+      "parameters": 24889600,
+      "seed": 42,
+      "trained_step": 1024,
+      "trained_target_tokens": 260096,
+      "trained_checkpoint_sha256": "c79f7625621d4077d3980ebe1fef5cabd9477e73358049b55fbd1e2da821f9f0",
+      "initial": {
+        "pairs": 2432,
+        "correct": 1053,
+        "ties": 2,
+        "accuracy": 0.4329769736842105,
+        "macro_phenomenon_accuracy": 0.5027488425925926
+      },
+      "trained": {
+        "pairs": 2432,
+        "correct": 1091,
+        "ties": 2,
+        "accuracy": 0.4486019736842105,
+        "macro_phenomenon_accuracy": 0.5379050925925926
+      },
+      "overlap_filtered": {
+        "initial": {
+          "pairs": 2429,
+          "correct": 1052,
+          "ties": 2,
+          "accuracy": 0.4331000411692054,
+          "macro_phenomenon_accuracy": 0.5028302700261705
+        },
+        "trained": {
+          "pairs": 2429,
+          "correct": 1088,
+          "ties": 2,
+          "accuracy": 0.44792095512556607,
+          "macro_phenomenon_accuracy": 0.5376112071172555
+        }
+      },
+      "scores_by_phenomenon": {
+        "AlternativeQuestion": {
+          "initial": {
+            "pairs": 64,
+            "correct": 61,
+            "ties": 0,
+            "accuracy": 0.953125,
+            "macro_paradigm_accuracy": 0.953125
+          },
+          "trained": {
+            "pairs": 64,
+            "correct": 7,
+            "ties": 0,
+            "accuracy": 0.109375,
+            "macro_paradigm_accuracy": 0.109375
+          }
+        },
+        "AnaphorGender": {
+          "initial": {
+            "pairs": 384,
+            "correct": 59,
+            "ties": 0,
+            "accuracy": 0.15364583333333334,
+            "macro_paradigm_accuracy": 0.15364583333333334
+          },
+          "trained": {
+            "pairs": 384,
+            "correct": 192,
+            "ties": 0,
+            "accuracy": 0.5,
+            "macro_paradigm_accuracy": 0.5
+          }
+        },
+        "AnaphorNumber": {
+          "initial": {
+            "pairs": 768,
+            "correct": 357,
+            "ties": 0,
+            "accuracy": 0.46484375,
+            "macro_paradigm_accuracy": 0.46484375
+          },
+          "trained": {
+            "pairs": 768,
+            "correct": 156,
+            "ties": 0,
+            "accuracy": 0.203125,
+            "macro_paradigm_accuracy": 0.203125
+          }
+        },
+        "Aspect": {
+          "initial": {
+            "pairs": 320,
+            "correct": 140,
+            "ties": 1,
+            "accuracy": 0.4375,
+            "macro_paradigm_accuracy": 0.4375
+          },
+          "trained": {
+            "pairs": 320,
+            "correct": 159,
+            "ties": 1,
+            "accuracy": 0.496875,
+            "macro_paradigm_accuracy": 0.496875
+          }
+        },
+        "Classifier-Noun": {
+          "initial": {
+            "pairs": 320,
+            "correct": 145,
+            "ties": 1,
+            "accuracy": 0.453125,
+            "macro_paradigm_accuracy": 0.453125
+          },
+          "trained": {
+            "pairs": 320,
+            "correct": 161,
+            "ties": 1,
+            "accuracy": 0.503125,
+            "macro_paradigm_accuracy": 0.503125
+          }
+        },
+        "DefinitenessEffect": {
+          "initial": {
+            "pairs": 128,
+            "correct": 95,
+            "ties": 0,
+            "accuracy": 0.7421875,
+            "macro_paradigm_accuracy": 0.7421875
+          },
+          "trained": {
+            "pairs": 128,
+            "correct": 128,
+            "ties": 0,
+            "accuracy": 1.0,
+            "macro_paradigm_accuracy": 1.0
+          }
+        },
+        "PolarityItem": {
+          "initial": {
+            "pairs": 192,
+            "correct": 81,
+            "ties": 0,
+            "accuracy": 0.421875,
+            "macro_paradigm_accuracy": 0.421875
+          },
+          "trained": {
+            "pairs": 192,
+            "correct": 85,
+            "ties": 0,
+            "accuracy": 0.4427083333333333,
+            "macro_paradigm_accuracy": 0.4427083333333333
+          }
+        },
+        "RelativeClause": {
+          "initial": {
+            "pairs": 128,
+            "correct": 47,
+            "ties": 0,
+            "accuracy": 0.3671875,
+            "macro_paradigm_accuracy": 0.3671875
+          },
+          "trained": {
+            "pairs": 128,
+            "correct": 76,
+            "ties": 0,
+            "accuracy": 0.59375,
+            "macro_paradigm_accuracy": 0.59375
+          }
+        },
+        "WhFronting": {
+          "initial": {
+            "pairs": 128,
+            "correct": 68,
+            "ties": 0,
+            "accuracy": 0.53125,
+            "macro_paradigm_accuracy": 0.53125
+          },
+          "trained": {
+            "pairs": 128,
+            "correct": 127,
+            "ties": 0,
+            "accuracy": 0.9921875,
+            "macro_paradigm_accuracy": 0.9921875
+          }
+        }
+      },
+      "correct_per_paradigm_out_of_64": {
+        "AlternativeQuestion/haishi_ma": [
+          61,
+          7
+        ],
+        "Anaphor/Plural/baseline_cl_female": [
+          0,
+          0
+        ],
+        "Anaphor/Plural/baseline_cl_male": [
+          23,
+          2
+        ],
+        "Anaphor/Plural/baseline_cl_men_female": [
+          0,
+          0
+        ],
+        "Anaphor/Plural/baseline_cl_men_male": [
+          28,
+          1
+        ],
+        "Anaphor/Plural/baseline_men_female": [
+          0,
+          0
+        ],
+        "Anaphor/Plural/baseline_men_male": [
+          26,
+          0
+        ],
+        "Anaphor/Plural/cl_men_self_female": [
+          49,
+          0
+        ],
+        "Anaphor/Plural/cl_men_self_male": [
+          60,
+          50
+        ],
+        "Anaphor/Plural/cl_self_female": [
+          38,
+          0
+        ],
+        "Anaphor/Plural/cl_self_male": [
+          61,
+          52
+        ],
+        "Anaphor/Plural/menself_female": [
+          8,
+          0
+        ],
+        "Anaphor/Plural/menself_male": [
+          64,
+          51
+        ],
+        "Anaphor/baseline_female": [
+          0,
+          64
+        ],
+        "Anaphor/baseline_male": [
+          24,
+          0
+        ],
+        "Anaphor/pp_female": [
+          7,
+          64
+        ],
+        "Anaphor/pp_male": [
+          12,
+          0
+        ],
+        "Anaphor/self_female": [
+          7,
+          64
+        ],
+        "Anaphor/self_male": [
+          9,
+          0
+        ],
+        "Aspect/temporal_guo": [
+          13,
+          48
+        ],
+        "Aspect/temporal_le": [
+          16,
+          49
+        ],
+        "Aspect/zai_guo": [
+          46,
+          48
+        ],
+        "Aspect/zai_le": [
+          35,
+          6
+        ],
+        "Aspect/zai_no_le": [
+          30,
+          8
+        ],
+        "Classifier-Noun/cl_adj_comp_noun": [
+          28,
+          23
+        ],
+        "Classifier-Noun/cl_adj_simple_noun": [
+          33,
+          28
+        ],
+        "Classifier-Noun/cl_comp_noun": [
+          30,
+          25
+        ],
+        "Classifier-Noun/cl_simple_noun": [
+          30,
+          31
+        ],
+        "Classifier-Noun/dem_cl_swap": [
+          24,
+          54
+        ],
+        "DefinitenessEffect/definiteness_demonstrative": [
+          36,
+          64
+        ],
+        "DefinitenessEffect/definiteness_every": [
+          59,
+          64
+        ],
+        "PolarityItem/any": [
+          17,
+          21
+        ],
+        "PolarityItem/even_wh": [
+          6,
+          0
+        ],
+        "PolarityItem/more_or_less": [
+          58,
+          64
+        ],
+        "RelativeClause/rc_resumptive_noun": [
+          28,
+          32
+        ],
+        "RelativeClause/rc_resumptive_pronoun": [
+          19,
+          44
+        ],
+        "WhFronting/bare_wh": [
+          41,
+          64
+        ],
+        "WhFronting/mod_wh": [
+          27,
+          63
+        ]
+      },
+      "preference_controls_separately": {
+        "initial": {
+          "test_paradigms": {
+            "pairs": 1920,
+            "correct": 952,
+            "accuracy": 0.49583333333333335
+          },
+          "bias_control_paradigms": {
+            "pairs": 512,
+            "correct": 101,
+            "accuracy": 0.197265625
+          }
+        },
+        "trained": {
+          "test_paradigms": {
+            "pairs": 1920,
+            "correct": 1024,
+            "accuracy": 0.5333333333333333
+          },
+          "bias_control_paradigms": {
+            "pairs": 512,
+            "correct": 67,
+            "accuracy": 0.130859375
+          }
+        }
+      },
+      "paired_changes": {
+        "both_correct": 586,
+        "gained": 505,
+        "lost": 467,
+        "both_incorrect": 874
+      },
+      "raw_reports": [
+        "outputs/miniinkling2-eval/sling-reference-step0.json",
+        "outputs/miniinkling2-eval/sling-reference-step1024.json"
+      ]
+    }
+  }
+}

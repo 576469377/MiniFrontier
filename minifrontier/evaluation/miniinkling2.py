@@ -72,13 +72,15 @@ def word_sequence(text):
     return re.findall(r"\w+", unicodedata.normalize("NFKC", text).casefold())
 
 
-def corpus_matches(sentences, paths):
-    """Look for each complete benchmark sentence as consecutive words in corpus JSONL rows."""
+def corpus_matches(sentences, paths, *, units=word_sequence):
+    """Match consecutive normalized units within individual corpus JSONL documents."""
     if not paths:
         return []
     prefixes = defaultdict(list)
     for task, item_id, sentence in sentences:
-        words = word_sequence(sentence)
+        words = units(sentence)
+        if not words:
+            continue
         prefixes[tuple(words[:3])].append((words, task, item_id))
     prefix_lengths = sorted({len(prefix) for prefix in prefixes})
     audits = []
@@ -86,7 +88,7 @@ def corpus_matches(sentences, paths):
         matched = set()
         with path.open(encoding="utf-8") as stream:
             for line in stream:
-                tokens = word_sequence(json.loads(line)["text"])
+                tokens = units(json.loads(line)["text"])
                 for size in prefix_lengths:
                     for i in range(len(tokens) - size + 1):
                         key = tuple(tokens[i : i + size])
@@ -202,7 +204,9 @@ def main(argv=None):
     from minifrontier.models.miniinkling2 import MiniInkling2Config, MiniInkling2ForCausalLM
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=("blimp", "agreement", "wikitext"), default="blimp")
+    parser.add_argument(
+        "--suite", choices=("blimp", "agreement", "wikitext", "sling"), default="blimp"
+    )
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--tokenizer", type=Path, required=True)
     parser.add_argument(
@@ -228,7 +232,7 @@ def main(argv=None):
         parser.error("batch-size and threads must be positive")
     if args.data_dir is None:
         args.data_dir = Path("outputs/miniinkling2-eval") / (
-            "wikitext" if args.suite == "wikitext" else "blimp"
+            "blimp" if args.suite == "agreement" else args.suite
         )
     torch.set_num_threads(args.threads)
     with args.checkpoint.open("rb") as source:
@@ -252,6 +256,10 @@ def main(argv=None):
         from minifrontier.evaluation.miniinkling2_wikitext import wikitext_report
 
         report = wikitext_report(args, model, tokenizer)
+    elif args.suite == "sling":
+        from minifrontier.evaluation.miniinkling2_sling import sling_report
+
+        report = sling_report(args, model, tokenizer)
     else:
         report = blimp_report(args, model, tokenizer)
     report.update(

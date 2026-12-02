@@ -55,7 +55,16 @@ uv run minifrontier inkling2 train --config configs/miniinkling2-24m.json \
 
 继续训练时保留本条命令的配置、词表和批量，例如把目标步数改为 128 并添加 `--resume`。若想尝试 3,303 万参数配置，先用 `prepare --vocab-size 20000` 在新目录准备与它匹配的词表和数据。实际词表大小以 `manifest.json` 中的 `tokenizer.vocab_size` 为准。
 
-## 在外部句子上评分
+## 用三个外部基准检验训练
+
+| 基准 | 输入和计分方式 | 适合回答的问题 |
+|---|---|---|
+| WikiText-2 raw | 完整英语测试文本，计算每个 UTF-8 字节的预测成本，越低越好 | 模型给独立文章分配的概率有没有提高？ |
+| BLiMP | 67,000 对英语句子，比较整句对数概率，统计可接受句胜率 | 哪些英语语法偏好改善，哪些退步？ |
+| SLING 固定子集 | 2,432 对普通话句子，分别报告九类现象等权和全部句对等权的胜率 | 中文训练有没有改善量词、体标记、指代等具体能力？ |
+
+同一模型训练前后的成绩配对阅读。三圈教学版在完整 WikiText-2 上从 4.323 降到 2.727 bits/byte。SLING 按现象平均从 50.35% 升到 57.87%，按所有题平均却从 58.31% 降到 50.70%。两种平均使用的权重不同，逐类阅读才能看到哪些现象拖低了逐题结果。[英文结果与曲线](../experiments/miniinkling2-training.md) · [中文样本、两种平均与复现命令](../experiments/miniinkling2-chinese.md)
+
 
 BLiMP 提供语法正确与有缺陷的英语最小句对。固定模型、词表和句对，逐句累加 next-token 对数概率。分数是正确句严格高于错误句的比例。默认评测完整 67 个范式、67,000 对句子。用 `--suite agreement` 选择两个预先登记的语法范式。另一个独立指标是 WikiText-2 raw 测试集的 bits/byte，使用 `--suite wikitext` 并先运行 `uv sync --extra data`。[作者数据](https://github.com/alexwarstadt/blimp)
 
