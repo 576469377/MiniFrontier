@@ -66,6 +66,8 @@ uv run minifrontier mf1 generate \
 
 给同一个问题换一张图，答案会跟着变吗？模型学会停下来以后，能不能答对新问题？学习路线用同一批留出题对比训练前后的原始回答。[换图实验](docs/guides/learning-path.md#看图时模型用了什么) · [短答补训](docs/guides/learning-path.md#短答数据能改变什么) · [与 MiniMind 的对照](docs/guides/learning-path.md#同一批对话训练一遍后)
 
+在 MiniInkling-2 的同预算对照中，单圈和三圈模型以相同初始参数读取了相同的 208 万个预测位置。每个词多经过四次层计算后，WikiText-2 的预测成本从 2.739 降到 2.727 bits/byte，完整 BLiMP 的语法偏好准确率从 52.59% 降到 51.79%。[一圈与三圈的完整对照](docs/experiments/miniinkling2-training.md#同样的数据训练一圈还是三圈) · [中文 SLING](docs/experiments/miniinkling2-chinese.md)
+
 ## 开发与引用
 
 [代码目录](docs/architecture.md) · [贡献指南](CONTRIBUTING.md) · [引用信息](CITATION.cff) · [代码许可](LICENSE) · [上游代码与数据许可](THIRD_PARTY_NOTICES.md)
