@@ -85,7 +85,7 @@ def merge_split(out, split, previous, old, restored, new):
     for k, key in enumerate(("file", "labels_file")):
         written = np.memmap(out / old[key], mode="r", dtype=np.int32)
         for (offset, n), changed in zip(idx, verify_spans, strict=True):
-            actual[changed][k].update(memoryview(written[offset : offset + n]))
+            actual[changed][k].update(written[offset : offset + n].data)
     if [[d.digest() for d in row] for row in actual] != [
         [d.digest() for d in row] for row in checks
     ]:
