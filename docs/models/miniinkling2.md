@@ -17,7 +17,7 @@ MiniInkling-2 用较小的 PyTorch 模型实现 Inkling 2 Mini 的深度循环�
 
 在前向中找到 `run_layers`。先把前置层的结果保存下来，每一圈从这个结果进入中间块。第二、三圈另外读取上一圈中间块的输出，分别送给 Q、K、V 和专家网络的消息门。生成时每次访问中间层都有单独的键值和卷积状态。用同一段文本比较整段前向和逐词前向，是检查缓存是否串圈的一种办法。[循环与消息门](../../minifrontier/models/miniinkling2/modeling.py) · [缓存](../../minifrontier/models/miniinkling2/cache.py) · [验证用例](../../tests/test_miniinkling2.py)
 
-[双卡运行记录与其他六个基座的恢复点](../experiments/miniinkling2-training.md)
+[单卡与双卡运行记录、其他六个基座的恢复点](../experiments/miniinkling2-training.md)
 
 ## 在个人机器上训练
 
@@ -44,6 +44,22 @@ uv run minifrontier demo --root outputs/inkling-public --default-stage latest
 
 打开终端显示的地址，可以查看当前权重和生成记录。同一地址的 `/handbook` 提供交互式结构图；也可以直接在浏览器打开仓库中的 [handbook.html](../../minifrontier/inference/web/handbook.html)。
 
+### 只安装 CPU 运行环境
+
+仅有 CPU 的 Linux 机器可以使用单独的虚拟环境。下面的安装方式在 x86-64、Python 3.13 上实际完成过教学版的 20 步训练和文本生成，安装的 PyTorch 版本为 `2.13.0+cpu`。
+
+```bash
+uv venv .venv-cpu
+uv pip install --python .venv-cpu/bin/python --torch-backend cpu -e . 'torch==2.13.0'
+.venv-cpu/bin/minifrontier inkling2 prepare --public-sample --output outputs/inkling-cpu/data
+OMP_NUM_THREADS=2 .venv-cpu/bin/minifrontier inkling2 train \
+  --config configs/miniinkling2-teaching.json --data outputs/inkling-cpu/data \
+  --output outputs/inkling-cpu/run --device cpu --batch-size 2 \
+  --sequence-length 128 --steps 20 --checkpoint-every 10
+```
+
+其余示例中的 `uv run minifrontier` 也可以换成 `.venv-cpu/bin/minifrontier` 来使用这个环境。[uv 的 PyTorch 安装指南](https://docs.astral.sh/uv/guides/integration/pytorch/)
+
 ### 在一张消费级显卡上运行 12 层版
 
 复用上面准备好的 4,096 词表数据，换一个训练目录。下面的例子从随机权重更新 64 步，在第 32、64 步各保存一次。相同形状的正式单卡续训在 RTX 3090 上观测到约 1.27 GiB 进程显存；不同 PyTorch、CUDA 环境和序列长度会改变这个数。
@@ -55,7 +71,22 @@ uv run minifrontier inkling2 train --config configs/miniinkling2-24m.json \
   --steps 64 --checkpoint-every 32
 ```
 
-继续训练时保留本条命令的配置、词表和批量，例如把目标步数改为 128 并添加 `--resume`。若想尝试 3,303 万参数配置，先用 `prepare --vocab-size 20000` 在新目录准备与它匹配的词表和数据。实际词表大小以 `manifest.json` 中的 `tokenizer.vocab_size` 为准。
+继续训练时保留本条命令的配置、词表和批量，例如把目标步数改为 128 并添加 `--resume`。
+
+### 用梯度累积训练 3,303 万参数版
+
+这个版本每次更新使用 48 条、每条 256 个位置的序列。一张 RTX 3090 可以每次放入 16 条，连续三次反向传播，再更新一次权重。每步共预测 48 × 255 = 12,240 个位置。下面给公开语料单独准备 20,000 词表，训练的步数可以按时间调整。
+
+```bash
+uv run minifrontier inkling2 prepare --public-sample --vocab-size 20000 \
+  --sequence-length 256 --output outputs/inkling-public/data-20k
+uv run minifrontier inkling2 train --config configs/miniinkling2.json \
+  --data outputs/inkling-public/data-20k --output outputs/inkling-public/run-33m \
+  --device cuda --precision bf16 --batch-size 16 --accumulation-steps 3 \
+  --sequence-length 256 --steps 32 --checkpoint-every 16
+```
+
+正式实验使用另一份中英双语归档，从三张卡的第 128 步迁移到一张卡，延续原有样本顺序和 AdamW 状态。要使用同一数据配方，数据准备时指定 `--corpus-root "$CORPUS" --corpus-scale 4 --vocab-size 20000 --sequence-length 256`，再用同一训练命令读取生成的数据。[正式训练的数据来源与结果](../experiments/miniinkling2-training.md)
 
 ## 用三个外部基准检验训练
 
@@ -66,7 +97,6 @@ uv run minifrontier inkling2 train --config configs/miniinkling2-24m.json \
 | SLING 固定子集 | 2,432 对普通话句子，分别报告九类现象等权和全部句对等权的胜率 | 中文训练有没有改善量词、体标记、指代等具体能力？ |
 
 同一模型训练前后的成绩配对阅读。三圈教学版在完整 WikiText-2 上从 4.323 降到 2.727 bits/byte。SLING 按现象平均从 50.35% 升到 57.87%，按所有题平均却从 58.31% 降到 50.70%。两种平均使用的权重不同，逐类阅读才能看到哪些现象拖低了逐题结果。[英文结果与曲线](../experiments/miniinkling2-training.md) · [中文样本、两种平均与复现命令](../experiments/miniinkling2-chinese.md)
-
 
 BLiMP 提供语法正确与有缺陷的英语最小句对。固定模型、词表和句对，逐句累加 next-token 对数概率。分数是正确句严格高于错误句的比例。默认评测完整 67 个范式、67,000 对句子。用 `--suite agreement` 选择两个预先登记的语法范式。另一个独立指标是 WikiText-2 raw 测试集的 bits/byte，使用 `--suite wikitext` 并先运行 `uv sync --extra data`。[作者数据](https://github.com/alexwarstadt/blimp)
 

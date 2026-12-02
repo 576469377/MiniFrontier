@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add MiniInkling-2 with a shared recurrent block, gated messages and per-visit caches. The [personal training guide](docs/models/miniinkling2.md) covers CPU and single-GPU runs, rolling recovery and English and Mandarin evaluation. The [matched one- and three-pass experiment](docs/experiments/miniinkling2-training.md#同样的数据训练一圈还是三圈) includes independent training runs and their learning curves.
 - Publish the September 15 six-model training snapshot and the completed September 14 diagnostic across 13 fixed checkpoints; document persistent generation repetition and the limits of cache/source comparisons.
 - Batch Qwen experts by load and trim masked MF attention, with numerical comparisons and measured scope. Retain reference MF1.1 mixing after rejecting the compiled candidate's gradient differences. Recognize resumed training workers in experiment status.
 - Add MiniDeepSeek-V4.1 (242M): causal encoder/decoder, CSA2 sharing, Single-Pass mHC, Engram and sparse text pretraining. Add MF1.1 (211M): versioned mHC and optimizer changes with native media, without MTP.

@@ -8,7 +8,14 @@ MiniFrontier 把前沿语言模型和多模态模型缩小到个人可以训练�
 
 ![教学版单个 token 的路径。先走第 1 层，依次把第 2、3 层走三遍，最后走第 4 层，共八次层调用。](docs/assets/miniinkling2-loop-path.png)
 
-在仓库根目录运行下面四行。第一次会下载固定版本的公开文本，后续训练可以离线。最后打开终端显示的地址，在检查点页面试一段文本续写；同一地址的 `/handbook` 可以切换圈数，查看同一组层如何重复计算。
+首次使用可以直接克隆包含 MiniInkling-2 的分支。
+
+```bash
+git clone --branch work/miniinkling-2 --single-branch https://github.com/576469377/MiniFrontier.git
+cd MiniFrontier
+```
+
+在仓库根目录运行下面四行。第一次会下载固定版本的公开文本，后续训练可以离线。最后打开终端显示的地址，在检查点页面试一段文本续写。同一地址的 `/handbook` 可以切换圈数，查看同一组层如何重复计算。
 
 ```bash
 uv sync --locked
@@ -16,6 +23,8 @@ uv run minifrontier inkling2 prepare --public-sample --output outputs/inkling/da
 OMP_NUM_THREADS=2 uv run minifrontier inkling2 train --config configs/miniinkling2-teaching.json --data outputs/inkling/data --output outputs/inkling/run --device cpu --batch-size 2 --sequence-length 128 --steps 20 --checkpoint-every 10
 uv run minifrontier demo --root outputs/inkling --default-stage latest --device cpu
 ```
+
+仅用 CPU 时，可以单独安装 PyTorch 的 CPU 版本，省去 CUDA 运行库下载。[纯 CPU 安装步骤](docs/models/miniinkling2.md#只安装-cpu-运行环境)
 
 | 想亲手做什么 | 从哪里开始 |
 |---|---|
