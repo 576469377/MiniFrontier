@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 824 573" role="img" aria-labelledby="title desc" xml:lang="en">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 824 637" role="img" aria-labelledby="title desc" xml:lang="en">
   <title id="title">MF1.1 decoder, latent experts and compressed sparse attention</title>
   <desc id="desc">Read upwards. Text and visual embeddings form a single sequence. Each of the 16 decoder layers applies attention and then a latent mixture of experts, with four residual streams passing through both. The upper expansion shows four selected low-dimensional experts and a full-width shared expert. The lower expansion shows sparse CSA at the 320th token of a single text segment, using the raw window of 128 positions and 64 of 80 compressed blocks.</desc>
-  <view id="mobile" viewBox="1000 0 494 1247"/>
+  <view id="mobile" viewBox="1000 0 494 1311"/>
   <defs>
     <style>
       #mobile-page{display:none} #mobile:target ~ #mobile-page{display:inline} #mobile:target ~ #paper-page{display:none}
@@ -82,47 +82,52 @@
     </g>
     <g id="moe">
       <text class="section" x="1" y="24">Latent Mixture-of-Experts</text>
-      <rect class="frame" x="1" y="32" width="473" height="238" rx="2"/>
+      <rect class="frame" x="1" y="32" width="473" height="302" rx="2"/>
       <use x="192" y="42" xlink:href="#vec"/>
       <text class="small" x="268" y="54">Sublayer output <tspan class="math">v</tspan></text>
-      <path class="edge" d="M224 65v-8"/>
-      <use x="224" y="74" xlink:href="#sum"/>
-      <path class="edge" d="M61 126v-52h153"/>
-      <rect class="shared" x="9" y="126" width="106" height="44" rx="5"/>
-      <text class="label mid" x="62" y="145">Shared expert</text>
-      <text class="small mid" x="62" y="162">512→768→512</text>
-      <path class="edge" d="M248 89v-15h-14"/>
-      <rect class="map" x="130" y="89" width="243" height="26" rx="4"/>
-      <text class="label mid" x="251" y="107">Weighted sum · RMSNorm · W↑</text>
+      <path class="edge" d="M224 65v-8"/><use x="224" y="74" xlink:href="#sum"/>
+      <path class="edge" d="M62 155V74h152"/>
+      <rect class="shared" x="9" y="155" width="106" height="44" rx="5"/>
+      <text class="label mid" x="62" y="174">Shared expert</text>
+      <text class="small mid" x="62" y="191">512→768→512</text>
+
+      <path class="edge" d="M241 89V74h-7"/>
+      <path d="M161 89h160l-10 23H171Z" fill="#f2ded9" stroke="#364251" stroke-width="1.15"/>
+      <text class="label mid" x="241" y="106">W↑ · 256 → 512</text>
+      <path class="edge" d="M241 124v-11"/>
+      <rect class="map" x="190" y="125" width="102" height="24" rx="4"/>
+      <text class="label mid" x="241" y="142">RMSNorm</text>
+      <path class="edge" d="M241 161v-11"/>
+      <rect class="map" x="201" y="162" width="80" height="23" rx="4"/>
+      <text class="label mid math" x="241" y="179">Σ wᵢ eᵢ</text>
       <g class="edge">
-        <path d="M154 138v-14l37-8"/><path d="M208 138v-22"/>
-        <path d="M262 138v-22"/><path d="M316 138v-14l-29-8"/>
+        <path d="M154 204v-7l56-11"/><path d="M208 204v-7l23-11"/>
+        <path d="M262 204v-7l-12-11"/><path d="M316 204v-7l-46-11"/>
       </g>
       <g class="expert">
-        <rect x="131" y="138" width="46" height="27" rx="4"/><rect x="185" y="138" width="46" height="27" rx="4"/>
-        <rect x="239" y="138" width="46" height="27" rx="4"/><rect x="293" y="138" width="46" height="27" rx="4"/>
+        <rect x="131" y="204" width="46" height="27" rx="4"/><rect x="185" y="204" width="46" height="27" rx="4"/>
+        <rect x="239" y="204" width="46" height="27" rx="4"/><rect x="293" y="204" width="46" height="27" rx="4"/>
       </g>
       <g class="label mid math">
-        <text x="154" y="157">Eᵢ</text><text x="208" y="157">Eⱼ</text>
-        <text x="262" y="157">Eₖ</text><text x="316" y="157">Eₗ</text>
+        <text x="154" y="223">Eᵢ</text><text x="208" y="223">Eⱼ</text>
+        <text x="262" y="223">Eₖ</text><text x="316" y="223">Eₗ</text>
       </g>
-      <path class="branch" d="M154 179h162M233 195v-16"/>
-      <g class="edge"><path d="M154 179v-13"/><path d="M208 179v-13"/><path d="M262 179v-13"/><path d="M316 179v-13"/></g>
-      <rect class="map" x="158" y="195" width="150" height="25" rx="4"/>
-      <text class="label mid" x="233" y="213">W↓ · 512 → 256</text>
-      <rect class="op" x="351" y="182" width="109" height="38" rx="4"/>
-      <text class="label mid" x="405" y="199">Router</text>
-      <text class="small mid" x="405" y="215">4 of 32</text>
-      <path d="M344 134q0 4 3 4h1v10q0 4 3 4-3 0-3 4v10h-1q-3 0-3 4" fill="none" stroke="#586a7d"/>
-      <path class="control" d="M405 181v-29h-53"/>
-      <path class="control" d="M418 181v-79h-43"/>
-      <text class="small mid" x="375" y="146">indices</text>
-      <text class="small" x="422" y="127">wᵢ</text>
-      <path class="branch" d="M62 234h343M224 243v-9"/>
-      <g class="edge"><path d="M62 234v-62"/><path d="M233 234v-12"/><path d="M405 234v-12"/></g>
-      <use x="192" y="244" xlink:href="#vec"/>
-      <text class="small end" x="182" y="256">Input <tspan class="math">xₜ</tspan></text>
-      <text class="small" x="269" y="256">512 dimensions</text>
+      <path class="branch" d="M154 245h162M233 259v-14"/>
+      <g class="edge"><path d="M154 245v-13"/><path d="M208 245v-13"/><path d="M262 245v-13"/><path d="M316 245v-13"/></g>
+      <path d="M165 260h136l10 25H155Z" fill="#f2ded9" stroke="#364251" stroke-width="1.15"/>
+      <text class="label mid" x="233" y="278">W↓ · 512 → 256</text>
+      <rect class="op" x="351" y="248" width="109" height="37" rx="4"/>
+      <text class="label mid" x="405" y="265">Router</text><text class="small mid" x="405" y="280">4 of 32</text>
+      <path d="M344 200q0 4 3 4h1v10q0 4 3 4-3 0-3 4v10h-1q-3 0-3 4" fill="none" stroke="#586a7d"/>
+      <path class="control" d="M405 247v-29h-53"/>
+      <path class="control" d="M418 247v-73H283"/>
+      <text class="small mid" x="375" y="212">indices</text>
+      <text class="small" x="367" y="168">weights</text>
+      <path class="branch" d="M62 300h343M224 309v-9"/>
+      <g class="edge"><path d="M62 300v-99"/><path d="M233 300v-13"/><path d="M405 300v-13"/></g>
+      <use x="192" y="310" xlink:href="#vec"/>
+      <text class="small end" x="182" y="322">Input <tspan class="math">xₜ</tspan></text>
+      <text class="small" x="269" y="322">512 dimensions</text>
     </g>
     <g id="csa">
       <text class="section" x="1" y="23">Compressed Sparse Attention</text>
@@ -168,16 +173,16 @@
     </g>
   </defs>
   <g id="paper-page">
-    <rect width="824" height="573" class="paper"/>
-    <use x="9" y="18" xlink:href="#decoder"/>
-    <path class="leader" d="M216 163 320 58M216 193 320 259M216 326 320 332M216 356 320 528"/>
+    <rect width="824" height="637" class="paper"/>
+    <use x="9" y="42" xlink:href="#decoder"/>
+    <path class="leader" d="M216 187 320 58M216 217 320 304M216 350 320 391M216 380 320 568"/>
     <use x="321" y="6" xlink:href="#moe"/>
-    <use x="321" y="287" xlink:href="#csa"/>
+    <use x="321" y="351" xlink:href="#csa"/>
   </g>
   <g id="mobile-page">
-    <rect x="1000" width="494" height="1247" class="paper"/>
+    <rect x="1000" width="494" height="1311" class="paper"/>
     <use transform="translate(1096 8) scale(1.2)" xlink:href="#decoder"/>
     <use x="1009" y="666" xlink:href="#moe"/>
-    <use x="1009" y="955" xlink:href="#csa"/>
+    <use x="1009" y="1019" xlink:href="#csa"/>
   </g>
 </svg>
