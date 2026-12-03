@@ -4,9 +4,9 @@ MiniInkling-2 把 Inkling 2 Mini 的深度循环缩到个人机器上。在最�
 
 ## 从一次前向看结构
 
-[![上图按圈展开三次共享核心 Cθ。下图展开核心的第 2、3 层，以及两层从同一份上一圈状态中各自取回消息的路径。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
+[![青色实线给出同一前置输入经过共享核心的计算路径，紫色虚线标出每圈从哪里读取状态，以及第 2、3 层的输出如何写入下一圈读取的集合。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
 
-**图 1　教学配置的计算图。**（a）第 1 层产生前置状态 $X$，包含隐藏表示和已保存的块残差。每一圈都从同一个 $X$ 开始，调用同一套参数 $\theta$。本圈第 2、3 层的输出组成 $S_t$，沿虚线供下一圈查询。第三圈的完整输出 $Y_3$ 进入收尾层 $L_4$，经残差汇合、归一化与词表头得到预测。（b）展开第二或第三圈。第 2、3 层顺序执行，分别通过 $A_2$、$A_3$ 从 $S_{t-1}$ 读取消息。第一圈省略这两次读取。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [前向调度](../../minifrontier/models/miniinkling2/modeling.py)
+**图 1　教学配置的计算图。**（a）第 1 层产生前置状态 $X$，包含隐藏表示和已保存的块残差。沿青色实线看，三次核心调用都从同一个 $X$ 开始，共用参数 $\theta$。沿紫色虚线看，上一圈的状态集合供下一圈查询。第三圈的完整输出 $Y_3$ 进入收尾层 $L_4$，经残差汇合、归一化与词表头得到预测。（b）展开第二或第三圈。第 2、3 层顺序执行，分别通过 $A_2$、$A_3$ 从 $S_{t-1}$ 读取消息。图底部的两个位置保存本圈第 2、3 层的隐藏输出，合为 $S_t$。第一圈省略对上一圈的读取。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [前向调度](../../minifrontier/models/miniinkling2/modeling.py)
 
 ### 下一圈能读到什么？
 
