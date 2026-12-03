@@ -20,32 +20,152 @@ OCHRE = "#99621d"
 MUTED = "#52666b"
 
 
-def training_axes(title, measurement, final_step):
-    fig, ax = plt.subplots(figsize=(6.8, 3.95), facecolor="white")
-    fig.subplots_adjust(left=0.136, right=0.946, top=0.72, bottom=0.21)
-    fig.text(0.045, 0.875, title, color=INK, fontsize=23, weight="bold")
-    fig.text(0.045, 0.765, measurement, color=MUTED, fontsize=16)
+def difference_figure(single, triple):
+    steps = sorted(single.keys() & triple.keys())
+    delta = [1000 * (single[s] - triple[s]) for s in steps]
+    fig = plt.figure(figsize=(5.7, 5.35), facecolor="white")
+    ax = fig.add_axes((0.54, 0.055, 0.274, 0.694))
+    ax.margins(x=0.1)
+    ax.set_ylim(len(steps) - 0.35, -0.65)
+    ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
+    ax.xaxis.tick_top()
+    ax.tick_params(axis="x", length=0, labelsize=15.5, colors=MUTED, pad=7)
+    ax.yaxis.set_visible(False)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, pad=5, labelsize=16, colors=MUTED)
-    ax.yaxis.grid(color="#dce5e4", linewidth=0.75)
+    ax.xaxis.grid(color="#d7e0df", linewidth=0.7)
+    ax.axvline(0, color=MUTED, linewidth=1.05)
     ax.set_axisbelow(True)
-    ax.set_xlim(-0.02 * final_step, 1.02 * final_step)
-    ticks = [0, 500, 1000, 1500, final_step]
-    ax.set_xticks(ticks, [f"{step:,}" for step in ticks])
-    ax.set_xlabel("训练步数", fontsize=16, color=MUTED, labelpad=5)
-    return fig, ax
+
+    title = "验证损失差 · 单圈减三圈"
+    fig.text(0.038, 0.923, title, fontsize=21, color=INK, weight="bold")
+    fig.text(0.304, 0.844, "NLL (nats/token)", ha="center", color=MUTED, fontsize=15.5)
+    fig.text(0.754, 0.844, "差值 (10⁻³ nats/token)", ha="center", color=MUTED, fontsize=15.5)
+    columns = [0.132, 0.31, 0.489, 0.97]
+    for x, heading in zip(columns, ("步数", "单圈", "三圈", "差值"), strict=True):
+        fig.text(x, 0.776, heading, ha="right", fontsize=16.5, color=INK)
+
+    row_coords = matplotlib.transforms.blended_transform_factory(fig.transFigure, ax.transData)
+    for row, step in enumerate(steps):
+        last_row = row == len(steps) - 1
+        color = OCHRE if last_row else TEAL
+        weight = "bold" if last_row else "regular"
+        ax.scatter(
+            delta[row],
+            row,
+            s=42 if last_row else 32,
+            marker="D" if last_row else "o",
+            color=color,
+            gid=f"paired-step-{step}",
+            zorder=3,
+        )
+        values = (
+            f"{step:,}",
+            f"{single[step]:.4f}",
+            f"{triple[step]:.4f}",
+            matplotlib.ticker.Formatter.fix_minus(f"{delta[row]:+.2f}"),
+        )
+        for x, value in zip(columns, values, strict=True):
+            fig.text(
+                x,
+                row,
+                value,
+                transform=row_coords,
+                ha="right",
+                va="center",
+                fontsize=17.2,
+                color=color if x == columns[-1] else INK,
+                weight=weight,
+            )
+    return (
+        fig,
+        title,
+        (
+            f"{len(steps)} 个共同检查点按训练步数排列。绝对损失单位为 nats/token。右栏将单圈减三圈的差值"
+            f"放大一千倍。从第 {steps[0]} 步的 {delta[0]:+.2f} 变为第 {steps[-1]:,} 步的"
+            f" {delta[-1]:+.2f}。正值表示三圈的损失较低。"
+        ),
+    )
 
 
-def label_point(ax, point, label, offset, align, color=TEAL):
-    ax.annotate(
-        label,
-        point,
-        xytext=offset,
-        textcoords="offset points",
-        ha=align,
-        color=color,
-        fontsize=15,
-        weight="bold",
+def validation_figure(triple):
+    steps = sorted(triple)
+    first, last = steps[0], steps[-1]
+    tail = steps[-4:]
+    title = "三圈模型的验证损失"
+    fig = plt.figure(figsize=(5.7, 5.65), facecolor="white")
+    fig.text(0.038, 0.933, title, fontsize=21, color=INK, weight="bold")
+    fig.text(0.038, 0.861, "全程", fontsize=17, color=INK)
+    fig.text(0.17, 0.861, "NLL (nats/token)", fontsize=15.5, color=MUTED)
+    fig.text(0.038, 0.407, "末段放大", fontsize=17, color=INK)
+    fig.text(0.25, 0.407, f"第 {tail[0]:,} 至 {last:,} 步", fontsize=15.5, color=MUTED)
+
+    overview = fig.add_axes((0.148, 0.575, 0.789, 0.232))
+    detail = fig.add_axes((0.148, 0.148, 0.789, 0.217))
+    detail.set_xlabel("训练步数", fontsize=16, color=MUTED, labelpad=4)
+    for ax, series in ((overview, steps), (detail, tail)):
+        # Keep measured endpoints on the x-axis. Skip nearby ticks before the final checkpoint.
+        start, end = series[0], series[-1]
+        ticks = [start]
+        if start < end:
+            if ax is overview:
+                candidates = matplotlib.ticker.MaxNLocator(nbins=5, integer=True).tick_values(
+                    start, end
+                )
+            else:
+                candidates = [min(series, key=lambda s: abs(s - (start + end) / 2))]
+            ticks.extend(
+                t
+                for t in candidates
+                if start + 0.15 * (end - start) < t < end - 0.15 * (end - start)
+            )
+            ticks.append(end)
+        ax.set_xticks(ticks, [f"{t:,.0f}" for t in ticks])
+        ax.margins(x=0.035, y=0.13)
+        ax.yaxis.set_major_locator(
+            matplotlib.ticker.MaxNLocator(
+                nbins=5 if ax is overview else 4, steps=[1, 2, 5, 10], min_n_ticks=3
+            )
+        )
+        ax.ticklabel_format(axis="y", useOffset=False)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.spines[["bottom", "left"]].set_color("#809294")
+        ax.spines[["bottom", "left"]].set_linewidth(0.7)
+        ax.tick_params(length=3, width=0.7, pad=4, labelsize=15.5, colors=MUTED)
+        ax.set_axisbelow(True)
+        ax.axvspan(tail[0], last, color="#eaf3f1", zorder=0)
+        ax.plot(
+            series,
+            [triple[s] for s in series],
+            color=TEAL,
+            linewidth=1.7,
+            marker="o",
+            markersize=4.2 if ax is overview else 5,
+            gid="validation-history" if ax is overview else "validation-detail",
+        )
+    detail.scatter(last, triple[last], color=OCHRE, marker="D", s=40, zorder=4)
+    for ax, step, offset, align, color in (
+        (overview, first, (7, -1), "left", TEAL),
+        (detail, tail[0], (8, 5), "left", TEAL),
+        (detail, last, (-4, 18), "right", OCHRE),
+    ):
+        ax.annotate(
+            f"{triple[step]:.4f}",
+            (step, triple[step]),
+            xytext=offset,
+            textcoords="offset points",
+            ha=align,
+            fontsize=17.2,
+            color=color,
+            weight="bold",
+        )
+    return (
+        fig,
+        title,
+        (
+            f"上图展示全部 {len(steps)} 次三圈测量。固定留出集 NLL 从 {triple[first]:.4f} "
+            f"变为 {triple[last]:.4f} nats/token。下图将第 {tail[0]:,} 至 {last:,} 步的"
+            f"最后 {len(tail)} 个测点放大。纵轴单位相同。首点为 {triple[tail[0]]:.4f}。"
+        ),
     )
 
 
@@ -71,59 +191,23 @@ def plot_inkling(folder):
     single, triple = (
         {p["step"]: p["validation_nll"] for p in runs[k]["validation_history"]} for k in ("1", "3")
     )
-    steps = sorted(single.keys() & triple.keys())
-    delta = [single[step] - triple[step] for step in steps]
-    last = steps[-1]
-
-    # Embed glyphs so that the published SVGs also render on machines without a CJK font.
+    # Keep labels selectable in the published SVG and editable in vector graphics tools.
     with plt.rc_context(
         {
-            "font.family": ["Noto Sans CJK SC", "DejaVu Sans"],
-            "svg.fonttype": "path",
+            "font.family": ["Noto Sans CJK SC", "DejaVu Sans", "sans-serif"],
+            "font.sans-serif": [
+                "PingFang SC",
+                "Microsoft YaHei",
+                "DejaVu Sans",
+            ],
+            "svg.fonttype": "none",
             "svg.hashsalt": "minifrontier-validation",
         }
     ):
-        title = "单圈与三圈的验证损失差"
-        fig, ax = training_axes(title, "单圈 NLL 减三圈 NLL  ·  nats/token", last)
-        ax.set_ylim(-0.0013, 0.0175)
-        ax.set_yticks([0, 0.005, 0.010, 0.015], ["0", "0.005", "0.010", "0.015"])
-        ax.axhline(0, color=MUTED, linewidth=1.1)
-        ax.vlines(steps, 0, delta, color="#79a8a8", linewidth=2)
-        ax.scatter(steps, delta, s=38, color=TEAL, zorder=3)
-        ax.scatter(last, delta[-1], s=54, color=OCHRE, zorder=4)
-        label_point(ax, (last, delta[-1]), f"{delta[-1]:+.5f}", (-2, 9), "right", OCHRE)
-        save_curve(
-            fig,
-            folder / "loop-loss-difference.svg",
-            title,
-            f"验证损失差按单圈减三圈计算。单位为 nats/token。初始化时为 {delta[0]:.5f}。"
-            f"第 {last:,} 步为 {delta[-1]:+.5f}。正值表示三圈模型的验证损失较低。",
-        )
-
-        steps = sorted(triple)
-        first, last = steps[0], steps[-1]
-        title = "三圈模型的验证损失"
-        fig, ax = training_axes(title, "平均负对数似然  ·  nats/token", last)
-        ax.set_ylim(4.35, 8.95)
-        ax.set_yticks([5, 6, 7, 8])
-        ax.plot(
-            steps,
-            [triple[step] for step in steps],
-            color=TEAL,
-            linewidth=2.3,
-            marker="o",
-            markersize=4.7,
-        )
-        label_point(ax, (first, triple[first]), f"{triple[first]:.4f}", (6, 4), "left")
-        ax.scatter(last, triple[last], s=48, color=OCHRE, zorder=4)
-        label_point(ax, (last, triple[last]), f"{triple[last]:.4f}", (-2, 10), "right", OCHRE)
-        save_curve(
-            fig,
-            folder / "validation-loss.svg",
-            title,
-            f"三圈模型在固定的 4,064 个验证位置上评分。平均负对数似然从初始化的 {triple[first]:.4f} "
-            f"降至第 {last:,} 步的 {triple[last]:.4f} nats/token。数值越低表示模型给留出文本的概率越高。",
-        )
+        fig, title, description = difference_figure(single, triple)
+        save_curve(fig, folder / "loop-loss-difference.svg", title, description)
+        fig, title, description = validation_figure(triple)
+        save_curve(fig, folder / "validation-loss.svg", title, description)
 
 
 def main():

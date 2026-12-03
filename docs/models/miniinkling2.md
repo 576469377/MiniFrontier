@@ -4,13 +4,16 @@ MiniInkling-2 把 Inkling 2 Mini 的深度循环缩到个人机器上。在最�
 
 ## 从一次前向看结构
 
-[![同一个两层核心连续调用三次，前置状态 X 进入每一圈，只有最后一圈进入收尾层。下图追踪第二圈第 2 层的一条 Q 消息。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
+[![（a）教学版的三次循环。前置状态 X 送到每圈，上一圈的两个层输出另存为一组，供下一圈的两个层各自读取。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
+[![（b）第二圈 L₂ 先用两个和为 1 的标量加权求出 Q 消息，再用两个逐通道门把它与当前表示相加。](../assets/miniinkling2-message.svg)](../assets/miniinkling2-message.svg)
 
-**图 1　教学版的一次前向。**（a）从第 1 层得到前置状态 $X$ 后，每圈都从 $X$ 开始，依次执行同一个第 2 层和同一个第 3 层。虚线表示前一圈交给下一圈的两个层输出。第三圈的完整状态 $Y_3$ 进入第 4 层，随后经残差汇合、归一化和词表投影得到预测。（b）展开第二圈第 2 层的 Q 入口。对同一 token，该层的 Q 消息查询在两个归一化向量上分别取权重 $\alpha$ 和 $1-\alpha$。两项加权求和后，消息经 Q 消息门与当前表示混合，再经 RMS 归一化送入 Q 投影。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [前向调度](../../minifrontier/models/miniinkling2/modeling.py)
+**图 1　教学版的一次前向。**（a）沿实线可追踪每一圈从前置状态 $X$ 开始，依次调用第 2、3 层。沿虚线可看到这两个层的输出怎样组成 $S_1$ 或 $S_2$，交给下一圈两个层各自读取。第 4 层接收第三圈的完整状态。（b）放大第二圈第 2 层的 Q 入口。对一个 token，先在两个旧状态之间分配读取权重，再对消息和当前表示分别施加通道门。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [上游图 2](https://thinkingmachines.ai/news/inkling-2-mini/#mini-loop-figure)
 
 ### 下一圈能读到什么？
 
-教学配置每层都处在块边界。前置状态 $X$ 包含隐藏表示和已保存的块残差。记 $h_l^{(t)}$ 为第 $t$ 圈第 $l$ 层的隐藏输出，下一圈能读到 $S_t=(h_2^{(t)},h_3^{(t)})$。两个接收层各有四个可学习查询。模型先对两个状态分别做 RMS 归一化，再把所得向量同时用作键和值。图 1b 画出了其中的 Q 入口。K、V 和专家网络各有自己的查询与门，也从这一对状态中形成各自的消息。门决定逐通道保留多少当前表示、混入多少消息。初始化时消息门关闭。[消息查询与门](../../minifrontier/models/miniinkling2/layers.py)
+教学配置每层都处在块边界。$X$ 包含前置层的隐藏表示和已保存的块残差。记 $h_l^{(t)}$ 为第 $t$ 圈第 $l$ 层的隐藏输出，则传给下一圈的状态组为 $S_t=(h_2^{(t)},h_3^{(t)})$。每个接收层各有四个可学习查询，分别服务于 Q、K、V 和专家网络。两个旧向量分别经 RMS 归一化，同时作为键和值。图 1b 的 $\alpha$ 和 $1-\alpha$ 是 Q 消息查询在这个 token 上算出的两个 softmax 权重，其加权和给出消息 $m$。[前向调度](../../minifrontier/models/miniinkling2/modeling.py)
+
+接下来，Q 消息门从当前表示 $x$ 和 $m$ 计算两个门向量 $f$、$g$。送入归一化的向量为 $(1-f)\odot x+g\odot m$，其中 $\odot$ 表示逐通道乘法。每个通道的两个乘数可以独立变化。随机初始化时 $f=g=0$，本圈的当前表示原样通过。K、V 和专家入口各有自己的查询与门。[消息查询与门的实现](../../minifrontier/models/miniinkling2/layers.py)
 
 逐 token 生成时，同一个物理层在三圈里收到不同的表示。因此，每次层调用各自保存注意力的键值和短卷积状态。把同一段文本一次送入模型，再拆成多段按序追加，测试可以比较两种方式得到的 logits。[生成缓存](../../minifrontier/models/miniinkling2/cache.py) · [整段与增量解码测试](../../tests/test_miniinkling2.py)
 

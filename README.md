@@ -41,9 +41,9 @@ OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
 两版 MF1 共用图文输入和 16 层注意力主干。每层先执行一种注意力，再运行一个 LatentMoE，为每个 token 选取 32 个路由专家中的 4 个，并运行共享专家。MF1.1 在注意力和专家之间传递四路残差，以及下一次读取所需的系数。
 
 [![（a）文字和视觉输入汇入同一个 16 层解码器。每个八层周期中，三层 KDA 后接 CSA，再经三层 KDA 后接 QSA-MLA。](docs/assets/mf11-decoder.svg)](docs/assets/mf11-decoder.svg)
-[![（b）第 4 层的两条残差路径。旧状态经 C 混合，注意力结果按写系数分到四路，两路结果在加号处汇合。](docs/assets/mf11-residual-update.svg)](docs/assets/mf11-residual-update.svg)
+[![（b）第 4 层注意力用上一个专家子层传入的 a 读取残差 R。本次预测的 C 和 b 用于写回，另一个输出 a′ 供本层专家读入。](docs/assets/mf11-residual-update.svg)](docs/assets/mf11-residual-update.svg)
 
-**图 1　MF1.1 解码器与四路残差。** (a) 每个八层周期里，CSA 在第 4 层，QSA-MLA 在第 8 层。这个顺序出现两次，每层有独立权重。(b) 展开第一次 CSA。沿左支看四个旧向量怎样混合，沿右支看四路怎样汇成一次注意力计算，再把结果分给四路。两支相加后，专家子层才读取新状态。[实现与公式](docs/models/minifrontier11.md#相邻子层如何交接状态)
+**图 1　MF1.1 的层序与系数交接。** (a) 每格代表一个独立解码层。第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA，其余层使用 KDA。(b) 实线是状态，虚线是系数。第 4 层 CSA 用第 3 层专家传来的 `a` 读出四路残差。同时，它从旧残差预测 `C`、`b` 和 `a′`。前两项参与本次写回，`a′` 则沿左侧虚线交给第 4 层专家，用来读取新状态。[实现与公式](docs/models/minifrontier11.md#相邻子层如何交接状态)
 
 <details>
 <summary>展开两版模型的完整架构原图</summary>
