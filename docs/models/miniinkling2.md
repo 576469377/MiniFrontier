@@ -4,16 +4,16 @@ MiniInkling-2 把 Inkling 2 Mini 的深度循环缩到个人机器上。在最�
 
 ## 从一次前向看结构
 
-[![（a）教学版的三次循环。前置状态 X 送到每圈，上一圈的两个层输出另存为一组，供下一圈的两个层各自读取。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
-[![（b）第二圈 L₂ 先用两个和为 1 的标量加权求出 Q 消息，再用两个逐通道门把它与当前表示相加。](../assets/miniinkling2-message.svg)](../assets/miniinkling2-message.svg)
+[![（a）物理层与执行顺序。按列读出八次调用，各行共用同一层权重。下表列三圈各自的起点、读取和交接。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
+[![（b）展开第四次调用。第 2 层从第一圈留下的两个 96 维状态形成 Q、K、V 和专家消息，下方取 Q 行展示逐通道门控。](../assets/miniinkling2-message.svg)](../assets/miniinkling2-message.svg)
 
-**图 1　教学版的一次前向。**（a）沿实线可追踪每一圈从前置状态 $X$ 开始，依次调用第 2、3 层。沿虚线可看到这两个层的输出怎样组成 $S_1$ 或 $S_2$，交给下一圈两个层各自读取。第 4 层接收第三圈的完整状态。（b）放大第二圈第 2 层的 Q 入口。对一个 token，先在两个旧状态之间分配读取权重，再对消息和当前表示分别施加通道门。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [上游图 2](https://thinkingmachines.ai/news/inkling-2-mini/#mini-loop-figure)
+**图 1　四个物理层如何完成八次调用。**（a）横向依次读出执行次序，纵向对齐同一个物理层。第三、五、七次调用同为 $L_3$。三圈的起点均为前置层 $L_1$ 的输出 $X$，其中保留了隐藏表示和块残差。前两圈各留下一个状态组 $S_t$，第三圈的完整状态 $Y_3$ 交给收尾层 $L_4$。（b）描边的第 4 次调用对应第二圈的 $L_2$。左侧矩阵的每一行给出一个查询的读取权重，右侧矩阵的两行是上圈 $L_2$、$L_3$ 的归一化输出。选中的 Q 行在下方展开。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [上游图 2](https://thinkingmachines.ai/news/inkling-2-mini/#mini-loop-figure)
 
 ### 下一圈能读到什么？
 
-教学配置每层都处在块边界。$X$ 包含前置层的隐藏表示和已保存的块残差。记 $h_l^{(t)}$ 为第 $t$ 圈第 $l$ 层的隐藏输出，则传给下一圈的状态组为 $S_t=(h_2^{(t)},h_3^{(t)})$。每个接收层各有四个可学习查询，分别服务于 Q、K、V 和专家网络。两个旧向量分别经 RMS 归一化，同时作为键和值。图 1b 的 $\alpha$ 和 $1-\alpha$ 是 Q 消息查询在这个 token 上算出的两个 softmax 权重，其加权和给出消息 $m$。[前向调度](../../minifrontier/models/miniinkling2/modeling.py)
+对一个 token，教学版上一圈两个层的输出各有 96 个分量。模型分别做 RMS 归一化，将所得向量 $z_2$、$z_3$ 同时用作键和值。接收层用四个可学习查询打分，分别在这两个键上做 softmax。图 1b 用希腊字母表示各行独立算出的权重。形状为 $4\times2$ 的权重乘上 $2\times96$ 的状态矩阵，得到四条 96 维消息，分别送到 Q、K、V 和专家入口。下一接收层会用自己的查询重新计算权重。[前向调度](../../minifrontier/models/miniinkling2/modeling.py)
 
-接下来，Q 消息门从当前表示 $x$ 和 $m$ 计算两个门向量 $f$、$g$。送入归一化的向量为 $(1-f)\odot x+g\odot m$，其中 $\odot$ 表示逐通道乘法。每个通道的两个乘数可以独立变化。随机初始化时 $f=g=0$，本圈的当前表示原样通过。K、V 和专家入口各有自己的查询与门。[消息查询与门的实现](../../minifrontier/models/miniinkling2/layers.py)
+以 Q 为例，先用标量权重在两个旧状态间求加权和 $m$。门从当前表示 $x$ 与消息 $m$ 计算两个 96 维向量 $f$、$g$。对第 $j$ 个通道，送入归一化的值为 $(1-f_j)x_j+g_jm_j$。两个门的输出投影均初始化为零，初始时传给归一化的向量就是 $x$。K、V 和专家入口各有自己的门。[消息读取与门控实现](../../minifrontier/models/miniinkling2/layers.py)
 
 逐 token 生成时，同一个物理层在三圈里收到不同的表示。因此，每次层调用各自保存注意力的键值和短卷积状态。把同一段文本一次送入模型，再拆成多段按序追加，测试可以比较两种方式得到的 logits。[生成缓存](../../minifrontier/models/miniinkling2/cache.py) · [整段与增量解码测试](../../tests/test_miniinkling2.py)
 

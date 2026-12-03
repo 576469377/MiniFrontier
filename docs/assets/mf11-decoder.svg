@@ -1,84 +1,241 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="394" height="535" viewBox="0 0 376 510" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">MF1.1 图文解码器</title>
-  <desc id="desc">文字经词嵌入，图像或视频经视觉塔和投影，两者按位置合并。每个位置扩成四路残差，经过 16 个各有独立权重的解码层。每层先执行注意力，再将四路新残差 R′ 和下一次的读系数 a′ 交给 LatentMoE。注意力依次为三层 KDA、一层 CSA、三层 KDA、一层 QSA-MLA，此八层顺序出现两次。四路读出经 RMSNorm 和词表投影产生 logits。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 444" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">MF1.1 的图文解码与稀疏专家计算</title>
+  <desc id="desc">示意图中一张四乘四 patch 的图像，经十二层 ViT、二乘二空间合并与投影得到四个视觉位置，与文字嵌入组成同一序列。每一位置扩为四路残差。配置图的十六列各为一个解码层，前三行标出所用的注意力，底行是每层的 LatentMoE。第 4 层的单个 token 示例展开了两条专家路径。512 维输入同时送入共享专家、路由器和降维投影。路由器在 32 个专家中选择 4 个，对 256 维专家输出加权，再归一化、升维，与共享专家相加后写回残差。</desc>
+  <view id="mobile" viewBox="930 0 428 896"/>
   <defs>
-    <marker id="tip" markerUnits="userSpaceOnUse" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="7.5" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#2c4750"/></marker>
-    <marker id="coef-tip" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="m1 1 6 3-6 3" fill="none" stroke="#735589" stroke-width="1.4"/></marker>
     <style>
-      text{font-family:Arial,"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#233a42}
-      .head{font-size:20px;font-weight:650}.panel{font:italic 20px Georgia,serif;fill:#526971}
-      .name{font-size:17px;font-weight:600}.label{font-size:16px}.center{text-anchor:middle}
-      .wire,.branch{fill:none;stroke:#2c4750;stroke-width:1.5;stroke-linejoin:round}
-      .wire{marker-end:url(#tip)}.teal{fill:#175d63}.amber{fill:#864a21}
+      text{font-family:Arial,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#253a42}
+      .head{font-size:24px;font-weight:650}.panel{font:italic 22px Georgia,serif;fill:#426269}
+      .body{font-size:17px}.key{font-size:17px;font-weight:600}.small{font-size:15px}.tiny{font-size:13.3px}
+      .math{font:italic 18px Georgia,"Noto Serif",serif}.dim{fill:#4c656b}.mid{text-anchor:middle}.end{text-anchor:end}
+      .wire,.arrow,.route,.zoom,.guide{fill:none;stroke:#2e464e;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+      .arrow{marker-end:url(#arrow)}.route{stroke:#9a622c;stroke-dasharray:3 3;marker-end:url(#open-arrow)}
+      .zoom{stroke:#66818b;stroke-dasharray:3 4;stroke-width:1.25}.guide{stroke:#b6c4c6;stroke-width:1.05}
     </style>
-  </defs>
-  <rect width="376" height="510" fill="white"/>
-  <text class="panel" x="12" y="26">(a)</text>
-  <text class="head" x="45" y="26">MF1.1 图文解码器</text>
-
-  <g class="center" aria-label="两种输入按位置合并">
-    <text class="label" x="91" y="60">文字</text>
-    <text class="label" x="267" y="60">图像或视频帧</text>
-    <rect x="33" y="73" width="116" height="32" rx="2.5" fill="#e1efed" stroke="#578589"/>
-    <rect x="183" y="73" width="168" height="32" rx="2.5" fill="#f9e9d2" stroke="#ab8052"/>
-    <text class="name teal" x="91" y="95">词嵌入</text>
-    <text class="name amber" x="267" y="95">ViT、合并与投影</text>
-    <path class="branch" d="M91 105v18h176v-18"/>
-    <path class="wire" d="M179 123v18"/>
-    <circle cx="179" cy="123" r="2.2" fill="#2c4750"/>
-    <g aria-label="示例序列包含两个文字位置和两个视觉位置">
-      <rect x="111" y="145" width="136" height="23" rx="2" fill="#d2e7e3"/>
-      <rect x="145" y="145" width="68" height="23" fill="#f5d8ae"/>
-      <path d="M145 146v21m34-21v21m34-21v21" stroke="white" stroke-width="2"/>
-      <g font-size="15.5" font-family="Georgia,serif" font-style="italic">
-        <text x="128" y="162">t</text><text x="162" y="162">v</text><text x="196" y="162">v</text><text x="230" y="162">t</text>
-      </g>
-    </g>
-    <path class="branch" d="M179 168v36"/>
-  </g>
-  <text class="label" x="193" y="191">每个位置扩为四路</text>
-
-  <!-- Bracket counts independent decoder layers, not recurrent calls. -->
-  <g aria-label="每个解码层依次执行注意力和专家网络">
-    <rect x="78" y="204" width="202" height="113" rx="6" fill="#f3f6f5" stroke="#a0b3b4"/>
-    <path class="wire" d="M179 204v7"/>
-    <path d="M66 207h-6v107h6" fill="none" stroke="#556d72" stroke-width="1.5"/>
-    <text class="label" x="9" y="266">16 层</text>
-    <rect x="96" y="215" width="166" height="28" rx="2.5" fill="#d1e8e5" stroke="#347780" stroke-width="1.35"/>
-    <text x="179" y="235" class="name center teal">注意力</text>
-    <path d="M280 259h10" fill="none" stroke="#73858a" stroke-width="1.3" stroke-dasharray="3 3"/>
-    <text class="label" x="296" y="264">图 (b)</text>
-    <path class="wire" d="M147 243v31"/>
-    <path d="M208 243v31" fill="none" stroke="#735589" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#coef-tip)"/>
-    <text x="134" y="266" text-anchor="end" font-family="Georgia,serif" font-size="19" font-style="italic">R′</text>
-    <text x="220" y="266" font-family="Georgia,serif" font-size="19" font-style="italic" style="fill:#684b7e">a′</text>
-    <rect x="96" y="278" width="166" height="28" rx="2.5" fill="#e2ebdf" stroke="#7a9279"/>
-    <text x="179" y="299" class="name center">LatentMoE</text>
-    <path class="wire" d="M179 306v29"/>
-  </g>
-  <rect x="65" y="338" width="228" height="32" rx="2.5" fill="#eff2f2" stroke="#9badad"/>
-  <text class="center label" x="179" y="360">四路读出与词表投影</text>
-
-  <g aria-label="逐层列出注意力配置。每格是一层，每行从左至右读。">
-    <path d="M13 389h350" stroke="#c3d0d0"/>
-    <text class="label" x="13" y="414" font-weight="600">注意力层号</text>
-    <g class="center" font-size="16">
-      <text x="79" y="437">KDA</text><text x="163" y="437">CSA</text>
-      <text x="247" y="437">KDA</text><text x="331" y="437">QSA-MLA</text>
-    </g>
-    <!-- Each column has the same depth. The headings name the type without a color key. -->
-    <g fill="#e1efed">
-      <rect x="17" y="446" width="124" height="55"/>
-      <rect x="185" y="446" width="124" height="55"/>
-    </g>
-    <rect x="143" y="446" width="40" height="55" fill="#cde3df" stroke="#477c80"/>
-    <rect x="311" y="446" width="40" height="55" fill="#e4ebf1" stroke="#728594"/>
-    <path d="M58.5 446v55m42-55v55m126-55v55m42-55v55M17 473.5h334" fill="none" stroke="white" stroke-width="2"/>
-    <g class="center" font-size="16.5" style="font-variant-numeric:tabular-nums">
-      <text x="37" y="465">1</text><text x="79" y="465">2</text><text x="121" y="465">3</text><text x="163" y="465">4</text>
-      <text x="205" y="465">5</text><text x="247" y="465">6</text><text x="289" y="465">7</text><text x="331" y="465">8</text>
-      <text x="37" y="492">9</text><text x="79" y="492">10</text><text x="121" y="492">11</text><text x="163" y="492">12</text>
-      <text x="205" y="492">13</text><text x="247" y="492">14</text><text x="289" y="492">15</text><text x="331" y="492">16</text>
-    </g>
-  </g>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 8 4-8 4z" fill="#2e464e"/></marker>
+    <marker id="open-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="m1 1 6 3-6 3" fill="none" stroke="#9a622c" stroke-width="1.4"/></marker>
+    <g id="overview">
+<text x="8" y="27" class="panel" >a</text>
+<text x="34" y="27" class="head" >图文解码器</text>
+<text x="10" y="62" class="small" >图像 / 视频</text>
+<g transform="translate(13 72) scale(.49)">
+<rect x="0" y="0" width="128" height="128" fill="#213d49" />
+<path d="M16 89 42 34 64 76 53 96 41 70 32 89Z" fill="#84b4cb"/><path d="M51 54 64 76 86 34 112 89 96 89 85 66 64 106 43 65Z" fill="#e8b970"/><path d="M32 89 51 54 64 76 85 66 74 86 62 93 51 76 44 89Z" fill="#eef2f4"/>
+<path d="M32 0v128m32-128v128M96 0v128M0 32h128M0 64h128M0 96h128" fill="none" stroke="#faf8f2" stroke-width="1.5" opacity=".83"/></g>
+<path d="M80 102h19" class="arrow" />
+<text x="110" y="96" class="key" >ViT ×12</text>
+<text x="110" y="119" class="small" >2×2 合并、投影</text>
+<text x="299" y="62" class="small mid" >文本</text>
+<rect x="256" y="78" width="86" height="40" fill="#eef4f3" stroke="#739998" rx="2" />
+<text x="299" y="104" class="key mid" >词嵌入</text>
+<path d="M159 124v9M85 138v-5h151v5" class="wire" />
+<path d="M299 119v14h-16M246 138v-5h71v5" class="wire" />
+<rect x="83" y="142" width="36" height="28" fill="#f5dfb6" stroke="#a35e20" rx="1.5" />
+<text x="101" y="161" class="math mid" >v₁</text>
+<rect x="123" y="142" width="36" height="28" fill="#f5dfb6" stroke="#a35e20" rx="1.5" />
+<text x="141" y="161" class="math mid" >v₂</text>
+<rect x="163" y="142" width="36" height="28" fill="#f5dfb6" stroke="#a35e20" rx="1.5" />
+<text x="181" y="161" class="math mid" >v₃</text>
+<rect x="203" y="142" width="36" height="28" fill="#f5dfb6" stroke="#a35e20" rx="1.5" />
+<text x="221" y="161" class="math mid" >v₄</text>
+<rect x="243" y="142" width="36" height="28" fill="#d5e7e6" stroke="#175c65" rx="1.5" />
+<text x="261" y="161" class="math mid" >t₁</text>
+<rect x="283" y="142" width="36" height="28" fill="#d5e7e6" stroke="#175c65" rx="1.5" />
+<text x="301" y="161" class="math mid" >t₂</text>
+<text x="11" y="161" class="small" >序列</text>
+<path d="M201 171v6H95v7" class="arrow" />
+<rect x="70" y="186.0" width="49" height="2.9" fill="#648b92" />
+<rect x="70" y="190.7" width="49" height="2.9" fill="#648b92" />
+<rect x="70" y="195.4" width="49" height="2.9" fill="#648b92" />
+<rect x="70" y="200.1" width="49" height="2.9" fill="#648b92" />
+<text x="134" y="201" class="body" >四路残差 · Single-Pass mHC</text>
+<text x="10" y="233" class="small" >解码层</text>
+<text x="105.0" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">1</text>
+<text x="123.8" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">2</text>
+<text x="142.6" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">3</text>
+<text x="161.4" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">4</text>
+<path d="M170.8 238v72" class="guide" />
+<text x="180.2" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">5</text>
+<text x="199.0" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">6</text>
+<text x="217.8" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">7</text>
+<text x="236.6" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">8</text>
+<path d="M246.0 238v72" class="guide" />
+<text x="255.4" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">9</text>
+<text x="274.2" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">10</text>
+<text x="293.0" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">11</text>
+<text x="311.8" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">12</text>
+<path d="M321.2 238v72" class="guide" />
+<text x="330.6" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">13</text>
+<text x="349.4" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">14</text>
+<text x="368.2" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">15</text>
+<text x="387.0" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">16</text>
+<path d="M396.4 238v72" class="guide" />
+<text x="10" y="262" class="small" >KDA</text>
+<rect x="98.3" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<rect x="117.1" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<rect x="135.9" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<circle cx="161.4" cy="257" r="1.15" fill="#aebdbc"/>
+<rect x="173.5" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<rect x="192.3" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<rect x="211.1" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<circle cx="236.6" cy="257" r="1.15" fill="#aebdbc"/>
+<rect x="248.7" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<rect x="267.5" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<rect x="286.3" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<circle cx="311.8" cy="257" r="1.15" fill="#aebdbc"/>
+<rect x="323.9" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<rect x="342.7" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<rect x="361.5" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
+<circle cx="387.0" cy="257" r="1.15" fill="#aebdbc"/>
+<text x="10" y="283" class="small" >CSA</text>
+<circle cx="105.0" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="123.8" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="142.6" cy="278" r="1.15" fill="#aebdbc"/>
+<rect x="154.7" y="273" width="13.4" height="10" fill="#587680" rx="1.5" />
+<circle cx="180.2" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="199.0" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="217.8" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="236.6" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="255.4" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="274.2" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="293.0" cy="278" r="1.15" fill="#aebdbc"/>
+<rect x="305.1" y="273" width="13.4" height="10" fill="#587680" rx="1.5" />
+<circle cx="330.6" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="349.4" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="368.2" cy="278" r="1.15" fill="#aebdbc"/>
+<circle cx="387.0" cy="278" r="1.15" fill="#aebdbc"/>
+<text x="10" y="304" class="small" >QSA-MLA</text>
+<circle cx="105.0" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="123.8" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="142.6" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="161.4" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="180.2" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="199.0" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="217.8" cy="299" r="1.15" fill="#aebdbc"/>
+<rect x="229.9" y="294" width="13.4" height="10" fill="#48677f" rx="1.5" />
+<circle cx="255.4" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="274.2" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="293.0" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="311.8" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="330.6" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="349.4" cy="299" r="1.15" fill="#aebdbc"/>
+<circle cx="368.2" cy="299" r="1.15" fill="#aebdbc"/>
+<rect x="380.3" y="294" width="13.4" height="10" fill="#48677f" rx="1.5" />
+<path d="M9 313H400" class="guide" />
+<text x="10" y="337" class="small" >LatentMoE</text>
+<rect x="98.3" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="117.1" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="135.9" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="154.7" y="322" width="13.4" height="16" fill="#517259" stroke="#4d7056" rx="1" />
+<path d="M157.1 341h8.6l-4.3 5.4z" fill="#99602e"/>
+<rect x="173.5" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="192.3" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="211.1" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="229.9" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="248.7" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="267.5" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="286.3" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="305.1" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="323.9" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="342.7" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="361.5" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<rect x="380.3" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
+<text x="10" y="375" class="small dim" >每列先执行注意力，再执行专家子层。</text>
+<path d="M10 389h391" class="guide" />
+<text x="10" y="417" class="body" >四路读出</text>
+<path d="M88 410h27" class="arrow" />
+<text x="124" y="417" class="body" >RMSNorm</text>
+<path d="M212 410h24" class="arrow" />
+<text x="245" y="417" class="body" >词表投影</text>
+<path d="M319 410h24" class="arrow" />
+<text x="352" y="417" class="math" >logits</text>
+</g><g id="experts">
+<text x="8" y="27" class="panel" >b</text>
+<text x="34" y="27" class="head" >第 4 层的专家计算</text>
+<text x="200" y="60" class="body end" >子层输入</text>
+<text x="211" y="60" class="math" >x</text>
+<rect x="236" y="47" width="48" height="13" fill="white" stroke="#627f81" rx="1" />
+<rect x="237" y="48" width="6" height="11" fill="#d8e6e5" />
+<rect x="245" y="48" width="6" height="11" fill="#d8e6e5" />
+<rect x="253" y="48" width="6" height="11" fill="#d8e6e5" />
+<rect x="261" y="48" width="6" height="11" fill="#d8e6e5" />
+<rect x="269" y="48" width="6" height="11" fill="#d8e6e5" />
+<rect x="277" y="48" width="6" height="11" fill="#d8e6e5" />
+<text x="293" y="60" class="small dim" >512 维</text>
+<path d="M215 68v12M55 110V80h279v30M178 80v30" class="wire" />
+<path d="M55 100v13" class="arrow" />
+<path d="M178 100v13" class="arrow" />
+<path d="M334 100v13" class="arrow" />
+<circle cx="215" cy="80" r="2.4" fill="#2e464e"/>
+<rect x="8" y="116" width="95" height="47" fill="#dfeadf" stroke="#46725c" rx="2" />
+<text x="55.5" y="136" class="key mid" >共享专家</text>
+<text x="55.5" y="155" class="tiny mid" >512→768→512</text>
+<rect x="124" y="116" width="110" height="39" fill="#fbefdc" stroke="#b68248" rx="2" />
+<text x="179" y="142" class="key mid" >路由器</text>
+<rect x="272" y="116" width="124" height="39" fill="#eaf0f1" stroke="#829398" rx="2" />
+<text x="334" y="142" class="key mid" >降维投影</text>
+<path d="M55 163v182q0 7 7 7h146" class="wire" />
+<path d="M178 156v37" class="route" />
+<path d="M334 156v37" class="arrow" />
+<text x="167" y="177" class="small dim end" >32 选 4</text>
+<text x="342" y="176" class="small dim" >256 维</text>
+<text x="97" y="224" class="small mid dim" >路由</text>
+<text x="97" y="243" class="small mid dim" >专家</text>
+<g id="expert-bank" aria-label="按行编号的 32 个专家格中，示例选中第 3、13、17、31 号">
+<rect x="131.0" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="162.8" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="194.6" y="197" width="26" height="15.6" fill="#975d2a" stroke="#864f20" rx="1.6" />
+<text x="207.6" y="209.1" class="mid" style="fill:white;font-size:13px;font-weight:650">3</text>
+<rect x="226.4" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="258.2" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="290.0" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="321.8" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="353.6" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="131.0" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="162.8" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="194.6" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="226.4" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="258.2" y="216" width="26" height="15.6" fill="#975d2a" stroke="#864f20" rx="1.6" />
+<text x="271.2" y="228.1" class="mid" style="fill:white;font-size:13px;font-weight:650">13</text>
+<rect x="290.0" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="321.8" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="353.6" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="131.0" y="235" width="26" height="15.6" fill="#975d2a" stroke="#864f20" rx="1.6" />
+<text x="144.0" y="247.1" class="mid" style="fill:white;font-size:13px;font-weight:650">17</text>
+<rect x="162.8" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="194.6" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="226.4" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="258.2" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="290.0" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="321.8" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="353.6" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="131.0" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="162.8" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="194.6" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="226.4" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="258.2" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="290.0" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+<rect x="321.8" y="254" width="26" height="15.6" fill="#975d2a" stroke="#864f20" rx="1.6" />
+<text x="334.8" y="266.1" class="mid" style="fill:white;font-size:13px;font-weight:650">31</text>
+<rect x="353.6" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
+</g>
+<path d="M132 275v4h246v-4" class="wire" />
+<path d="M258 279v14" class="arrow" />
+<text x="258" y="313" class="body mid" >加权和 → RMSNorm → 升维</text>
+<path d="M258 319v33h-21" class="arrow" />
+<text x="242" y="424" class="small dim mid" >示意选择 E₃、E₁₃、E₁₇、E₃₁</text>
+<circle cx="223" cy="352" r="11.7" fill="white" stroke="#2e464e" stroke-width="1.6"/><path d="M217 352h12m-6-6v12" class="wire"/>
+<path d="M201 352h10" class="arrow" />
+<path d="M223 364v18" class="arrow" />
+<text x="223" y="404" class="key mid" >512 维更新写回四路残差</text>
+</g></defs>
+<rect x="0" y="0" width="900" height="444" fill="white" />
+<use href="#overview" xlink:href="#overview" x="8" y="7" />
+<use href="#experts" xlink:href="#experts" x="463" y="7" />
+<path d="M169.4 354v1h208l56-32" class="zoom" />
+<path d="M446 48h-9v364h9" class="guide" />
+<rect x="930" y="0" width="428" height="896" fill="white" />
+<use href="#overview" xlink:href="#overview" x="936" y="5" style="--minor-layer-numbers:none"/>
+<path d="M946 442h392" class="guide" />
+<use href="#experts" xlink:href="#experts" x="936" y="452" />
 </svg>

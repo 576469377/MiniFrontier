@@ -2,23 +2,27 @@
 
 MiniFrontier1.1（MF1.1）沿用 MF1.0 的图文输入、16 层注意力顺序与专家结构，重新设计子层之间传递状态的方式。它以 Single-Pass mHC 汇合四路残差，关闭 MTP 辅助头，并采用分组优化器。研究配置有 210,859,393 个浮点参数，含视觉编码器和全部专家。[研究配置](../../configs/minifrontier11.json) · [模型实现](../../minifrontier/models/minifrontier11/modeling.py)
 
-[![（a）两种输入按位置合并，每层依次执行注意力和专家。下方每格给出一个独立层的层号和注意力类型。](../assets/mf11-decoder.svg)](../assets/mf11-decoder.svg)
-[![（b）第 4 层 CSA 的 Single-Pass mHC。传入的 a 决定本层读什么，预测的 a′ 交给下一子层。](../assets/mf11-residual-update.svg)](../assets/mf11-residual-update.svg)
+<a href="../assets/mf11-decoder.svg">
+  <picture>
+    <source media="(max-width: 650px)" srcset="../assets/mf11-decoder.svg#mobile">
+    <img src="../assets/mf11-decoder.svg" width="900" alt="MF1.1 将视觉向量嵌入文本序列，经过 16 个独立层。第 4 层的路由器从 32 个专家里选 4 个做低维计算，共享专家并行处理全宽输入。">
+  </picture>
+</a>
 
-**图 1　MF1.1 解码器。** (a) 每个文字或视觉向量复制为四路，模型第一次读出仅取第一路（`a₀ = e₁`）。第 2 层在注意力前还有一次 n-gram lookup。(b) 以第 4 层为例，实线表示状态，虚线表示系数。CSA 使用上一子层传入的 `a`，同时从 `R` 预测本次写回的系数与下一次读取所用的 `a′`。图底的专家子层将 `a′` 作用于更新后的状态。
+**图 1　多模态主干与专家路由。** 文字嵌入和视觉向量在输入层排成同一序列。第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA，其余层使用 KDA。每个 token 在专家子层激活 4 个路由专家和 1 个共享专家。图中突出显示的四个位置是一次选择的示意。[研究配置](../../configs/minifrontier11.json)
 
 <details>
 <summary>展开完整架构原图与注意力层序</summary>
 
 ![MF1.1 完整架构。左侧为 16 层注意力的配置，右侧为四路残差的读写。](../assets/minifrontier11-architecture.svg)
 
-第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA，其余 12 层使用 KDA。每层都接一个 32 选 4 的 LatentMoE 和一个共享专家。[放大原图](../assets/minifrontier11-architecture.svg) · [三种注意力的读取对象](minifrontier1.md#三种注意力如何读取历史)
+输入向量各自复制成四路，首次读取取第一路（`a₀ = e₁`）。第 2 层在注意力前另有一次 n-gram lookup，最后一层传出的系数用于词表投影前的四路读出。[放大原图](../assets/minifrontier11-architecture.svg) · [三种注意力的读取对象](minifrontier1.md#三种注意力如何读取历史)
 
 </details>
 
 ## 相邻子层如何交接状态
 
-以图 1b 的注意力子层为例。对一个 token，令四个残差向量分别占 `R` 的一行，因而 `R` 的形状为 4 × 512。上个子层传来的四个读系数组成列向量 `a`。本层用它对四行加权求和，经 RMSNorm 和注意力计算得到 512 维更新 `u`。
+第 4 层 CSA 从第 3 层专家收到两样东西：四路残差 `R`，以及读取它们的系数 `a`。对单个 token，`R` 的四行各是一个 512 维向量。CSA 用 `a` 把四行读成一个向量，经 RMSNorm 和注意力得到更新 `u`。与此同时，本子层的函数 `g` 从 `R` 计算本次写回的系数 `C` 和 `b`，以及下一子层读入所需的 `a′`。
 
 ```text
 h         = Rᵀ a
@@ -27,9 +31,11 @@ u         = F(RMSNorm(h))
 R′        = Cᵀ R + b uᵀ
 ```
 
-`g` 是本子层的系数函数。若把第 `i` 路旧向量记为 `rᵢ`，则第 2 路从矩阵 `C` 的第二列取系数，混合结果为 `m₂ = C₁₂ r₁ + C₂₂ r₂ + C₃₂ r₃ + C₄₂ r₄`。本层只计算一次注意力更新 `u`，四个目标各有一个写系数，第二路得到 `r′₂ = m₂ + b₂ u`。下一个专家子层同时接收 `R′` 和读系数 `a′`，用自己的系数函数继续更新。代码中 `a`、`a′` 和 `b` 分别对应 `pre_mix`、本次计算产生的下次读系数和 `post`。
+[![MF1.1 初始化、零输入时的残差混合矩阵。每列对应一个新状态，第二列展开为四个旧向量的加权和，再加上本次注意力的写回。](../assets/mf11-residual-update.svg)](../assets/mf11-residual-update.svg)
 
-`C` 经 20 次 Sinkhorn 归一化，其行和与列和接近 1。首层先读第一路状态，末层用传出的系数完成最终汇合。[系数计算与读写方向](../../minifrontier/models/minifrontier11/residual.py) · [DeepSeek-V4.1 报告 §2.4.1，式（6）](https://arxiv.org/html/2609.19969v1#S2.SS4.SSS1)
+**图 2　一次写回怎样组合四路残差。** 第 2 列给出四个旧向量写入新第 2 路的系数。四项之和是 `m₂`，再加入注意力的贡献 `b₂u`，得到 `r′₂`。左图的数值取自本地模块初始化后的零输入基线。主对角约为 94.79%，其余位置各约为 1.74%。右侧的写回公式适用于任意输入，实际前向按当前残差重新预测系数。[系数计算与写回实现](../../minifrontier/models/minifrontier11/residual.py)
+
+这个初始偏好来自混合矩阵对角线上的偏置 4。代码对矩阵做 20 次 Sinkhorn 归一化，使行和与列和接近 1。在新建的 `SinglePassMHC` 上调用 `coefficients(torch.zeros(4, 512))`，第三个返回值就是图中的矩阵。更新完成后，第 4 层专家按 `R′ᵀa′` 读取新状态。[解码层前向](../../minifrontier/models/minifrontier11/modeling.py) · [DeepSeek-V4.1 报告式（6）](https://arxiv.org/html/2609.19969v1#S2.SS4.SSS1)
 
 ## 与 MF1.0 的版本差异
 

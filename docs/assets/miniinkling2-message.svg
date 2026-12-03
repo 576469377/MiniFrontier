@@ -1,64 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="374" height="465" viewBox="0 0 360 448"
-     role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">教学版第二圈 L₂ 的 Q 输入如何融合两种信息</title>
-  <desc id="desc">先取第一圈 L₂ 和 L₃ 的两个 RMS 归一化输出。当前层的 Q 消息查询给两者分配标量权重 α 和 1−α，加权和为 m。在同一个 token 上，门由当前表示 x 和 m 同时计算，用向量 1−f 逐通道乘 x，用另一个向量 g 逐通道乘 m，两个乘积相加，再经 RMS 归一化和 Q 投影。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="439" viewBox="0 0 360 395" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">第二圈 L₂ 对一个 token 的四路消息读取</title>
+  <desc id="description">第四次调用展开。四行读取权重分别送往 Q、K、V 和 MoE，两列分别对应第一圈第 2、3 层的输出。每行单独做 softmax，行内权重和为一。将这份四行两列的矩阵乘以逐行 RMS 归一化的两行 96 维状态，得到四行 96 维消息。选取第一行后，m 与本圈当前表示 x 经两个独立的门逐通道混合。所得 x′ 经过 RMS 归一化后送入 Q 投影。</desc>
   <defs>
-    <marker id="flow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0.6 7.5 4 0 7.4Z" fill="#245d64"/>
-    </marker>
-    <marker id="msg" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="m1 1 6 3-6 3" fill="none" stroke="#694d79" stroke-width="1.4"/>
-    </marker>
     <style>
-      text { font-family: Arial, "Noto Sans CJK SC", "PingFang SC", sans-serif; fill: #233c41; }
-      .title { font-size: 22px; font-weight: 650; }
-      .letter, .symbol { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
-      .letter { font-size: 22px; fill: #50676b; }
-      .symbol { font-size: 24px; }
-      .label { font-size: 18px; }
-      .c { text-anchor: middle; }
-      .violet { fill: #694d79; }
-      .teal { fill: #1f5960; }
-      .wire, .relay { fill: none; stroke-linejoin: round; }
-      .wire { stroke: #245d64; stroke-width: 1.7; marker-end: url(#flow); }
-      .relay { stroke: #725482; stroke-width: 1.6; marker-end: url(#msg); }
-      .state { fill: #f2ecf4; stroke: #9c83a6; stroke-width: 1.2; }
-      .weight { fill: #edf3f1; stroke: #91a7a4; stroke-width: 1.2; }
-      .plus { fill: white; stroke: #6c8282; stroke-width: 1.5; }
+      svg { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #24363c; }
+      .panel { font: 700 22px Georgia, "Times New Roman", serif; }
+      .heading { font-size: 18px; font-weight: 650; }
+      .caption { font-size: 15px; fill: #455c64; }
+      .head { font-size: 15px; font-weight: 550; }
+      .row { font: 500 15px "DejaVu Sans", Arial, sans-serif; fill: #3d5259; }
+      .entry { font: italic 19px "STIX Two Text", Georgia, "Times New Roman", serif; fill: #604f79; text-anchor: middle; }
+      .symbol { font: italic 21px "STIX Two Text", Georgia, "Times New Roman", serif; }
+      .dim { font: 16px "DejaVu Sans", Arial, sans-serif; fill: #425c62; }
+      .sel { fill: #7a491d; }
+      .state { fill: #245964; }
+      .rule { stroke: #bac6c8; }
+      .bracket { fill: none; stroke: #766486; stroke-width: 1.2; }
+      .channels { fill: #e3eeee; stroke: #57818a; stroke-width: 1; }
     </style>
+    <g id="vector">
+      <rect width="75" height="18" class="channels"/>
+      <path d="M11 0V18 M22 0V18 M53 0V18 M64 0V18" stroke="#78999f" stroke-width=".8"/>
+      <g fill="#547f87"><circle cx="31" cy="9" r="1.1"/><circle cx="37.5" cy="9" r="1.1"/><circle cx="44" cy="9" r="1.1"/></g>
+    </g>
   </defs>
-  <rect width="360" height="448" fill="white"/>
-  <text x="10" y="28" class="letter">(b)</text>
-  <text x="46" y="28" class="title">第二圈 L₂ 的 Q 输入</text>
+  <rect width="360" height="395" fill="#fff"/>
+  <text x="9" y="26" class="panel">b</text>
+  <text x="34" y="26" class="heading">第二圈 L₂ 的四路消息</text>
+  <circle cx="20" cy="52" r="9" fill="none" stroke="#93561b" stroke-width="1.4"/>
+  <text x="20" y="57" text-anchor="middle" class="row sel">4</text>
+  <text x="39" y="57" class="caption">同一 token 的四个独立查询</text>
 
-  <text class="label" x="12" y="66">Q 消息查询对 S₁ 打分，再做 softmax</text>
-  <rect class="state" x="21" y="82" width="125" height="35" rx="2"/>
-  <rect class="state" x="214" y="82" width="125" height="35" rx="2"/>
-  <g class="label c violet">
-    <text x="83" y="106">L₂ 输出归一化</text><text x="277" y="106">L₃ 输出归一化</text>
+  <text x="53" y="85" class="head">读取权重</text>
+  <text x="205" y="85" class="head">上圈 S₁</text>
+  <text x="122" y="85" class="dim">4 × 2</text>
+  <text x="277" y="85" class="dim">2 × 96</text>
+  <g class="symbol" text-anchor="middle"><text x="73" y="115">L₂</text><text x="116" y="115">L₃</text></g>
+  <text x="205" y="114" class="caption">逐行 RMS 归一化</text>
+  <rect x="5" y="126" width="142" height="26" fill="#f7ecd9"/>
+  <path class="bracket" d="M57 125H52V234H57 M143 125H148V234H143"/>
+  <g class="row" text-anchor="end">
+    <text x="40" y="146" class="sel">Q</text><text x="40" y="174">K</text>
+    <text x="40" y="202">V</text><text x="40" y="230">MoE</text>
   </g>
-  <g class="relay">
-    <path d="M83 118v39h75"/><path d="M277 118v39h-75"/>
+  <g class="entry">
+    <text x="73" y="146" class="sel">α</text><text x="116" y="146" class="sel">1−α</text>
+    <text x="73" y="174">β</text><text x="116" y="174">1−β</text>
+    <text x="73" y="202">γ</text><text x="116" y="202">1−γ</text>
+    <text x="73" y="230">δ</text><text x="116" y="230">1−δ</text>
   </g>
-  <g class="symbol violet c"><text x="126" y="146">α</text><text x="233" y="146">1 − α</text></g>
-  <circle class="plus" cx="180" cy="157" r="14"/>
-  <path d="M173 157h14m-7-7v14" fill="none" stroke="#694d79" stroke-width="1.6"/>
-  <path class="relay" d="M180 171v19h88v44"/>
+  <text x="166" y="187" class="symbol">×</text>
+  <!-- Each row represents a normalized 96-vector, cropped with an ellipsis. -->
+  <g stroke="#38717a" fill="none" stroke-width="1.2">
+    <path d="M203 145H198V214H203 M335 145H340V214H335"/>
+  </g>
+  <g class="symbol state">
+    <text x="210" y="169">z₂</text><text x="210" y="204">z₃</text>
+  </g>
+  <use href="#vector" x="249" y="153"/><use href="#vector" x="249" y="188"/>
+  <path d="M52 240V249H114 M254 249H340V240" fill="none" stroke="#799095" stroke-width="1"/>
+  <text x="184" y="254" class="caption" text-anchor="middle">四条消息 · 4 × 96</text>
 
-  <text class="label teal c" x="91" y="209">当前表示 x</text>
-  <text class="label violet" x="278" y="220">消息 m</text>
-  <path class="wire" d="M91 217v17"/>
-  <g aria-label="两个乘数均为逐通道的向量">
-    <rect class="weight" x="29" y="239" width="124" height="58" rx="2"/>
-    <rect class="weight" x="206" y="239" width="124" height="58" rx="2"/>
-    <g class="label c"><text x="91" y="262">逐通道乘</text><text x="268" y="262">逐通道乘</text></g>
-    <g class="symbol c teal"><text x="91" y="286">1 − f</text><text x="268" y="286">g</text></g>
-  </g>
-  <g class="wire"><path d="M91 298v30h67"/><path d="M268 298v30h-66"/></g>
-  <circle class="plus" cx="180" cy="328" r="14"/>
-  <path d="M173 328h14m-7-7v14" fill="none" stroke="#245d64" stroke-width="1.6"/>
-  <path class="wire" d="M180 342v18"/>
-  <rect x="70" y="365" width="220" height="36" rx="2" fill="#dfedeb" stroke="#719394" stroke-width="1.2"/>
-  <text class="label c teal" x="180" y="389">RMS 归一化 → Q 投影</text>
-  <text class="label c" x="180" y="433">两个门向量 f、g 均由 x 和 m 计算。</text>
+  <text x="9" y="276" class="head sel">Q 消息</text>
+  <text x="86" y="277" class="symbol">m = α z₂ + (1 − α) z₃</text>
+  <text x="9" y="313" class="head">逐通道混合</text>
+  <text x="117" y="313" class="caption">j = 1, …, 96</text>
+  <text x="27" y="348" class="symbol">x′ⱼ = (1 − fⱼ) xⱼ + gⱼ mⱼ</text>
+  <path d="M9 362H346" class="rule"/>
+  <text x="11" y="386" class="caption">混合后的向量</text>
+  <text x="120" y="386" class="symbol state">x′</text>
+  <text x="150" y="386" class="head">→ RMSNorm → Q 投影</text>
 </svg>
