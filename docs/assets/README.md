@@ -11,7 +11,7 @@
 | [minifrontier1-detail.svg](minifrontier1-detail.svg) | MF1.0 的 228M 完整结构：输入汇合、16 层顺序、GR 子层读写、lookup 与 MTP |
 | [minifrontier1-decoder.svg](minifrontier1-decoder.svg) | MF1.0 单层展开：GR 读写、残差旁路、潜在空间路由专家和全宽共享分支 |
 | [minifrontier1-attention.svg](minifrontier1-attention.svg) | MF1.0 三种历史读取方式：KDA 递推、CSA 压缩 KV、QSA-MLA 原始 token 检索及缓存差异 |
-| [MiniInkling-2 的三圈计算](miniinkling2-loop.svg) | 实线表示每圈的前向路径，虚线表示从上一圈读取消息。[原始层序插图](miniinkling2-loop-path.png) |
+| [MiniInkling-2 的三圈计算](miniinkling2-loop.svg) | 实线表示每圈的前向路径，虚线标出跨圈状态的读取和写入。[原始层序插图](miniinkling2-loop-path.png) |
 
 SVG 原图可放大查看单层计算与张量路径。Kimi、Qwen 和 DeepSeek-V4 的模型页也附有上游报告图，出处、图号和使用条款见[报告图索引](upstream/README.md)。
 

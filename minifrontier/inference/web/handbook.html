@@ -61,27 +61,33 @@ figcaption strong { color:var(--gold); }
 .figure-head { border-top:2px solid var(--ink); padding:11px 0 8px; }
 .figure-head strong { font:650 1.02rem/1.55 var(--sans); }
 .figure-head select { border:1px solid var(--line); background:var(--paper); min-height:34px; padding:3px 8px; max-width:100%; border-radius:2px; font-size:.81rem; }
-.schematic { color:#22272d; }
-.schematic .figure-head { border-block:1px solid #bac0c5; padding:6px 0; gap:4px; }
+#schematic { --forward:#165b66; --shared:#d9eeea; --relay:#694a91; color:#21383c; }
+.schematic .figure-head { border-block:1px solid #a7c3bf; padding:7px 0; gap:4px; }
 .profile-control { display:flex; align-items:center; gap:9px; }
-.schematic .figure-head label { color:#41484e; font-size:.84rem; }
-.schematic .figure-head select { color:#22272d; border-color:#b3bac1; font-size:.84rem; }
-.diagram-board svg { display:block; width:100%; max-width:650px; height:193px; margin:auto; background:white; }
+.schematic .figure-head label { color:#395554; font-size:.84rem; }
+.schematic .figure-head select { border-color:#a1bab7; color:#243e41; font-size:.84rem; }
+.diagram-board { background:#f7faf8; }
+.diagram-board svg { display:block; width:100%; max-width:650px; height:225px; margin:auto; }
 .diagram-board .operator,.diagram-board .tensor { font-family:"STIX Two Text","Cambria Math","Times New Roman",serif; font-style:italic; }
-.diagram-board .operator { font-size:26px; fill:#20252a; }
-.diagram-board .tensor { font-size:17px; fill:#20252a; }
-.diagram-board .memory-label { fill:#254d73; }
-.diagram-board .physical { fill:#444c53; font:13px var(--sans); }
-.diagram-board .pass-index { fill:#42474d; font:italic 14px "Cambria Math","Times New Roman",serif; }
-.diagram-board .signal,.diagram-board .memory,.diagram-board .tie { fill:none; }
-.diagram-board .signal { stroke:#282e34; stroke-width:1.35; }
-.diagram-board .memory { stroke:#254d73; stroke-width:1.6; stroke-dasharray:5 2.5; }
-.diagram-board .tie { stroke:#70777d; stroke-width:1; }
-.schematic figcaption { padding-top:7px; border-top:1px solid #bac0c5; }
-.schematic figcaption strong { color:#22272d; }
+.diagram-board .operator { font-size:26px; fill:#243a40; }
+.diagram-board .tensor { font-size:17px; fill:var(--forward); }
+.diagram-board .memory-label { fill:var(--relay); }
+.diagram-board .physical,.diagram-board .output-label { fill:#3d5152; font:13px var(--sans); }
+.diagram-board .shared-label { fill:var(--forward); font-weight:650; }
+.diagram-board .pass-index { fill:#445d5d; font:italic 14px "Cambria Math","Times New Roman",serif; }
+.diagram-board .signal,.diagram-board .memory { fill:none; }
+.diagram-board .signal { stroke:var(--forward); stroke-width:1.7; }
+.diagram-board .memory { stroke:var(--relay); stroke-width:1.8; stroke-dasharray:4.5 3; }
+.diagram-board .junction { fill:var(--forward); }
+.diagram-board .core-cell { fill:var(--shared); stroke:var(--forward); stroke-width:1.15; }
+.diagram-board .core-symbol { fill:var(--forward); }
+.diagram-board .unshared-layer { fill:#748780; }
+.diagram-board .shared-layer { fill:#367d7e; }
+.schematic figcaption { padding-top:7px; border-top:1px solid #b9cdca; }
+.schematic figcaption strong { color:var(--forward); }
 .schematic figcaption output { font-variant-numeric:tabular-nums; }
 .pass-controls { display:inline-flex; font-size:.85rem; }
-.schematic .pass-controls button[aria-pressed="true"] { border-color:#22272d; color:#22272d; }
+.schematic .pass-controls button[aria-pressed="true"] { border-color:var(--forward); color:var(--forward); }
 .pass-controls button,.inline-tabs button { background:transparent; border:0; border-bottom:2px solid transparent; color:var(--quiet); padding:3px 10px; min-height:34px; }
 .pass-controls button[aria-pressed="true"],.inline-tabs button[aria-pressed="true"] { border-color:var(--gold); color:var(--ink); font-weight:700; }
 @media(max-width:445px) {
@@ -196,10 +202,10 @@ footer .wrap { padding-block:14px; }
 <div class="diagram-board"><svg id="layers" role="img" aria-labelledby="layers-title layers-desc">
 <title id="layers-title">沿循环维度展开的解码器</title><desc id="layers-desc"></desc>
 <defs>
-  <marker id="flow-arrow" viewBox="0 0 7 6" refX="6.5" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 7 3 0 6Z" fill="#282e34"/></marker>
-  <marker id="message-arrow" viewBox="0 0 7 6" refX="6.5" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 7 3 0 6Z" fill="#254d73"/></marker>
+  <marker id="flow-arrow" viewBox="0 0 7 6" refX="6.5" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 7 3 0 6Z" fill="#165b66"/></marker>
+  <marker id="message-arrow" viewBox="0 0 7 6" refX="6.5" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 7 3 0 6Z" fill="#694a91"/></marker>
 </defs><g id="layer-map"></g></svg></div>
-<figcaption><strong>图 1　解码器的循环展开。</strong> <output id="visits" aria-live="polite">4 个物理层，共调用 8 次</output>。前置算子 <i>P</i> 产生状态 <i>X</i>，各圈的共享核心 <i>C</i><sub>θ</sub> 均从 <i>X</i> 开始。<span id="diagram-note"></span>收尾算子 <i>T</i> 读取末圈的完整输出。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/assets/miniinkling2-loop-path.png">教学版原图</a></figcaption>
+<figcaption><strong>图 1　解码器的循环展开。</strong> <output id="visits" aria-live="polite">4 个物理层，共调用 8 次</output>。上方每格代表一个物理层，青色中段由各圈共用。前置状态 <i>X</i> 送入每一圈的核心 <i>C</i><sub>θ</sub>。<span id="diagram-note"></span>末圈的完整输出经 <i>T</i> 送入词表头。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/assets/miniinkling2-loop-path.png">教学版原图</a></figcaption>
 </figure>
 <h2>再走一圈，输入从哪里来？</h2>
 <p>以教学版为例，第一层将输入词向量变成前置表示。第 2、3 层组成共享中间块，三圈都从同一份前置表示开始。第二圈起，上一圈的输出还会通过可学习的门进入当前层的查询、键、值和专家网络。最后，第 4 层将结果传给语言模型输出头。</p>
@@ -323,7 +329,7 @@ function draw() {
   byId("schematic").dataset.profile = key;
   const diagram = byId("layers"), map = byId("layer-map");
   const width = diagram.clientWidth;
-  const height = 193, y = 107;
+  const height = 225, y = 149;
   diagram.setAttribute("viewBox", `0 0 ${width} ${height}`);
   map.replaceChildren();
 
@@ -339,43 +345,57 @@ function draw() {
   }
   const entry = layerRange(1,first), core = layerRange(first+1,middle);
   const tail = layerRange(first+middle+1,last);
-  const headX = width - Math.max(44,width*.095);
-  const finalX = passes === 1 ? width*.43 : width*.65;
-  const firstX = passes === 1 ? finalX : Math.max(36,width*(passes === 2 ? .23 : .09));
-  const step = passes > 1 ? (finalX-firstX)/(passes-1) : 0;
+  // One mark per physical layer, independent of the number of unrolled calls.
+  const gutter = 5, margin = 11;
+  const layerWidth = (width-2*margin-2*gutter)/(first+middle+last);
+  let layerX = margin;
+  for (const [count, text, shared] of [
+    [first, "前置层 "+entry, false], [middle, "共享层 "+core, true], [last, "收尾层 "+tail, false]
+  ]) {
+    const span = count*layerWidth;
+    label(layerX+span/2, 23, text, shared ? "physical shared-label" : "physical");
+    for (let i=0; i<count; i++) {
+      svgMark(map, "rect", {x:layerX+i*layerWidth, y:33, width:layerWidth-1.3, height:8,
+        class:shared ? "shared-layer" : "unshared-layer"});
+    }
+    layerX += span+gutter;
+  }
 
-  label(firstX,21,"前置层 "+entry,"physical");
-  label(firstX,49,"P(x)","operator");
-  svgMark(map,"path",{d:`M${firstX} 55 V71 H${finalX}`,class:"signal"});
-  label(firstX+10,66,"X","tensor","start");
+  const headX = width - Math.max(28,width*.09);
+  const finalX = passes === 1 ? width*.43 : width*.67;
+  const firstX = passes === 1 ? finalX : Math.max(34,width*(passes === 2 ? .22 : .10));
+  const step = passes > 1 ? (finalX-firstX)/(passes-1) : 0;
+  const half = Math.min(37,width*.074);
+  label(firstX,79,"P(x)","operator");
+  svgMark(map,"path",{d:`M${firstX} 85 V99 H${finalX}`,class:"signal"});
+  label(firstX+11,94,"X","tensor","start");
 
   for (let k=0; k<passes; k++) {
     const x = firstX + k*step;
-    arrow(`M${x} 71 V${y-16}`);
-    const operator = label(x,y+6,"C","operator");
+    if (k+1<passes) svgMark(map,"circle",{cx:x,cy:99,r:2.5,class:"junction"});
+    arrow(`M${x} 99 V${y-23}`);
+    svgMark(map,"rect",{x:x-half,y:y-21,width:2*half,height:42,class:"core-cell"});
+    const operator = label(x,y+7,"C","operator core-symbol");
     svgMark(operator,"tspan",{dy:5,"font-size":15},"θ");
-    label(x,y+29,"t = "+(k+1),"pass-index");
+    label(x,y+43,"t = "+(k+1),"pass-index");
     if (k+1 < passes) {
       const next = x+step;
-      arrow(`M${x+18} ${y} H${next-18}`,true);
+      arrow(`M${x+half+2} ${y} H${next-half-3}`,true);
       const bank = label((x+next)/2,y-9,"S","tensor memory-label");
       svgMark(bank,"tspan",{dy:3,"font-size":12},String(k+1));
     }
   }
-
-  const left = firstX-19, right = finalX+19;
-  svgMark(map,"path",{d:`M${left} 146 v5 H${right} v-5`,class:"tie"});
-  label((firstX+finalX)/2,176,"中间层 "+core+(passes>1 ? " 共用参数 θ" : ""),"physical");
-  arrow(`M${finalX+18} ${y} H${headX-15}`);
-  label(headX,86,"收尾层 "+tail,"physical");
-  label(headX,y+6,"T","operator");
-  arrow(`M${headX} ${y+15} V145`);
-  label(headX,166,"词表头","physical");
+  arrow(`M${finalX+half+2} ${y} H${headX-13}`);
+  const output = label((finalX+half+headX-12)/2,y-9,"Y","tensor");
+  svgMark(output,"tspan",{dy:3,"font-size":12},String(passes));
+  label(headX,y+7,"T","operator");
+  arrow(`M${headX} ${y+15} V185`);
+  label(headX,205,"词表头","output-label");
 
   byId("visits").textContent = (first+middle+last)+" 个物理层，共调用 "+(first+middle*passes+last)+" 次";
-  byId("layers-desc").textContent = `前置层 ${entry} 产生状态 X。各圈按照相同层序调用中间层 ${core}，共 ${passes} 圈，每圈独立从 X 开始。最后一圈的完整输出交给收尾层 ${tail} 和词表头。`
-    + (passes > 1 ? "各条蓝色虚线表示从上一圈的状态集合读取消息。" : "");
-  const note = passes > 1 ? "蓝色虚线标出状态集合 Sₜ，下一圈各中间层从中读取消息。" : "";
+  byId("layers-desc").textContent = `上方每格代表一个物理层。前置层 ${entry} 产生状态 X。青色实线将 X 分给 ${passes} 圈共享的中间层 ${core}。最后一圈的完整输出 Y${passes} 经收尾层 ${tail} 进入词表头。`
+    + (passes > 1 ? "紫色虚线表示从上一圈的状态集合读取消息。" : "");
+  const note = passes > 1 ? "紫色虚线标出状态集合 Sₜ，下一圈各中间层从中读取消息。" : "";
   byId("diagram-note").textContent = note + (key === "upstream" && passes !== 3 ? "上游发布版固定执行三圈，此处按所选圈数展开。" : "");
 }
 byId("profile").addEventListener("change", draw);
