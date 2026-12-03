@@ -1,77 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="374" height="465" viewBox="0 0 360 448"
-     role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">教学版 MiniInkling-2 的四个物理层与八次调用</title>
-  <desc id="desc">第 1 层形成前置状态 X，供每圈从头读取。三行由上到下分别是第一、二、三圈，均调用同一个 L₂，随后调用同一个 L₃。双路虚线将两个层输出汇为状态组，再分别送到下一圈的 L₂ 和 L₃ 读取。只有第三圈的完整输出进入第 4 层。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="439" viewBox="0 0 360 395" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">MiniInkling-2 教学配置的物理层与执行次序</title>
+  <desc id="description">横轴按时间标出八次调用，纵轴的四行各代表一套层权重。调用次序为 L₁、L₂、L₃、L₂、L₃、L₂、L₃、L₄。第 4 次调用是第二圈的 L₂，在图 b 展开。下表列出每圈的起点、读取和交接。三圈都从 L₁ 的输出 X 开始，前两圈各保存两个层输出，供下一圈两个层分别读取。第三圈的完整状态交给 L₄。</desc>
   <defs>
-    <marker id="flow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0.6 7.5 4 0 7.4Z" fill="#245d64"/>
-    </marker>
-    <marker id="msg" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="m1 1 6 3-6 3" fill="none" stroke="#694d79" stroke-width="1.4"/>
-    </marker>
     <style>
-      text { font-family: Arial, "Noto Sans CJK SC", "PingFang SC", sans-serif; fill: #233c41; }
-      .title { font-size: 22px; font-weight: 650; }
-      .letter, .symbol { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
-      .letter { font-size: 22px; fill: #50676b; }
-      .symbol { font-size: 24px; }
-      .label { font-size: 18px; }
-      .c { text-anchor: middle; }
-      .teal { fill: #1f5960; }
-      .violet { fill: #694d79; }
-      .wire, .rail, .bus { fill: none; stroke-linejoin: round; }
-      .wire, .rail { stroke: #245d64; stroke-width: 1.7; }
-      .wire { marker-end: url(#flow); }
-      .bus { stroke: #725482; stroke-width: 1.6; stroke-dasharray: 4 3; }
-      .read { marker-end: url(#msg); }
-      .core { fill: #dfedeb; stroke: #719394; stroke-width: 1.2; }
-      .end { fill: #f0f4f1; stroke: #91a5a3; stroke-width: 1.2; }
+      svg { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #24363c; }
+      .panel { font: 700 22px Georgia, "Times New Roman", serif; }
+      .heading { font-size: 18px; font-weight: 650; }
+      .caption { font-size: 15px; fill: #455c64; }
+      .head { font-size: 15px; font-weight: 550; }
+      .numeral { font: 600 15px "DejaVu Sans", Arial, sans-serif; fill: white; text-anchor: middle; }
+      .math { font: italic 22px "STIX Two Text", Georgia, "Times New Roman", serif; }
+      .cell { font: italic 21px "STIX Two Text", Georgia, "Times New Roman", serif; }
+      .muted { fill: #586a6f; }
+      .bank { fill: #604f79; }
+      .rule { stroke: #bac6c8; }
+      .guide { stroke: #cad4d5; }
+      .dot { fill: #245964; }
     </style>
   </defs>
-  <rect width="360" height="448" fill="white"/>
-  <text x="10" y="28" class="letter">(a)</text>
-  <text x="46" y="28" class="title">四个物理层，八次调用</text>
+  <rect width="360" height="395" fill="#fff"/>
+  <text x="9" y="26" class="panel">a</text>
+  <text x="34" y="26" class="heading">层权重与执行次序</text>
+  <text x="9" y="55" class="caption">一行一套权重，数字为调用次序</text>
 
-  <rect class="end" x="12" y="49" width="114" height="37" rx="2"/>
-  <text class="label c" x="69" y="74">前置层 L₁</text>
-  <text class="label teal" x="147" y="74">每圈都从 X 开始</text>
-  <path class="rail" d="M35 86v239"/>
-  <g class="wire"><path d="M35 117h100"/><path d="M35 221h100"/><path d="M35 325h100"/></g>
-  <g fill="#245d64"><circle cx="35" cy="117" r="2.7"/><circle cx="35" cy="221" r="2.7"/></g>
-  <g class="label c teal">
-    <text x="88" y="107">第 1 圈</text><text x="88" y="211">第 2 圈</text><text x="88" y="315">第 3 圈</text>
+  <!-- Each column is one invocation; both core rows reuse the same weights. -->
+  <g class="head" text-anchor="middle">
+    <text x="67" y="91">前置</text>
+    <text x="120" y="91">圈 1</text>
+    <text x="195" y="91">圈 2</text>
+    <text x="270" y="91">圈 3</text>
+    <text x="328" y="91">收尾</text>
   </g>
-
-  <!-- Columns identify the two physical layers. Each row is one execution of both. -->
-  <g class="core">
-    <rect x="139" y="100" width="72" height="34" rx="2"/><rect x="267" y="100" width="72" height="34" rx="2"/>
-    <rect x="139" y="204" width="72" height="34" rx="2"/><rect x="267" y="204" width="72" height="34" rx="2"/>
-    <rect x="139" y="308" width="72" height="34" rx="2"/><rect x="267" y="308" width="72" height="34" rx="2"/>
+  <g fill="none" stroke-width="2">
+    <path d="M51 100H83 M312 100H345" stroke="#7b8b8e"/>
+    <path d="M89 100H153 M164 100H228 M239 100H303" stroke="#39737b"/>
   </g>
-  <g class="symbol c teal">
-    <text x="175" y="125">L₂</text><text x="303" y="125">L₃</text>
-    <text x="175" y="229">L₂</text><text x="303" y="229">L₃</text>
-    <text x="175" y="333">L₂</text><text x="303" y="333">L₃</text>
+  <g class="guide" stroke-width=".8">
+    <path d="M51 123H345 M51 155H345 M51 187H345 M51 219H345"/>
   </g>
-  <g class="wire">
-    <path d="M212 117h50"/><path d="M212 221h50"/><path d="M212 325h50"/>
+  <g class="math" text-anchor="middle">
+    <text x="26" y="131">L₁</text><text x="26" y="163">L₂</text>
+    <text x="26" y="195">L₃</text><text x="26" y="227">L₄</text>
   </g>
-
-  <!-- Both outputs enter the bank. Each layer of the next pass reads that bank separately. -->
-  <g class="bus">
-    <path d="M175 135v15h128v-15m-64 15v34"/>
-    <path class="read" d="M239 184h-64v16"/><path class="read" d="M239 184h64v16"/>
-    <path d="M175 239v15h128v-15m-64 15v34"/>
-    <path class="read" d="M239 288h-64v16"/><path class="read" d="M239 288h64v16"/>
+  <g>
+    <circle cx="67" cy="123" r="11.5" fill="#52666a"/>
+    <circle cx="103" cy="155" r="11.5" class="dot"/><circle cx="138" cy="187" r="11.5" class="dot"/>
+    <circle cx="178" cy="155" r="14.5" stroke="#93561b" stroke-width="1.7" fill="#fff"/>
+    <circle cx="178" cy="155" r="11" fill="#7a491d"/><circle cx="213" cy="187" r="11.5" class="dot"/>
+    <circle cx="253" cy="155" r="11.5" class="dot"/><circle cx="288" cy="187" r="11.5" class="dot"/>
+    <circle cx="328" cy="219" r="11.5" fill="#52666a"/>
   </g>
-  <g class="label violet">
-    <text x="112" y="174">上一圈状态 S₁</text>
-    <text x="112" y="278">上一圈状态 S₂</text>
+  <g class="numeral">
+    <text x="67" y="128">1</text><text x="103" y="160">2</text><text x="138" y="192">3</text>
+    <text x="178" y="160">4</text><text x="213" y="192">5</text><text x="253" y="160">6</text>
+    <text x="288" y="192">7</text><text x="328" y="224">8</text>
   </g>
 
-  <path class="rail" d="M139 348v6h200v-6"/>
-  <path class="wire" d="M239 354v31"/>
-  <text class="label teal" x="252" y="376">完整状态</text>
-  <rect class="end" x="178" y="389" width="122" height="36" rx="2"/>
-  <text class="label c" x="239" y="413">收尾层 L₄</text>
+  <!-- Three distinct pass starts and two adjacent banks of saved activations. -->
+  <path d="M9 244H346" class="rule"/>
+  <text x="9" y="270" class="head">跨圈状态</text>
+  <g text-anchor="middle" class="head">
+    <text x="135" y="270">圈 1</text><text x="217" y="270">圈 2</text><text x="307" y="270">圈 3</text>
+  </g>
+  <path d="M9 280H346" class="guide" stroke-width=".8"/>
+  <g class="caption">
+    <text x="9" y="306">本圈起点</text><text x="9" y="338">两层读自</text><text x="9" y="370">交给下游</text>
+  </g>
+  <g class="cell" text-anchor="middle">
+    <text x="135" y="307">X</text><text x="217" y="307">X</text><text x="307" y="307">X</text>
+    <text x="135" y="339" class="muted">—</text><text x="217" y="339" class="bank">S₁</text><text x="307" y="339" class="bank">S₂</text>
+    <text x="135" y="371" class="bank">S₁</text><text x="217" y="371" class="bank">S₂</text><text x="307" y="371">Y₃ → L₄</text>
+  </g>
+  <path d="M9 383H346" class="rule"/>
 </svg>

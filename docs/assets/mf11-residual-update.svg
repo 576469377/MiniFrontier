@@ -1,67 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="394" height="535" viewBox="0 0 376 510" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">第 4 层 CSA 的 Single-Pass mHC 系数交接</title>
-  <desc id="desc">第 3 层专家传来四路残差 R 和四个读系数 a。第 4 层注意力用 a 将 R 读成一个向量，经 RMSNorm 和 CSA 得到 u。与此同时，系数函数 g 只读 R，预测本次使用的 C 和 b，以及下一子层才会使用的 a′。用 C 的转置混合旧状态，再加上 b 与 u 的外积，得到 R′。第 4 层专家用 a′ 读取 R′。实线传递状态，虚线传递系数。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="590" height="449" viewBox="0 0 522 397" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">Single-Pass mHC 的四路混合系数与写回</title>
+  <desc id="desc">左图是 MF1.1 的系数模块在初始化、输入为零时产生的四乘四矩阵 C。行是旧路，列是新路。对角为 94.79%，其他位置为 1.74%。铜色框选第二列。右图依次列出本列四个系数与旧向量的乘积，求和后加上注意力写回 b₂u，得到新第二路。底部给出三个子层间读系数的交接，第 3 层专家预测 a，第 4 层 CSA 用它读取 R 并预测 a′，第 4 层专家用 a′ 读取 R′。</desc>
   <defs>
-    <marker id="state-tip" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#27525a"/></marker>
-    <marker id="coef-tip" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="m1 1 6 3-6 3" fill="none" stroke="#735589" stroke-width="1.4"/></marker>
+    <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 8 4 0 8 2 4Z" fill="#69577a"/>
+    </marker>
     <style>
-      text{font-family:Arial,"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#233a42}
-      .head{font-size:20px;font-weight:650}.panel{font:italic 20px Georgia,serif;fill:#526971}
-      .label{font-size:16px}.module{font-size:17px;font-weight:600}.math{font:italic 22px Georgia,"Times New Roman",serif}
-      .center{text-anchor:middle}.state{fill:#175b62}.coef{fill:#684b7e}
-      .wire,.bus,.control{fill:none;stroke:#27525a;stroke-width:1.6;stroke-linejoin:round}
-      .wire{marker-end:url(#state-tip)}.control{stroke:#735589;stroke-dasharray:4 3;marker-end:url(#coef-tip)}
+      text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",Arial,sans-serif;fill:#23363b}
+      .axis{font-size:19px;fill:#41565e}.subhead{font-size:20px;font-weight:650}
+      .math{font:italic 23px Georgia,"Times New Roman",serif}
+      .num text{font:20px Arial,"DejaVu Sans",sans-serif;font-variant-numeric:tabular-nums;text-anchor:middle;}
+      .link{fill:none;stroke:#69577a;stroke-width:1.6;marker-end:url(#tip)}
+      .mid{text-anchor:middle}
     </style>
   </defs>
-  <rect width="376" height="510" fill="white"/>
-  <text class="panel" x="12" y="26">(b)</text>
-  <text class="head" x="45" y="26">第 4 层 CSA 的系数交接</text>
+  <rect width="522" height="397" fill="white"/>
+  <text class="subhead" x="12" y="26">零输入的初始矩阵</text>
+  <text class="math" x="181" y="26">C</text>
+  <text class="axis" x="205" y="26">（%）</text>
+  <text class="subhead" x="323" y="26">第 2 路的写回</text>
 
-  <g aria-label="来自第 3 层专家的同一对输出">
-    <text class="label" font-weight="600" x="13" y="59">第 3 层专家传入</text>
-    <path d="M150 54h212" stroke="#d1dad9"/>
-    <text x="184" y="91" class="math center state">R</text>
-    <text x="161" y="90" text-anchor="end" class="label">四路残差</text>
-    <text x="325" y="91" class="math center coef">a</text>
-    <text x="305" y="90" text-anchor="end" class="label">读系数</text>
-    <path class="bus" d="M184 100v22M112 122h145"/>
-    <circle cx="184" cy="122" r="2.7" fill="#27525a"/>
-    <path class="wire" d="M112 122v24"/>
-    <path class="wire" d="M257 122v24"/>
-    <path class="control" d="M325 100v46"/>
+  <g class="axis mid">
+    <text x="175" y="53">新路</text>
+    <text x="87" y="73">1</text><text x="146" y="73" font-weight="700">2</text>
+    <text x="205" y="73">3</text><text x="264" y="73">4</text>
+    <text x="15" y="154">旧</text><text x="15" y="178">路</text>
+    <text x="43" y="106">1</text><text x="43" y="147">2</text>
+    <text x="43" y="188">3</text><text x="43" y="229">4</text>
+  </g>
+  <g class="num" aria-label="每格为旧路到新路的混合系数，单位为百分比">
+    <rect x="58" y="80" width="58" height="40" fill="#285b69"/>
+    <text x="87" y="106" style="fill:#fff">94.79</text>
+    <rect x="117" y="80" width="58" height="40" fill="#e1eaec"/>
+    <text x="146" y="106" style="fill:#223940">1.74</text>
+    <rect x="176" y="80" width="58" height="40" fill="#e1eaec"/>
+    <text x="205" y="106" style="fill:#223940">1.74</text>
+    <rect x="235" y="80" width="58" height="40" fill="#e1eaec"/>
+    <text x="264" y="106" style="fill:#223940">1.74</text>
+    <rect x="58" y="121" width="58" height="40" fill="#e1eaec"/>
+    <text x="87" y="147" style="fill:#223940">1.74</text>
+    <rect x="117" y="121" width="58" height="40" fill="#285b69"/>
+    <text x="146" y="147" style="fill:#fff">94.79</text>
+    <rect x="176" y="121" width="58" height="40" fill="#e1eaec"/>
+    <text x="205" y="147" style="fill:#223940">1.74</text>
+    <rect x="235" y="121" width="58" height="40" fill="#e1eaec"/>
+    <text x="264" y="147" style="fill:#223940">1.74</text>
+    <rect x="58" y="162" width="58" height="40" fill="#e1eaec"/>
+    <text x="87" y="188" style="fill:#223940">1.74</text>
+    <rect x="117" y="162" width="58" height="40" fill="#e1eaec"/>
+    <text x="146" y="188" style="fill:#223940">1.74</text>
+    <rect x="176" y="162" width="58" height="40" fill="#285b69"/>
+    <text x="205" y="188" style="fill:#fff">94.79</text>
+    <rect x="235" y="162" width="58" height="40" fill="#e1eaec"/>
+    <text x="264" y="188" style="fill:#223940">1.74</text>
+    <rect x="58" y="203" width="58" height="40" fill="#e1eaec"/>
+    <text x="87" y="229" style="fill:#223940">1.74</text>
+    <rect x="117" y="203" width="58" height="40" fill="#e1eaec"/>
+    <text x="146" y="229" style="fill:#223940">1.74</text>
+    <rect x="176" y="203" width="58" height="40" fill="#e1eaec"/>
+    <text x="205" y="229" style="fill:#223940">1.74</text>
+    <rect x="235" y="203" width="58" height="40" fill="#285b69"/>
+    <text x="264" y="229" style="fill:#fff">94.79</text>
+  </g>
+  <rect x="117" y="79" width="58" height="165" fill="none" stroke="#a45c2b" stroke-width="2.5"/>
+
+  <g aria-label="展开第二列的四个加权项">
+    <path d="M146 246v14h155" fill="none" stroke="#a45c2b" stroke-width="1.4"/>
+    <text class="axis" x="326" y="66">一般形式</text>
+    <g class="math">
+      <text x="346" y="106">C₁₂ r₁</text><text x="326" y="147">+ C₂₂ r₂</text>
+      <text x="326" y="188">+ C₃₂ r₃</text><text x="326" y="229">+ C₄₂ r₄</text>
+    </g>
+    <path d="M322 242h119" stroke="#41565e"/>
+    <text class="math" x="326" y="268">m₂</text>
+    <text class="math" x="326" y="304">r′₂ = m₂ + b₂u</text>
+    <text class="axis" x="58" y="298">每列和 ≈ 100%</text>
   </g>
 
-  <g aria-label="当前注意力子层同时预测系数并用传入的 a 读四路残差">
-    <rect x="54" y="150" width="110" height="59" rx="3" fill="#eee8f3" stroke="#9276a1"/>
-    <text class="module center" x="109" y="174">预测系数</text>
-    <text class="math center coef" x="109" y="198">g(R)</text>
-    <rect x="214" y="150" width="148" height="59" rx="3" fill="#e3eeec" stroke="#70989b"/>
-    <text class="module center" x="288" y="174">读出一路</text>
-    <text class="math center state" x="288" y="198">Rᵀa</text>
-    <path class="wire" d="M288 209v22"/>
-    <rect x="208" y="234" width="156" height="38" rx="3" fill="#cde3df" stroke="#347780"/>
-    <text x="286" y="258" class="center" font-size="16px" font-weight="600">RMSNorm → CSA</text>
-    <path class="wire" d="M288 272v47"/>
-    <text class="math state" x="301" y="302">u</text>
-  </g>
-
-  <g aria-label="C 和 b 参与本次更新，a′ 沿左侧系数路径直接交给专家">
-    <path class="control" d="M54 181H27v265"/>
-    <text class="math coef" x="39" y="258">a′</text>
-    <path class="control" d="M109 209v110"/>
-    <text class="math coef" x="120" y="292">C, b</text>
-    <path class="wire" d="M184 122v197"/>
-    <text class="math state" x="193" y="306">R</text>
-    <rect x="64" y="324" width="287" height="65" rx="3" fill="#f1f5f4" stroke="#91aaa9"/>
-    <text class="module center" x="208" y="349">混合旧状态，再加上注意力更新</text>
-    <text class="math center state" x="208" y="378">R′ = CᵀR + buᵀ</text>
-    <path class="wire" d="M208 389v57"/>
-    <text class="math state" x="221" y="426">R′</text>
-  </g>
-
-  <g aria-label="第 4 层专家的读入同时依赖 R′ 和 a′">
-    <rect x="13" y="451" width="349" height="44" rx="3" fill="#e3ebdf" stroke="#879985"/>
-    <text x="30" y="479" class="module">第 4 层专家读入</text>
-    <text x="258" y="480" class="math center">R′ᵀa′</text>
+  <path d="M12 325h498" stroke="#c0cbce"/>
+  <g class="mid">
+    <text class="axis" x="80" y="354">第 3 层专家</text>
+    <text class="axis" x="257" y="354">第 4 层 CSA</text>
+    <text class="axis" x="439" y="354">第 4 层专家</text>
+    <text class="math" x="80" y="383">a</text>
+    <text class="math" x="228" y="383">Rᵀa</text>
+    <text class="math" x="297" y="383">a′</text>
+    <text class="math" x="439" y="383">R′ᵀa′</text>
+    <path class="link" d="M99 377h100"/><path class="link" d="M316 377h86"/>
   </g>
 </svg>
