@@ -107,7 +107,7 @@
 <path d="M627 682 H598 V806 H627" fill="none" stroke="#526b7b" stroke-width="1.8" marker-end="url(#arrow)"/>
 <text x="580" y="550" font-size="17" font-weight="600" fill="#142e3e" text-anchor="start">R</text>
 <text x="580" y="751" font-size="17" font-weight="600" fill="#142e3e" text-anchor="start">R</text>
-<text x="650" y="649" font-size="14" font-weight="400" fill="#526b7b" text-anchor="start">R ← R + per-stream gate × update</text>
+<text x="820" y="652" font-size="14" font-weight="400" fill="#526b7b" text-anchor="end">R ← R + per-stream gate × update</text>
 <text x="565" y="851" font-size="14" font-weight="400" fill="#526b7b" text-anchor="start">32 routed experts / top-4 + one full-width shared FFN</text>
 <path d="M506 506 H540" fill="none" stroke="#526b7b" stroke-width="1.8" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
 <path d="M273 773 V790 H520 V892 H273 V923" fill="none" stroke="#526b7b" stroke-width="1.8" marker-end="url(#arrow)"/>

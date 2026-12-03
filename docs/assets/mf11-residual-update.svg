@@ -1,79 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="384" height="474" viewBox="0 0 384 474" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">（b）第 4 层 CSA 如何更新第 2 路残差</title>
-  <desc id="desc">展开图 a 框出的注意力子层。CSA 先读取四路残差并产生一次更新 u。对一个 token，混合矩阵 C 的行是来源，列是目标。取第二列，自上而下用 C₁₂、C₂₂、C₃₂、C₄₂ 分别乘上四个旧向量，求和得到 m₂。结果加上 b₂u，写入 R′ 的第二行。四路的结果和本层新产生的 a′ 一同交给第 4 层的专家子层。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="394" height="493" viewBox="0 0 376 470" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">第 4 层注意力的 Single-Pass mHC 残差更新</title>
+  <desc id="desc">一个位置的四路旧状态 R 分成两条计算路径。左边用 C 转置乘 R，把四路混合为四路。方阵中框出的第二列决定第二输出路的混合系数。右边用传入的读系数 a 汇成一路，经过 RMSNorm 和 CSA 得到一次更新 u，再用 b 分配回四路。两条路径在加号处逐元素相加为 R′。第 4 层专家接收 R′ 和当前子层产生的读系数 a′。</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0.7 7.5 4 0 7.3Z" fill="#165b66"/></marker>
+    <marker id="tip" markerUnits="userSpaceOnUse" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="7.5" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#2c4750"/></marker>
+    <g id="state" fill="#deeeeb" stroke="#50838a" stroke-width="1.15" stroke-linejoin="round">
+      <path d="M-36 4h60l12-7h-60Z" transform="translate(0 12)"/>
+      <path d="M-36 4h60l12-7h-60Z" transform="translate(0 8)"/>
+      <path d="M-36 4h60l12-7h-60Z" transform="translate(0 4)"/>
+      <path d="M-36 4h60l12-7h-60Z" fill="#b8d9d4"/>
+    </g>
     <style>
-      text{font-family:"Source Sans 3",Arial,"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#203840}
-      .title{font-size:18px;font-weight:650}
-      .letter{font:italic 19px Georgia,serif;fill:#526c74}
-      .label{font-size:14px}.small{font-size:13px}
-      .math{font:italic 20px Georgia,"STIX Two Text",serif}
-      .matrix{font:italic 16px Georgia,"STIX Two Text",serif;text-anchor:middle;fill:#53696b}
-      .axis{font:13px Arial,sans-serif;text-anchor:middle}
-      .state{fill:#165b66}.coef{fill:#694a91}
-      .guide{fill:none;stroke:#cedad8;stroke-width:1}
+      text{font-family:Arial,"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#233a42}
+      .head{font-size:20px;font-weight:650}.panel{font:italic 20px Georgia,serif;fill:#526971}
+      .label{font-size:15.5px}.op{font-size:16.5px;font-weight:600}
+      .math{font:italic 20px Georgia,"Times New Roman",serif}.center{text-anchor:middle}
+      .wire,.branch{fill:none;stroke:#2c4750;stroke-width:1.5;stroke-linejoin:round}
+      .wire{marker-end:url(#tip)}.violet{fill:#694a85}.teal{fill:#175d63}
     </style>
   </defs>
-  <rect width="384" height="474" fill="white"/>
-  <text class="letter" x="10" y="25">(b)</text>
-  <text class="title" x="39" y="25">第 4 层 CSA 的残差更新</text>
-
-  <g aria-label="注意力用上个子层传入的读系数 a 计算一次更新 u">
-    <text class="label" x="15" y="56">用传入的 a 读出四路，计算一次注意力更新</text>
-    <text class="math state" x="15" y="83">u = <tspan font-family="Georgia,serif" font-style="normal">CSA(RMSNorm(</tspan>Rᵀa<tspan font-family="Georgia,serif" font-style="normal">))</tspan></text>
-    <text class="small" x="15" y="113">取其中一个 token，追踪它的第 2 路残差。</text>
+  <rect width="376" height="470" fill="white"/>
+  <text class="panel" x="12" y="26">(b)</text>
+  <text class="head" x="45" y="26">第 4 层 CSA 的残差更新</text>
+  <g aria-label="四路旧残差同时供给两条路径">
+    <use href="#state" x="188" y="64"/>
+    <text class="math teal" x="132" y="77" text-anchor="end">R</text>
+    <text class="label" x="242" y="77">4 × 512</text>
+    <path class="branch" d="M188 83v18M90 101h188"/>
+    <circle cx="188" cy="101" r="2.2" fill="#2c4750"/>
+    <path class="wire" d="M90 101v28"/><path class="wire" d="M278 101v28"/>
   </g>
-  <path class="guide" d="M10 127H374"/>
 
-  <g aria-label="按目标选取 C 的第二列。四个源向量按该列系数分别加权。">
-    <text class="label" x="15" y="152" font-weight="600">来源</text>
-    <text class="label" x="146" y="152" font-weight="600" text-anchor="middle">混合矩阵 C</text>
-    <text class="label" x="263" y="152" font-weight="600" text-anchor="middle">加权贡献</text>
-    <text class="small" x="15" y="176">旧残差</text>
-    <text class="small" x="146" y="176" text-anchor="middle">列 → 目标路</text>
-    <g class="axis">
-      <text x="87" y="199">1</text><text x="126" y="199" class="coef" font-weight="bold">2</text>
-      <text x="165" y="199">3</text><text x="204" y="199">4</text>
+  <g class="center" aria-label="旧状态混合和注意力更新两条独立路径">
+    <!-- These nodes have their own label gutters, apart from all connecting lines. -->
+    <rect x="19" y="132" width="142" height="134" rx="3.5" fill="#f4f0f6" stroke="#9276a1"/>
+    <text class="op violet" x="90" y="156">混合四路旧状态</text>
+    <g aria-label="四乘四系数矩阵，第二列标出第二输出路的四个混合系数">
+      <rect x="40" y="171" width="48" height="48" fill="#fff" stroke="#9a86a4"/>
+      <rect x="52" y="171" width="12" height="48" fill="#cfbbdf"/>
+      <path d="M40 183h48m-48 12h48m-48 12h48M52 171v48m12-48v48m12-48v48" fill="none" stroke="#ac9bb4" stroke-width="1"/>
+      <rect x="52" y="171" width="12" height="48" fill="none" stroke="#694a85" stroke-width="1.6"/>
     </g>
-    <rect x="67.5" y="207" width="156" height="112" fill="#f3f6f5"/>
-    <rect x="106.5" y="207" width="39" height="112" fill="#ece2f3"/>
-    <g class="guide">
-      <path d="M67.5 235h156m-156 28h156m-156 28h156M106.5 207v112m39 -112v112m39 -112v112"/>
-    </g>
-    <path d="M71.5 207h-4v112h4m148 -112h4v112h-4" fill="none" stroke="#768b89" stroke-width="1.25"/>
-    <rect x="106.5" y="207" width="39" height="112" fill="none" stroke="#694a91" stroke-width="1.55"/>
-    <g class="math state" text-anchor="middle">
-      <text x="34" y="227">r₁</text><text x="34" y="255">r₂</text><text x="34" y="283">r₃</text><text x="34" y="311">r₄</text>
-    </g>
-    <g class="matrix">
-      <text x="87" y="226">C₁₁</text><text x="126" y="226" class="coef">C₁₂</text><text x="165" y="226">C₁₃</text><text x="204" y="226">C₁₄</text>
-      <text x="87" y="254">C₂₁</text><text x="126" y="254" class="coef">C₂₂</text><text x="165" y="254">C₂₃</text><text x="204" y="254">C₂₄</text>
-      <text x="87" y="282">C₃₁</text><text x="126" y="282" class="coef">C₃₂</text><text x="165" y="282">C₃₃</text><text x="204" y="282">C₃₄</text>
-      <text x="87" y="310">C₄₁</text><text x="126" y="310" class="coef">C₄₂</text><text x="165" y="310">C₄₃</text><text x="204" y="310">C₄₄</text>
-    </g>
-    <g class="math" text-anchor="middle">
-      <text x="263" y="227"><tspan class="coef">C₁₂</tspan> <tspan class="state">r₁</tspan></text>
-      <text x="263" y="255"><tspan class="coef">C₂₂</tspan> <tspan class="state">r₂</tspan></text>
-      <text x="263" y="283"><tspan class="coef">C₃₂</tspan> <tspan class="state">r₃</tspan></text>
-      <text x="263" y="311"><tspan class="coef">C₄₂</tspan> <tspan class="state">r₄</tspan></text>
-    </g>
-    <path d="M290 214q8 0 8 11v28q0 10 8 10-8 0-8 10v28q0 11-8 11" fill="none" stroke="#497278" stroke-width="1.45"/>
-    <text class="small" x="328" y="251" text-anchor="middle">求和</text>
-    <text class="math state" x="328" y="278" text-anchor="middle">m₂</text>
+    <text class="math violet" x="120" y="202">CᵀR</text>
+    <text class="label" x="90" y="248">第 2 列 → 第 2 路</text>
+    <rect x="207" y="132" width="142" height="63" rx="3.5" fill="#ede6f2" stroke="#9276a1"/>
+    <text class="op violet" x="278" y="156">读出一路</text>
+    <text class="math violet" x="278" y="182">Rᵀa</text>
+    <path class="wire" d="M278 195v20"/>
+    <rect x="193" y="218" width="170" height="38" rx="3.5" fill="#d1e8e5" stroke="#347780" stroke-width="1.35"/>
+    <text class="op teal" x="278" y="242">RMSNorm → CSA</text>
+    <path class="wire" d="M278 256v27"/>
+    <text class="math teal" x="297" y="276">u</text>
+    <rect x="207" y="286" width="142" height="58" rx="3.5" fill="#ede6f2" stroke="#9276a1"/>
+    <text class="op violet" x="278" y="309">写回四路</text>
+    <text class="math violet" x="278" y="333">buᵀ</text>
+    <path class="wire" d="M90 266v102h80"/>
+    <path class="wire" d="M278 344v24h-72"/>
   </g>
-  <path class="guide" d="M10 335H374"/>
 
-  <g aria-label="将混合结果 m₂ 与子层写入量 b₂u 相加得到新残差的第 2 行">
-    <text class="label" x="15" y="358" font-weight="600">写回第 2 路</text>
-    <text class="math state" x="15" y="392" style="font-size:26px">r′₂ = m₂ + <tspan class="coef">b₂</tspan> u</text>
-    <path d="M185 385H251" fill="none" stroke="#165b66" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <rect x="261" y="370" width="60" height="40" fill="#f2f6f5" stroke="#819794"/>
-    <path d="M261 380h60m-60 10h60m-60 10h60" class="guide"/>
-    <rect x="261" y="380" width="60" height="10" fill="#c1dfda" stroke="#165b66" stroke-width="1.4"/>
-    <text class="math state" x="334" y="395">R′</text>
+  <g aria-label="两个四乘五百一十二张量按元素相加">
+    <circle cx="188" cy="368" r="13" fill="white" stroke="#365862" stroke-width="1.5"/>
+    <path d="M181.5 368h13m-6.5-6.5v13" fill="none" stroke="#365862" stroke-width="1.65"/>
+    <path class="wire" d="M188 381v15"/>
+    <use href="#state" x="188" y="405"/>
+    <text class="math teal" x="132" y="418" text-anchor="end">R′</text>
+    <text class="label" x="242" y="418">4 × 512</text>
   </g>
-  <path class="guide" d="M10 415H374"/>
-  <text class="label" x="15" y="439">同一位置的 <tspan class="coef">C、b、a′</tspan> 由旧残差 <tspan class="state">R</tspan> 计算。</text>
-  <text class="small" x="15" y="463">专家子层接收 <tspan class="state">R′</tspan>，用 <tspan class="coef">a′</tspan> 读取更新后的四路。</text>
+  <text class="center label" x="188" y="453">新状态与读系数 <tspan font-style="italic" fill="#694a85">a′</tspan> 一同进入专家子层</text>
 </svg>

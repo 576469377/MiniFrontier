@@ -146,7 +146,8 @@ try {
   await screenshot("handbook-desktop");
   const trace = () => evaluate("document.getElementById('trace-detail').textContent");
   assert((await trace()).includes("A₂ 从上一圈的 S₁"));
-  assert.equal(await evaluate("document.querySelectorAll('#layers .gate').length"), 4);
+  assert.equal(await evaluate("document.querySelectorAll('#trace-reader .gate').length"), 4);
+  assert(await evaluate("getComputedStyle(document.getElementById('trace-reader')).display !== 'none'"));
   await evaluate(`document.querySelector('#visit-matrix [data-pass="3"][data-offset="0"]').click()`);
   await cdp("Input.dispatchKeyEvent", {type: "keyDown", key: "ArrowDown", code: "ArrowDown", windowsVirtualKeyCode: 40});
   await cdp("Input.dispatchKeyEvent", {type: "keyUp", key: "ArrowDown", code: "ArrowDown"});
@@ -155,13 +156,21 @@ try {
   await evaluate(`document.querySelector('[data-passes="1"]').click()`);
   assert.equal(await evaluate("document.querySelector('#visit-matrix [aria-pressed=true]').getAttribute('aria-label')"), "第 1 圈，第 3 层");
   assert((await trace()).includes("首圈没有跨圈消息"));
-  assert.equal(await evaluate("document.querySelectorAll('#layers .gate').length"), 0);
+  assert.equal(await evaluate("getComputedStyle(document.getElementById('trace-reader')).display"), "none");
   await evaluate(`document.querySelector('[data-passes="3"]').click()`);
   await evaluate("document.getElementById('profile').value = 'upstream'; document.getElementById('profile').dispatchEvent(new Event('change'))");
   assert.equal(await evaluate("document.getElementById('visits').textContent"), "24 个物理层，共调用 48 次");
   await evaluate("document.querySelector('[data-passes=\"2\"]').click()");
   assert.equal(await evaluate("document.getElementById('visits').textContent"), "24 个物理层，共调用 36 次");
+  await evaluate(`document.querySelector('#visit-matrix [data-pass="2"][data-offset="11"]').click()`);
   await screenshot("handbook-mobile", 360, 800);
+  assert(await evaluate(`(() => {
+    const diagram = document.getElementById("layers").getBoundingClientRect();
+    return ["trace-source", "trace-sink"].every(id => {
+      const label = document.getElementById(id).getBoundingClientRect();
+      return label.left > diagram.left + 8 && label.right < diagram.right - 8;
+    });
+  })()`), "Two-digit hidden-state labels need space inside the mobile figure");
   assert.equal(await evaluate("document.getElementById('toc').open"), false);
   await evaluate("document.querySelector('#toc summary').focus()");
   await cdp("Input.dispatchKeyEvent", {type: "keyDown", key: "Enter", code: "Enter", text: "\r", unmodifiedText: "\r", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13});
