@@ -15,6 +15,6 @@
 
 ## 运行与复现
 
-正在研究的问题与暂停的课程记录在[当前实验安排](experiments/current-plan.md)。MiniInkling-2 把模型、优化器和样本游标滚动写入 `latest.pt`，`status.json` 记录步数、参与预测的位置数和各次验证损失。其他模型的检查点格式及恢复要求见[训练指南](guides/training.md)和[MF1 操作指南](guides/minifrontier1.md)。本地训练原件位于 `outputs/`。
+MiniInkling-2 把模型、优化器和样本游标滚动写入 `latest.pt`，`status.json` 记录步数、参与预测的位置数和各次验证损失。其他模型的检查点格式及恢复要求见[训练指南](guides/training.md)和[MF1 操作指南](guides/minifrontier1.md)。本地训练原件位于 `outputs/`。
 
-查阅旧批次实验、固定检查点诊断、六模型阶段快照和历史调度时，从[历史档案](archive/README.md)进入。原始训练方案继续以固定路径和版本提供给训练器。[策略与检验规则](training-strategies/README.md)
+查阅旧批次实验、固定检查点诊断、六模型阶段快照和历史调度时，从[历史档案](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/README.md)进入。原始训练方案继续以固定路径和版本提供给训练器。[策略与检验规则](training-strategies/README.md)

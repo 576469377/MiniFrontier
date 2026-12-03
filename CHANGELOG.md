@@ -26,4 +26,4 @@
 - Updated architecture/capability documentation, single-GPU defaults, per-component license mapping and distribution license files.
 - Installed-wheel acceptance and an actionable Git-checkout requirement for formal strategy training.
 
-No capable chat weights, completed billion-token training, qualified multi-teacher RL or measured trained-draft acceleration are released. Diagnostic completion and declining NLL do not establish model capability. A private reporting contact remains to be specified before a formal release; see [release scope](docs/releases/v0.1.0.md).
+No capable chat weights, completed billion-token training, qualified multi-teacher RL or measured trained-draft acceleration are released. Diagnostic completion and declining NLL do not establish model capability. A private reporting contact remains to be specified before a formal release; see [release scope](docs/guides/installation.md).

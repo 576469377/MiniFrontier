@@ -6,37 +6,24 @@ import json
 from importlib import import_module
 from pathlib import Path
 
+# Each family exports its config and causal LM from its own package.
+_MODEL_PREFIXES = {
+    "miniqwen4": "MiniQwen4",
+    "minikimik3": "MiniKimiK3",
+    "minideepseekv4": "MiniDeepSeekV4",
+    "minideepseekv41": "MiniDeepSeekV41",
+    "minifrontier1": "MiniFrontier1",
+    "minifrontier11": "MiniFrontier11",
+    "miniinkling2": "MiniInkling2",
+}
+
 
 def model_classes(name):
-    if name == "miniinkling2":
-        from .miniinkling2 import MiniInkling2Config, MiniInkling2ForCausalLM
-
-        return MiniInkling2Config, MiniInkling2ForCausalLM
-    if name == "minifrontier11":
-        from .minifrontier11 import MiniFrontier11Config, MiniFrontier11ForCausalLM
-
-        return MiniFrontier11Config, MiniFrontier11ForCausalLM
-    if name == "minideepseekv41":
-        from .minideepseekv41 import MiniDeepSeekV41Config, MiniDeepSeekV41ForCausalLM
-
-        return MiniDeepSeekV41Config, MiniDeepSeekV41ForCausalLM
-    if name == "minifrontier1":
-        from .minifrontier1 import MiniFrontier1Config, MiniFrontier1ForCausalLM
-
-        return MiniFrontier1Config, MiniFrontier1ForCausalLM
-    if name == "miniqwen4":
-        from .miniqwen4 import MiniQwen4Config, MiniQwen4ForCausalLM
-
-        return MiniQwen4Config, MiniQwen4ForCausalLM
-    if name == "minikimik3":
-        from .minikimik3 import MiniKimiK3Config, MiniKimiK3ForCausalLM
-
-        return MiniKimiK3Config, MiniKimiK3ForCausalLM
-    if name == "minideepseekv4":
-        from .minideepseekv4 import MiniDeepSeekV4Config, MiniDeepSeekV4ForCausalLM
-
-        return MiniDeepSeekV4Config, MiniDeepSeekV4ForCausalLM
-    raise ValueError(f"unknown model: {name}")
+    if name not in _MODEL_PREFIXES:
+        raise ValueError(f"unknown model: {name}")
+    package = import_module(f".{name}", __package__)
+    prefix = _MODEL_PREFIXES[name]
+    return getattr(package, f"{prefix}Config"), getattr(package, f"{prefix}ForCausalLM")
 
 
 def model_processing(name):

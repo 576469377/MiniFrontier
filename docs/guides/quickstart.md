@@ -47,20 +47,8 @@ CUDA_VISIBLE_DEVICES=0 MINIFRONTIER_MIN_FREE_GIB=1 uv run minifrontier quickstar
 
 生成可能为空、错误数字或乱码。此示例检查训练流程，不评定语言能力；它不启用视觉和 MTP，64-token 序列也未覆盖全部长压缩块路径。
 
-## 2026-09-09 实测
-
-| 模型 | 参数项计数（报告口径） | CPU，2 线程 | 单张 RTX 3090 |
-|---|---:|---:|---:|
-| MiniDeepSeek-V4 | 79,255 | 5.68 秒 | 10.62 秒 |
-| MiniKimi-K3 | 74,066 | 7.79 秒 | 108.17 秒 |
-| MiniQwen4 | 32,596 | 3.72 秒 | 9.29 秒 |
-
-该次 CPU 生成中，DeepSeek、Kimi 输出为空，Qwen 输出 `8`。参数计数沿用当时报告对全部 Parameter 元素求和的口径，DeepSeek 包含固定整数 hash 路由项；首页研究配置则统计浮点参数，容量与统计范围均不同。
-
-测量环境为 PyTorch 2.13，耗时从数据生成计至生成结束，不含安装和进程导入。GPU 当时与其他训练共享，且包含内核初始化/编译，不能作为独占吞吐基准或正式容量的速度估计。完整记录见[预览验收档案](../archive/experiments/preview-quickstart)。
-
 ## 安装包与浏览器
 
-安装本地构建的 wheel 后，可在 checkout 外运行 `minifrontier quickstart`，并通过 CLI 显式加载其检查点。正式 `--run-kind strategy` 仍要求 Git checkout 和策略文档，详见[支持范围](../releases/v0.1.0.md)。
+安装本地构建的 wheel 后，可在 checkout 外运行 `minifrontier quickstart`，并通过 CLI 显式加载其检查点。正式 `--run-kind strategy` 仍要求 Git checkout 和策略文档，详见[支持范围](installation.md)。
 
 `minifrontier demo --root outputs --device cpu` 默认展示正式训练已保存的检查点，能力状态单独标注。查看本页 quickstart 产物时加上 `--include-experiments`，再选择实验范围；具体操作见[实验视图](demo-experiments.md)。

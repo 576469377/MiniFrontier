@@ -55,6 +55,7 @@ function isChat(model, mode) {
 }
 function describe() {
   const model = selected();
+  $("picker-summary").textContent = model?.name || "尚未选择";
   const details = $("checkpoint-details");
   details.replaceChildren();
   $("capability").textContent = model ? (capabilities[model.capability_status] || "未验收") : "未选择";
@@ -62,7 +63,7 @@ function describe() {
   if (!model) {
     details.append(node("p", "hint", "选择一个检查点查看详情。"));
     $("selected-summary").textContent = "请选择检查点";
-    $("mode-summary").textContent = "预训练适合文本续写。后训练可使用对话模板。";
+    $("mode-summary").textContent = "选择检查点后即可生成。";
     updateControls();
     return;
   }
@@ -145,7 +146,7 @@ function renderModels() {
     }
     $("models").append(empty);
   }
-  $("scope").textContent = visible.length + " / " + models.length + " 个运行 · 按保存时间排序";
+  $("scope").textContent = visible.length + " / " + models.length + " 个运行（最新在前）";
   describe();
 }
 async function request(path, payload) {
@@ -171,7 +172,7 @@ async function refresh() {
     models = data; renderModels();
     $("list-status").textContent = "更新于 " + new Date().toLocaleTimeString("zh-CN", {hour12: false});
     if (previous && selected()?.id === previous.id && selected().version !== previous.version) {
-      $("checkpoint-notice").textContent = "这个运行已有新权重，当前选择已更新。此前生成的记录仍保留原版本。";
+      $("checkpoint-notice").textContent = "已有新权重，已选中最新版本。";
       $("checkpoint-notice").hidden = false;
     }
   } catch (error) {
@@ -197,7 +198,13 @@ function resultCard(record, compact = false) {
   const data = record.response || {}, source = record.checkpoint;
   const card = node("article", "result-card" + (record.state === "pending" ? " pending" : ""));
   const header = node("div", "result-meta"), identity = node("div");
-  identity.append(node("strong", "", names[data.model_name] || source.name), node("p", "hint", (stages[data.stage || source.stage] || data.stage || source.stage || "—") + " · step " + (data.step ?? source.step ?? "待确认") + " · " + new Date(record.created_at).toLocaleTimeString("zh-CN", {hour12: false})));
+  identity.append(node("strong", "", names[data.model_name] || source.name));
+  const label = runLabel(source);
+  if (label) {
+    const components = label.split(/[\\/]+/).filter(Boolean);
+    identity.append(node("p", "result-run", components.slice(-2).join("/")));
+  }
+  identity.append(node("p", "hint", (stages[data.stage || source.stage] || data.stage || source.stage || "—") + " · step " + (data.step ?? source.step ?? "待确认") + " · " + new Date(record.created_at).toLocaleTimeString("zh-CN", {hour12: false})));
   header.append(identity, node("span", "badge" + (record.state === "done" ? " accent" : ""), record.state === "pending" ? "处理中" : record.state === "error" ? "失败" : (data.generation_mode === "chat" ? "对话" : "续写")));
   const body = node("div", "result-content");
   body.append(node("p", "result-prompt", record.request.prompt));
@@ -297,7 +304,7 @@ async function send() {
     }
     record.response = await request("/api/generate", requestBody);
     record.state = "done";
-    setStatus("生成完成，结果已保存到当前页面记录。");
+    setStatus("已添加生成记录。");
   } catch (error) {
     record.state = "error"; record.error = error.message;
     if (error.status === 409) {
@@ -364,7 +371,7 @@ $("export").addEventListener("click", () => {
   document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 const narrowScreen = window.matchMedia("(max-width: 760px)");
-function arrangeDetails() { for (const id of ["weight-panel", "settings-panel"]) $(id).open = !narrowScreen.matches; }
+function arrangeDetails() { for (const id of ["picker-panel", "weight-panel", "settings-panel"]) $(id).open = !narrowScreen.matches; }
 narrowScreen.addEventListener("change", arrangeDetails);
 arrangeDetails();
 init();

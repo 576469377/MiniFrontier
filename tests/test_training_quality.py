@@ -2,8 +2,6 @@
 
 import io
 import json
-import runpy
-from pathlib import Path
 
 import pytest
 import torch
@@ -11,10 +9,6 @@ import torch
 from minifrontier.data import download_prefix
 from minifrontier.inference.demo import checkpoints
 from minifrontier.training.runtime import validation_indices
-
-budget_steps = runpy.run_path(
-    str(Path(__file__).resolve().parents[1] / "scripts/launch_training.py")
-)["budget_steps"]
 
 
 def test_validation_is_representative_disjoint_and_does_not_change_rng():
@@ -26,22 +20,6 @@ def test_validation_is_representative_disjoint_and_does_not_change_rng():
     assert torch.equal(before, torch.get_rng_state())
     assert sorted(validation_indices(551, limit=0, seed=42)) == list(range(551))
     assert ranks[0] == validation_indices(551, limit=128, seed=42, world_size=2)
-
-
-def test_epoch_budget_covers_the_actual_dataset_and_accounts_for_world_size():
-    manifest = {
-        "stages": {
-            "pretrain": {"train": {"supervised_tokens": 7627201}},
-            "sft": {"train": {"examples": 29449}},
-        }
-    }
-    updates, coverage = budget_steps(manifest, "sft", 256, 8, epochs=1)
-    assert updates == 3682 and coverage["examples_seen"] == 29456
-    updates, coverage = budget_steps(manifest, "pretrain", 256, 8, steps=1000)
-    assert updates == 1000 and coverage["predicted_tokens"] == 2040000
-    assert coverage["epochs"] < 0.27
-    with pytest.raises(ValueError, match="explicit"):
-        budget_steps(manifest, "pretrain", 256, 8)
 
 
 def test_reservoir_reads_the_full_source_and_is_reproducible(tmp_path, monkeypatch):

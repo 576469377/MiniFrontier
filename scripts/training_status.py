@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import os
 import shutil
 from pathlib import Path
 from typing import Any
@@ -56,10 +57,21 @@ def training_processes(proc_root=Path("/proc")):
             continue
         try:
             args = entry.joinpath("cmdline").read_bytes().decode(errors="replace").split("\0")
+            executable = Path(args[0]).name
+            if not (executable.startswith("python") or executable == "minifrontier"):
+                continue
+            if "--output" not in args:
+                continue
             cli = "minifrontier" in args or any(
                 Path(arg).name == "minifrontier" for arg in args[:2]
             )
-            if not ("minifrontier.training.train" in args or (cli and "train" in args)):
+            inline = args[args.index("-c") + 1] if "-c" in args else ""
+            if not (
+                "minifrontier.training.train" in args
+                or "minifrontier.training.miniinkling2" in args
+                or (cli and "train" in args)
+                or ("minifrontier.training" in inline and "train.main(" in inline)
+            ):
                 continue
             output = args[args.index("--output") + 1]
             path = Path(output)
@@ -79,7 +91,20 @@ def formal_row(path, processes):
     validation: dict[str, Any] = {}
     progress: dict[str, Any] = {}
     event = None
-    for row in reverse_metrics(path / "metrics.jsonl"):
+    start: dict[str, Any] = {}
+    inkling = run.get("model_name") == "miniinkling2"
+    metrics = path / "metrics.jsonl"
+    if inkling and not metrics.is_file():
+        metrics = path / "train.log"
+    for row in reverse_metrics(metrics):
+        if inkling and "step" in row and "tokens" in row:
+            if not progress:
+                progress = row
+            if "rank0_train_nll" in row:
+                recent.append(row)
+                break
+        if not start and row.get("event") == "start":
+            start = row
         if not progress and ("token_ledger" in row or "train_lm_loss" in row):
             progress = row
         if event is None and row.get("event") in {
@@ -99,7 +124,7 @@ def formal_row(path, processes):
             validation = row
         if len(recent) == 20 and validation:
             break
-    train = progress or (recent[0] if recent else {})
+    train = progress or (recent[0] if recent else start)
     train_ledger = train.get("token_ledger", train)
     ledger = train_ledger
     saved_ledger = status.get("token_ledger", status.get("ledger", {}))
@@ -115,6 +140,12 @@ def formal_row(path, processes):
         or status.get("token_budget")
     )
     consumed = ledger.get("phase_tokens", ledger.get(unit, 0))
+    if inkling:
+        unit, budget, consumed = "optimizer_updates", run.get("target_steps"), step
+        ledger = dict(ledger, ce_tokens=ledger.get("tokens", status.get("tokens", 0)))
+        history = status.get("history", [])
+        if history:
+            validation = dict(step=history[-1]["step"], nll=history[-1].get("validation_nll"))
     pids = processes.get(str(path.resolve()), []) if processes is not None else None
     state = "running" if pids else "unknown" if processes is None else "stopped"
     if pids == []:
@@ -147,15 +178,22 @@ def formal_row(path, processes):
         float(s) for s in observations if isinstance(s, (int, float)) and math.isfinite(s) and s > 0
     ]
     speed = sum(speeds) / len(speeds) if speeds else None
+    phase = run.get("stage") if inkling else run.get("mf1_phase", path.name)
     return dict(
-        model=path.parent.name,
-        phase=run.get("pretraining_program", {}).get("phase", run.get("mf1_phase", path.name)),
+        model=run.get("model_name", path.parent.name),
+        phase=(run.get("pretraining_program") or {}).get("phase", phase),
         path=str(path),
         state=state,
         pids=pids,
         process_observation="local_proc" if processes is not None else "unavailable",
         recorded_state=status.get("state"),
         step=step,
+        checkpoint_step=status.get("step"),
+        training_nll=recent[0].get(
+            "lm_loss", recent[0].get("train_lm_loss", recent[0].get("rank0_train_nll"))
+        )
+        if recent
+        else None,
         ce_tokens=ledger.get("ce_tokens", 0),
         main_ce_tokens=ledger.get(
             "main_ce_tokens",
@@ -191,33 +229,57 @@ def formal_row(path, processes):
 def formal_status(root, proc_root=Path("/proc")):
     root = Path(root).resolve()
     processes = training_processes(proc_root)
-    print(
-        json.dumps(
-            dict(disk_free_gib=round(shutil.disk_usage(root).free / 1024**3, 2), reserve_gib=80)
-        )
-    )
-    for family in (
+    legacy = root / "strategy-base-pretraining-v1"
+    disk = dict(disk_free_gib=round(shutil.disk_usage(root).free / 1024**3, 2))
+    if legacy.is_dir():
+        disk["reserve_gib"] = 80
+    print(json.dumps(disk))
+    known_families = (
         "minikimik3",
         "miniqwen4",
         "minideepseekv4",
         "minifrontier1",
         "minideepseekv41",
         "minifrontier11",
-    ):
-        candidates = [
-            p for p in (root / "strategy-base-pretraining-v1" / family).glob("*") if p.is_dir()
-        ]
-        if not candidates:
+    )
+    by_family: dict[str, list[Path]] = {}
+    for directory, subdirs, files in os.walk(root):
+        path = Path(directory)
+        legacy_phase = path.parent.parent == legacy and path.parent.name in known_families
+        if "run.json" in files or (
+            legacy_phase and {"status.json", "metrics.jsonl"}.intersection(files)
+        ):
+            record = read_json(path / "run.json")
+            family = record.get("model_name") if isinstance(record, dict) else None
+            if not family and legacy_phase:
+                family = path.parent.name
+            if isinstance(family, str) and family:
+                by_family.setdefault(family, []).append(path)
+                subdirs.clear()
+                continue
+        if ".git" in files or ".git" in subdirs or "manifest.json" in files:
+            subdirs.clear()
+        else:
+            subdirs[:] = [
+                s
+                for s in subdirs
+                if not s.startswith(".") and s not in {"tensorboard", "data", "__pycache__"}
+            ]
+
+    def priority(path):
+        files = [path / name for name in ("metrics.jsonl", "status.json", "run.json")]
+        return bool((processes or {}).get(str(path))), max(
+            (p.stat().st_mtime_ns for p in files if p.exists()), default=0
+        )
+
+    for family in sorted(set(by_family) | (set(known_families) if legacy.is_dir() else set())):
+        candidates = by_family.get(family, [])
+        if candidates:
+            active = [p for p in candidates if (processes or {}).get(str(p))]
+            for path in sorted(active or [max(candidates, key=priority)]):
+                print(json.dumps(formal_row(path, processes), ensure_ascii=False))
+        else:
             print(json.dumps(dict(model=family, state="not_started")))
-            continue
-
-        def priority(path):
-            files = [path / name for name in ("metrics.jsonl", "status.json", "run.json")]
-            return bool((processes or {}).get(str(path))), max(
-                (p.stat().st_mtime_ns for p in files if p.exists()), default=0
-            )
-
-        print(json.dumps(formal_row(max(candidates, key=priority), processes), ensure_ascii=False))
 
 
 def latest_train(path):

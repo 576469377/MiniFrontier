@@ -100,7 +100,7 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 \
 
 该命令不启动训练。训练、推理和导出入口与 MF1 共用，必须保留 `minifrontier11` 模型身份及 `1.1-reference-v1` 配置版本，见[MF1 使用指南](../guides/minifrontier1.md)。
 
-MF1.1 的训练入口（包括微型 quickstart）当前需要 Git checkout 中的版本方案；wheel 提供模型与推理代码，不能单独运行这些训练命令。分发范围见[研究预览说明](../releases/v0.1.0.md#分发支持范围)。
+MF1.1 的训练入口（包括微型 quickstart）当前需要 Git checkout 中的版本方案；wheel 提供模型与推理代码，不能单独运行这些训练命令。分发范围见[研究预览说明](../guides/installation.md#分发支持范围)。
 
 ## 实现验证与限制
 

@@ -35,7 +35,7 @@ DeepSeek：Text-v2 2.5B CE → 冻结文本做视觉 warmup（另计）→ Visio
 
 以上是完整路线，三个模型均已启动首阶段正式预训练，后续状态见[主计划](../pretraining-plan.md)。正式运行使用 `--run-kind strategy`，并通过 `--strategy-plan`、`--strategy-phase`、`--strategy-evidence` 绑定源码、数据、配置和前驱状态；需要 Git checkout。小规模诊断使用 `--run-kind acceptance`，可从 wheel 运行，结果单独记账。
 
-连续预训练还需 `--pretraining-program`、`--pretraining-phase` 和 `--schedule program`，以继承主干优化状态、累计主 CE 和阶段谱系。普通 `--init` 只加载权重并重建优化器。完整启动参数与状态继承规则见[执行配方](../archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md)。
+连续预训练还需 `--pretraining-program`、`--pretraining-phase` 和 `--schedule program`，以继承主干优化状态、累计主 CE 和阶段谱系。普通 `--init` 只加载权重并重建优化器。完整启动参数与状态继承规则见[执行配方](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md)。
 
 ## 保存、恢复与评估
 

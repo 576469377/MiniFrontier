@@ -65,7 +65,7 @@ verifier 支持整数、精确文本、严格 JSON、小函数测试、带单位
 
 轨迹与检查点共用磁盘锁和默认 50 GiB 保留线，长期运行须计入轨迹空间。RL 记录有效输入、response、图像、帧及 feature 数，零优势窗口也记录数据曝光。GRPO/MOPD 按有效 response 平均损失，DeepSeek OPD 按实际 response 位置平均，验证沿用对应分母。全零优势时跳过优化器与路由状态更新。
 
-采样沿用调用者精度，更新前检查冻结策略的概率比偏差，上限为 CPU FP32 `2e-5`、CUDA FP32 `0.001`、低精度 `0.02`，超限则停止。CUDA 单列阈值是因为 KDA chunk/recurrent 的累积方式不同。微型视觉测量及失败记录见[精度检查](../archive/audits/native-rollout-precision-v2.json)，长上下文需独立核验。
+采样沿用调用者精度，更新前检查冻结策略的概率比偏差，上限为 CPU FP32 `2e-5`、CUDA FP32 `0.001`、低精度 `0.02`，超限则停止。CUDA 单列阈值是因为 KDA chunk/recurrent 的累积方式不同。微型视觉测量及失败记录见[精度检查](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/audits/native-rollout-precision-v2.json)，长上下文需独立核验。
 
 ## 范围限制
 
