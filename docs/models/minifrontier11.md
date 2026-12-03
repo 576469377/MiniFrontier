@@ -2,10 +2,10 @@
 
 MiniFrontier1.1（MF1.1）沿用 MF1.0 的图文输入、16 层注意力顺序与专家结构，重新设计子层之间传递状态的方式。它以 Single-Pass mHC 汇合四路残差，关闭 MTP 辅助头，并采用分组优化器。研究配置有 210,859,393 个浮点参数，含视觉编码器和全部专家。[研究配置](../../configs/minifrontier11.json) · [模型实现](../../minifrontier/models/minifrontier11/modeling.py)
 
-[![（a）MF1.1 的图文输入、16 层解码器与词表输出，从下向上读取。](../assets/mf11-decoder.svg)](../assets/mf11-decoder.svg)
-[![（b）Single-Pass mHC 展示四路残差、读写系数及子层输出的依赖关系。](../assets/mf11-residual-update.svg)](../assets/mf11-residual-update.svg)
+[![（a）MF1.1 参考配置按层号展开，第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA。](../assets/mf11-decoder.svg)](../assets/mf11-decoder.svg)
+[![（b）第 4 层注意力的一次 mHC 更新。混合矩阵的第二列决定四个旧向量对第二路新状态的贡献。](../assets/mf11-residual-update.svg)](../assets/mf11-residual-update.svg)
 
-**图 1　MF1.1 解码器。** (a) 以两处文字位置和两处视觉位置示意输入如何合并。每个位置的表示复制为四路，首次读出只选择第一路（`a₀ = e₁`）。之后每层依次执行注意力和 LatentMoE。(b) 展开其中任一子层。青色实线传递残差与计算结果。紫色虚线传递混合矩阵或读写系数。图中四条横带对应残差的四行，方格对应混合矩阵的 4 × 4 形状。
+**图 1　MF1.1 解码器。** (a) 文字与视觉向量按序列位置交错。每个位置复制为四路，首次仅读第一路（`a₀ = e₁`）。图中一行是一层，各层参数独立。第 2 层在注意力前另有一次 n-gram lookup。(b) 框出的第 4 层以 CSA 产生更新。矩阵每行对应一个来源，每列对应一个目标。沿高亮列读，就能从四个旧向量算出第 2 路的新向量。
 
 <details>
 <summary>展开完整架构原图与注意力层序</summary>
@@ -27,7 +27,7 @@ u         = F(RMSNorm(h))
 R′        = Cᵀ R + b uᵀ
 ```
 
-`g` 是本子层的系数函数。4 × 4 矩阵 `C` 混合四路旧状态，四个写系数 `b` 决定各路注入多少 `u`。下一个专家子层同时接收 `R′` 和读系数 `a′`，用自己的系数函数继续更新。代码中 `a`、`a′` 和 `b` 分别对应 `pre_mix`、本次计算产生的下次读系数和 `post`。
+`g` 是本子层的系数函数。若把第 `i` 路旧向量记为 `rᵢ`，图中四项之和便是 `m₂ = C₁₂ r₁ + C₂₂ r₂ + C₃₂ r₃ + C₄₂ r₄`。本层只计算一次注意力更新 `u`，四个目标各有一个写系数，第二路得到 `r′₂ = m₂ + b₂ u`。下一个专家子层同时接收 `R′` 和读系数 `a′`，用自己的系数函数继续更新。代码中 `a`、`a′` 和 `b` 分别对应 `pre_mix`、本次计算产生的下次读系数和 `post`。
 
 `C` 经 20 次 Sinkhorn 归一化，其行和与列和接近 1。首层先读第一路状态，末层用传出的系数完成最终汇合。[系数计算与读写方向](../../minifrontier/models/minifrontier11/residual.py)
 

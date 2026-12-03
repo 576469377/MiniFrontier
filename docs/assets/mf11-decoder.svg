@@ -1,83 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="384" height="470" viewBox="0 0 384 470" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">（a）MF1.1 的图文解码器</title>
-  <desc id="desc">自下而上。视觉塔的输出替换媒体占位，文字与视觉特征按位置交错。每个位置复制为四路残差，首次读系数取第一路。淡青色区域是重复 16 次的解码层，各层分别初始化，依次计算注意力和 LatentMoE。实线传递残差，紫色虚线传递下一子层的读系数，最后读出并投影到词表。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="474" viewBox="0 0 384 474" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">（a）MF1.1 的 16 层解码器</title>
+  <desc id="desc">图文序列的每个位置复制成四个 512 维向量。沿图向下，每一行对应一个独立解码层。第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA，其余层使用 KDA。每层注意力接一个 LatentMoE。框出的第 4 层 CSA 在图 b 中展开。最后将四路读出并投影至词表。</desc>
   <defs>
-    <marker id="fwd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0.8 7.5 4 0 7.2Z" fill="#165b66"/></marker>
-    <marker id="coef" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0.8 7.5 4 0 7.2Z" fill="#694a91"/></marker>
-    <marker id="media" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0.8 7.5 4 0 7.2Z" fill="#965423"/></marker>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0.7 7.5 4 0 7.3Z" fill="#165b66"/></marker>
+    <g id="layer"><rect x="-14" y="-3.8" width="28" height="7.6" fill="#276c74"/></g>
+    <g id="expert"><rect x="-21" y="-3.8" width="42" height="7.6" fill="#c1dfda" stroke="#47848a" stroke-width=".9"/></g>
     <style>
-      text { font-family:"Source Sans 3",Arial,"Noto Sans CJK SC","PingFang SC",sans-serif; fill:#203840; }
-      .heading {font-size:17px;font-weight:650}
-      .panel {font:italic 18px Georgia,serif;fill:#48636b}
-      .label {font-size:14.5px;text-anchor:middle}
-      .sub {font-size:12px}
-      .math {font:italic 17.5px "STIX Two Text",Georgia,serif}
-      .forward,.coeff,.visual {fill:none;stroke-linejoin:round;stroke-width:1.65;marker-end:url(#fwd);stroke:#165b66}
-      .coeff {stroke:#694a91;stroke-dasharray:4 3;marker-end:url(#coef)}
-      .visual {stroke:#965423;marker-end:url(#media)}
-      .state {fill:#165b66} .violet {fill:#694a91} .amber {fill:#834919}
+      text{font-family:"Source Sans 3",Arial,"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#203840}
+      .title{font-size:18px;font-weight:650}
+      .letter{font:italic 19px Georgia,serif;fill:#526c74}
+      .label{font-size:14px}.small{font-size:13px}.axis{font:13px Arial,sans-serif;text-anchor:middle}
+      .math{font:italic 19px Georgia,"STIX Two Text",serif}
+      .state{fill:#165b66}.coef{fill:#694a91}.vision{fill:#834919}
+      .guide{fill:none;stroke:#cedad8;stroke-width:1}
+      .forward{fill:none;stroke:#165b66;stroke-width:1.5;marker-end:url(#arrow)}
     </style>
   </defs>
-  <rect width="384" height="470" fill="#fff"/>
-  <text class="panel" x="10" y="25">(a)</text>
-  <text class="heading" x="39" y="25">MF1.1 图文解码器</text>
+  <rect width="384" height="474" fill="white"/>
+  <text class="letter" x="10" y="25">(a)</text>
+  <text class="title" x="39" y="25">MF1.1 的 16 层解码器</text>
 
-  <!-- Both sublayers exchange the four residual streams and the next read vector. -->
-  <rect x="10" y="115" width="364" height="159" rx="2" fill="#e6f2ef"/>
-  <path d="M31 128H24V261H31" fill="none" stroke="#579194" stroke-width="1.3"/>
-  <text class="sub state" x="36" y="136" font-weight="600">解码层</text>
-  <text class="math state" x="337" y="136">×16</text>
-  <g aria-label="解码层中的两次残差更新">
-    <rect x="72" y="149" width="240" height="33" fill="#165b66"/>
-    <rect x="72" y="224" width="240" height="33" fill="#165b66"/>
-    <text x="82" y="171" font-size="15" font-weight="600" style="fill:white">LatentMoE</text>
-    <text x="301" y="170" text-anchor="end" class="sub" style="fill:white">32 选 4 + 共享专家</text>
-    <text x="82" y="246" font-size="15" font-weight="600" style="fill:white">注意力 <tspan font-family="Georgia,serif" font-style="italic">A</tspan><tspan dy="3" font-size="10">ℓ</tspan></text>
-    <text x="301" y="245" text-anchor="end" class="sub" style="fill:white">KDA / CSA / QSA-MLA</text>
-    <path class="forward" d="M164 224V184"/>
-    <path class="coeff" d="M220 224V184"/>
-    <text class="math state" x="144" y="210">R</text>
-    <text class="math violet" x="230" y="210">a</text>
-  </g>
-
-  <g aria-label="词表输出">
-    <text class="label" x="192" y="55">下一 token 的 logits</text>
-    <path class="forward" d="M192 77V61"/>
-    <rect x="72" y="77" width="240" height="29" fill="#f2f4f4" stroke="#acbbbb"/>
-    <text class="label" x="192" y="97">四路读出、RMSNorm 与词表投影</text>
-    <path class="forward" d="M164 149V108"/>
-    <path class="coeff" d="M220 149V108"/>
-  </g>
-
-  <g aria-label="每个位置复制为四路残差。初始读系数是第一坐标向量。">
-    <path class="forward" d="M164 306V259"/>
-    <text class="sub state" x="153" y="296" text-anchor="end">每个位置复制为四路</text>
-    <path class="coeff" d="M250 287H220V259"/>
-    <text class="math violet" x="257" y="292">a₀ = e₁</text>
-  </g>
-
-  <!-- This four-position slice is schematic, not a sampled prompt. -->
-  <g aria-label="合并后的示例序列。t 表示文本位置，v 表示视觉位置。">
-    <rect x="72" y="307" width="60" height="32" fill="#d1e9e5"/>
-    <rect x="132" y="307" width="120" height="32" fill="#f8dfb7"/>
-    <rect x="252" y="307" width="60" height="32" fill="#d1e9e5"/>
-    <rect x="72" y="307" width="240" height="32" fill="none" stroke="#718582"/>
-    <path d="M132 307v32m60 -32v32m60 -32v32" stroke="#fff" stroke-width="2"/>
+  <g aria-label="图文输入与四路初态">
+    <text x="15" y="56" class="label">图文序列</text>
+    <text x="212" y="56" class="label">每个位置的四路初态</text>
+    <rect x="15" y="66" width="152" height="27" fill="#d4eae6"/>
+    <rect x="53" y="66" width="76" height="27" fill="#f8dfb7"/>
+    <path d="M53 67v25m38 -25v25m38 -25v25" stroke="white" stroke-width="2"/>
     <g class="math" text-anchor="middle">
-      <text class="state" x="102" y="329">t₁</text><text class="amber" x="162" y="329">v₁</text>
-      <text class="amber" x="222" y="329">v₂</text><text class="state" x="282" y="329">t₂</text>
+      <text x="34" y="86" class="state">t₁</text><text x="72" y="86" class="vision">v₁</text>
+      <text x="110" y="86" class="vision">v₂</text><text x="148" y="86" class="state">t₂</text>
     </g>
-    <path class="forward" d="M88 375V355H102V341"/>
-    <path class="visual" d="M295 375V355H222V341"/>
+    <path class="forward" d="M177 79.5h24"/>
+    <path d="M212 68h50m-50 8h50m-50 8h50m-50 8h50" stroke="#276c74" stroke-width="3.5"/>
+    <text x="275" y="85" class="math state">4 × 512</text>
+    <text x="15" y="113" class="small state">t 词嵌入</text><text x="80" y="113" class="small vision">v 视觉投影</text>
+    <text x="212" y="113" class="small coef">首次只读第 1 路</text>
   </g>
-  <g aria-label="输入模态">
-    <rect x="17" y="376" width="143" height="31" fill="#e6f2ef" stroke="#75a09e"/>
-    <rect x="222" y="376" width="146" height="31" fill="#fcf0da" stroke="#be925d"/>
-    <text class="label state" x="88" y="397">词嵌入</text>
-    <text class="label amber" x="295" y="397">ViT、合并与投影</text>
-    <path class="forward" d="M88 433V409"/>
-    <path class="visual" d="M295 433V409"/>
-    <text class="label state" x="88" y="453">文字与控制 token</text>
-    <text class="label amber" x="295" y="453">图像或视频帧</text>
+
+  <path class="guide" d="M10 127H374"/>
+  <g aria-label="每行对应一层，从上至下按层号排列。同一行先运行所标注意力，再运行专家。">
+    <text x="16" y="149" class="label" font-weight="600">层号</text>
+    <text x="139" y="149" class="label" font-weight="600" text-anchor="middle">注意力</text>
+    <text x="310" y="149" class="label" font-weight="600" text-anchor="middle">专家</text>
+    <path class="guide" d="M62 145h49m56 0h51M259 145h28m46 0h32"/>
+    <g font-size="13.5" text-anchor="middle">
+      <text x="83" y="171">KDA</text><text x="145" y="171">CSA</text><text x="211" y="171">QSA-MLA</text>
+      <text x="310" y="171">LatentMoE</text>
+    </g>
+    <rect x="11" y="222" width="356" height="15" fill="#e8f3f0"/>
+    <path class="guide" d="M83 179v219m62 -219v219m66 -219v219m99 -219v219"/>
+    <path class="guide" stroke-dasharray="2 3" d="M12 236.5h355M12 292.5h355M12 348.5h355"/>
+    <!-- One mark per independent layer; position, not color, identifies the attention kind. -->
+    <g aria-label="KDA 出现在第 1 至 3、5 至 7、9 至 11、13 至 15 层">
+      <use href="#layer" x="83" y="187.5"/><use href="#layer" x="83" y="201.5"/><use href="#layer" x="83" y="215.5"/>
+      <use href="#layer" x="83" y="243.5"/><use href="#layer" x="83" y="257.5"/><use href="#layer" x="83" y="271.5"/>
+      <use href="#layer" x="83" y="299.5"/><use href="#layer" x="83" y="313.5"/><use href="#layer" x="83" y="327.5"/>
+      <use href="#layer" x="83" y="355.5"/><use href="#layer" x="83" y="369.5"/><use href="#layer" x="83" y="383.5"/>
+    </g>
+    <g aria-label="第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA">
+      <use href="#layer" x="145" y="229.5"/><use href="#layer" x="145" y="341.5"/>
+      <use href="#layer" x="211" y="285.5"/><use href="#layer" x="211" y="397.5"/>
+    </g>
+    <g aria-label="每层分别有一个 LatentMoE">
+      <use href="#expert" x="310" y="187.5"/><use href="#expert" x="310" y="201.5"/><use href="#expert" x="310" y="215.5"/><use href="#expert" x="310" y="229.5"/>
+      <use href="#expert" x="310" y="243.5"/><use href="#expert" x="310" y="257.5"/><use href="#expert" x="310" y="271.5"/><use href="#expert" x="310" y="285.5"/>
+      <use href="#expert" x="310" y="299.5"/><use href="#expert" x="310" y="313.5"/><use href="#expert" x="310" y="327.5"/><use href="#expert" x="310" y="341.5"/>
+      <use href="#expert" x="310" y="355.5"/><use href="#expert" x="310" y="369.5"/><use href="#expert" x="310" y="383.5"/><use href="#expert" x="310" y="397.5"/>
+    </g>
+    <g class="axis">
+      <text x="29" y="192">1</text><text x="29" y="234" font-weight="bold">4</text><text x="29" y="290">8</text>
+      <text x="29" y="346">12</text><text x="29" y="402">16</text>
+    </g>
+    <rect x="127" y="223" width="36" height="13" fill="none" stroke="#165b66" stroke-width="1.45"/>
+    <text class="letter" x="103" y="234" style="font-size:14px;fill:#165b66">(b)</text>
+    <path class="forward" d="M169 229.5H282"/>
   </g>
+
+  <path class="guide" d="M10 415H374"/>
+  <text class="label state" x="15" y="440" font-weight="600">四路读出</text>
+  <path class="forward" d="M82 435h22"/>
+  <text class="label" x="115" y="440">RMSNorm</text>
+  <path class="forward" d="M191 435h22"/>
+  <text class="label" x="224" y="440">词表投影</text>
+  <text class="small" x="15" y="464">末层的读系数决定各路对输出的贡献。</text>
 </svg>

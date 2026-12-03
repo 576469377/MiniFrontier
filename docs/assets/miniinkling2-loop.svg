@@ -1,102 +1,115 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="572"
-     viewBox="0 0 600 429" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">MiniInkling-2 的共享循环核心与状态读写</title>
-  <desc id="desc">上图中，第一层的输出 X 通过实线进入三次共享权重的核心调用。第一、二圈产生的状态集合沿虚线供下一圈读取，第三圈的输出进入第四层。下图展开第二或第三圈的核心。第二、三层分别通过自己的查询读取上一圈的同一组状态。这两层本圈的隐藏输出组成新的状态集合。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="716" viewBox="0 0 496 504"
+     role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">MiniInkling-2 的层调用与跨圈读取</title>
+  <desc id="desc">上图每列是一圈，每行是一个共享层。L₁ 的前置状态 X 同时供三圈使用，每圈先调用 L₂，再调用 L₃。两层输出合成 S₁ 或 S₂，供下一圈的两层分别读取；仅第三圈的完整输出接入 L₄。下图放大第二圈 L₂ 的读取：针对同一个 token，Q、K、V 和专家入口各自的查询，对上一圈两个归一化状态分配一对和为一的权重，得到各自的消息。</desc>
   <defs>
-    <marker id="flow-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-      <path d="M0 .6 7 4 0 7.4Z" fill="#165b66"/>
+    <marker id="flow-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#19626a"/>
     </marker>
-    <marker id="state-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
-      <path d="m.5 .6 6.5 3.4-6.5 3.4" fill="none" stroke="#694a91" stroke-width="1.2"/>
+    <marker id="read-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="m1 1 5.5 3L1 7" fill="none" stroke="#725096" stroke-width="1.4"/>
     </marker>
     <style>
-      text { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #253a3c; }
-      .heading { font-size: 20px; font-weight: 600; }
-      .letter { font: italic 21px Georgia, "Times New Roman", serif; }
-      .symbol, .term, .index { font-family: "STIX Two Text", Georgia, "Times New Roman", serif; font-style: italic; text-anchor: middle; }
-      .symbol { font-size: 29px; }
-      .term { font-size: 23px; }
-      .index { font-size: 20px; fill: #4c6465; }
-      .sub { font-size: 66%; }
-      .layer { fill: #165b66; }
-      .message { fill: #694a91; }
-      .core { fill: #d9eeea; stroke: #4b8889; stroke-width: 1.2; }
-      .flow { fill: none; stroke: #165b66; stroke-width: 1.8; stroke-linejoin: round; }
-      .memory { fill: none; stroke: #694a91; stroke-width: 1.8; stroke-dasharray: 5 3; stroke-linejoin: round; }
+      svg { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #233a3c; }
+      .heading { font-size: 22px; font-weight: 600; }
+      .label { font-size: 17px; }
+      .small { font-size: 16px; fill: #526768; }
+      .panel, .math, .formula { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .panel { font-size: 23px; }
+      .math { font-size: 24px; }
+      .formula { font-size: 23px; }
+      .sub { font-size: 68%; }
+      .mid { text-anchor: middle; }
+      .teal { fill: #165e65; }
+      .violet { fill: #69468c; }
+      .flow { fill: none; stroke: #19626a; stroke-width: 2.1; stroke-linejoin: round; }
+      .read { fill: none; stroke: #725096; stroke-width: 1.7; stroke-dasharray: 4 3; stroke-linejoin: round; }
+      .bracket { fill: none; stroke: #725096; stroke-width: 1.6; stroke-linejoin: round; }
     </style>
   </defs>
-  <rect width="600" height="429" fill="#fff"/>
-  <text class="letter" x="14" y="27">(a)</text>
-  <text class="heading" x="50" y="27">沿计算深度展开三圈</text>
+  <rect width="496" height="504" fill="#fff"/>
+  <text class="panel" x="14" y="30">(a)</text>
+  <text class="heading" x="53" y="30">三圈共用两个物理层</text>
 
-  <text class="symbol" x="33" y="67">L<tspan class="sub" dy="5">1</tspan></text>
-  <path class="flow" d="M57 61H443"/>
-  <text class="term layer" x="85" y="52">X</text>
+  <g class="mid label">
+    <text x="116" y="66">第 1 圈</text>
+    <text x="262" y="66">第 2 圈</text>
+    <text x="408" y="66">第 3 圈</text>
+  </g>
+  <g fill="#eaf3f0">
+    <rect x="12" y="111" width="429" height="32" rx="3"/>
+    <rect x="12" y="171" width="429" height="32" rx="3"/>
+  </g>
+  <g class="math teal">
+    <text x="22" y="94">L<tspan class="sub" dy="4">1</tspan></text>
+    <text x="22" y="134">L<tspan class="sub" dy="4">2</tspan></text>
+    <text x="22" y="194">L<tspan class="sub" dy="4">3</tspan></text>
+  </g>
+  <text class="math teal" x="66" y="82">X</text>
+  <path class="flow" d="M52 88H408"/>
   <g class="flow" marker-end="url(#flow-head)">
-    <path d="M119 61V90"/><path d="M281 61V90"/><path d="M443 61V90"/>
+    <path d="M116 88V117"/><path d="M262 88V113"/><path d="M408 88V117"/>
+    <path d="M116 134V177"/><path d="M262 140V177"/><path d="M408 134V177"/>
+    <path d="M408 194v34h32"/>
   </g>
-  <g fill="#165b66"><circle cx="119" cy="61" r="2.4"/><circle cx="281" cy="61" r="2.4"/></g>
-  <g class="core">
-    <rect x="83" y="93" width="72" height="42"/><rect x="245" y="93" width="72" height="42"/>
-    <rect x="407" y="93" width="72" height="42"/>
+  <g fill="#19626a">
+    <circle cx="116" cy="88" r="2.4"/><circle cx="262" cy="88" r="2.4"/>
+    <circle cx="116" cy="127" r="6.5"/><circle cx="262" cy="127" r="6.5"/><circle cx="408" cy="127" r="6.5"/>
+    <circle cx="116" cy="187" r="6.5"/><circle cx="262" cy="187" r="6.5"/><circle cx="408" cy="187" r="6.5"/>
   </g>
-  <g class="symbol">
-    <text class="layer" x="119" y="121">C<tspan class="sub" dy="5">θ</tspan></text>
-    <text class="layer" x="281" y="121">C<tspan class="sub" dy="5">θ</tspan></text>
-    <text class="layer" x="443" y="121">C<tspan class="sub" dy="5">θ</tspan></text>
-    <text x="566" y="121">L<tspan class="sub" dy="5">4</tspan></text>
-  </g>
-  <g class="memory" marker-end="url(#state-head)">
-    <path d="M138 136v17h124v-16"/><path d="M300 136v17h124v-16"/>
-  </g>
-  <g class="term message">
-    <text x="200" y="144" class="message">S<tspan class="sub" dy="4">1</tspan></text>
-    <text x="362" y="144" class="message">S<tspan class="sub" dy="4">2</tspan></text>
-  </g>
-  <path class="flow" d="M480 114h64" marker-end="url(#flow-head)"/>
-  <text class="term layer" x="512" y="103">Y<tspan class="sub" dy="4">3</tspan></text>
-  <g class="index">
-    <text x="119" y="181">t = 1</text><text x="281" y="181">t = 2</text><text x="443" y="181">t = 3</text>
-  </g>
+  <circle cx="262" cy="127" r="11.3" fill="none" stroke="#725096" stroke-width="1.6"/>
 
-  <rect x="0" y="199" width="600" height="230" fill="#f0f7f5"/>
-  <path d="M0 199H600" stroke="#b7d4ce"/>
-  <text class="letter" x="14" y="229">(b)</text>
-  <text class="heading" x="50" y="229">展开共享核心 <tspan class="term layer">C<tspan class="sub" dy="4">θ</tspan></tspan></text>
+  <!-- A collecting bracket groups both outputs. The fork at right distributes the bank to both receivers. -->
+  <g class="bracket">
+    <path d="M128 127h10v60h-10"/><path d="M279 127h5v60h-10"/>
+  </g>
+  <g class="read">
+    <path d="M138 157h91m0-30v60"/><path d="M284 157h91m0-30v60"/>
+  </g>
+  <g class="read" marker-end="url(#read-head)">
+    <path d="M229 127h19"/><path d="M229 187h22"/>
+    <path d="M375 127h22"/><path d="M375 187h22"/>
+  </g>
+  <g class="mid math violet">
+    <text x="181" y="151">S<tspan class="sub" dy="4">1</tspan></text>
+    <text x="327" y="151">S<tspan class="sub" dy="4">2</tspan></text>
+  </g>
+  <text class="math teal" x="372" y="229">Y<tspan class="sub" dy="4">3</tspan></text>
+  <text class="math teal" x="449" y="235">L<tspan class="sub" dy="4">4</tspan></text>
 
-  <text class="term message" x="300" y="264">S<tspan class="sub" dy="4">t−1</tspan></text>
-  <g class="memory" marker-end="url(#state-head)">
-    <path d="M268 258h-94v36"/><path d="M332 258h72v36"/>
+  <path d="M14 252H482" stroke="#cedbd9"/>
+  <text class="panel" x="14" y="286">(b)</text>
+  <text class="heading" x="53" y="286">第 2 圈的 L₂ 如何读取 S₁</text>
+  <g class="mid small">
+    <text x="51" y="348">可学习查询</text>
+    <text x="215" y="323">上一圈两层的权重</text>
+    <text x="390" y="348">门控后送入</text>
   </g>
-  <g class="term">
-    <text class="message" x="193" y="284">A<tspan class="sub" dy="4">2</tspan></text>
-    <text class="message" x="385" y="284">A<tspan class="sub" dy="4">3</tspan></text>
+  <path d="M130 331h169" stroke="#d6ccdf"/>
+  <g class="mid math violet">
+    <text x="167" y="354">h<tspan class="sub" dy="4">2</tspan></text>
+    <text x="263" y="354">h<tspan class="sub" dy="4">3</tspan></text>
   </g>
-
-  <text class="symbol layer" x="43" y="321">X</text>
-  <g fill="#fff" stroke="#4b8889" stroke-width="1.2">
-    <rect x="139" y="296" width="70" height="40"/><rect x="369" y="296" width="70" height="40"/>
+  <path d="M111 363h205v128H111z" fill="#f5f0f7"/>
+  <path class="bracket" d="M120 363h-9v128h9m187-128h9v128h-9"/>
+  <g class="mid formula">
+    <text x="51" y="385">q<tspan class="sub" dy="4">Q</tspan></text>
+    <text x="51" y="416">q<tspan class="sub" dy="4">K</tspan></text>
+    <text x="51" y="447">q<tspan class="sub" dy="4">V</tspan></text>
+    <text x="51" y="478">q<tspan class="sub" dy="4">E</tspan></text>
   </g>
-  <g class="symbol">
-    <text class="layer" x="174" y="323">L<tspan class="sub" dy="5">2</tspan></text>
-    <text class="layer" x="404" y="323">L<tspan class="sub" dy="5">3</tspan></text>
-    <text class="layer" x="553" y="323">Y<tspan class="sub" dy="5">t</tspan></text>
+  <g class="mid formula violet">
+    <text x="167" y="385">a</text><text x="263" y="385">1 − a</text>
+    <text x="167" y="416">b</text><text x="263" y="416">1 − b</text>
+    <text x="167" y="447">c</text><text x="263" y="447">1 − c</text>
+    <text x="167" y="478">d</text><text x="263" y="478">1 − d</text>
   </g>
-  <g class="flow" marker-end="url(#flow-head)">
-    <path d="M62 316h75"/><path d="M210 316h157"/><path d="M440 316h90"/>
+  <g class="read" marker-end="url(#read-head)">
+    <path d="M321 379h24"/><path d="M321 410h24"/>
+    <path d="M321 441h24"/><path d="M321 472h24"/>
   </g>
-
-  <!-- Each tap takes the hidden component from the corresponding layer's output. -->
-  <g fill="#694a91"><circle cx="252" cy="316" r="2.7"/><circle cx="479" cy="316" r="2.7"/></g>
-  <g class="memory" marker-end="url(#state-head)">
-    <path d="M252 318v32h54v17"/><path d="M479 318v32H363v17"/>
-  </g>
-  <g fill="#eee7f4" stroke="#9b84b3" stroke-width="1.1">
-    <rect x="277" y="369" width="115" height="36"/><path d="M334.5 369v36"/>
-  </g>
-  <text class="term message" x="248" y="394">S<tspan class="sub" dy="4">t</tspan></text>
-  <g class="term">
-    <text class="message" x="306" y="393">h<tspan class="sub" dy="4">2</tspan></text>
-    <text class="message" x="363" y="393">h<tspan class="sub" dy="4">3</tspan></text>
+  <g class="label">
+    <text x="354" y="385">Q 投影</text><text x="354" y="416">K 投影</text>
+    <text x="354" y="447">V 投影</text><text x="354" y="478">专家网络</text>
   </g>
 </svg>
