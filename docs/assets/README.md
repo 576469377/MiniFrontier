@@ -4,17 +4,20 @@
 
 | 图示 | 适合查看 |
 |---|---|
+| [MF1 的十六层注意力](mf1-attention-schedule.svg) | 按层号对照 KDA、CSA 与 QSA-MLA，查看两版主干如何交替使用三种历史读取方式 |
 | [minifrontier11-architecture.svg](minifrontier11-architecture.svg) | MF1.1 的 211M 结构：统一图文输入、16 层注意力、Single-Pass mHC、LatentMoE 与 lookup；无 MTP |
 | [minideepseekv41-architecture.svg](minideepseekv41-architecture.svg) | V4.1 的 242M 文本配置：6+6 CED、CSA2 共享与读取、Single-Pass mHC、Engram |
 | [minifrontier-architecture.svg](minifrontier-architecture.svg) | MF1.0 模块概览；参数与层序以[模型说明](../models/minifrontier1.md)为准 |
 | [minifrontier1-detail.svg](minifrontier1-detail.svg) | MF1.0 的 228M 完整结构：输入汇合、16 层顺序、GR 子层读写、lookup 与 MTP |
 | [minifrontier1-decoder.svg](minifrontier1-decoder.svg) | MF1.0 单层展开：GR 读写、残差旁路、潜在空间路由专家和全宽共享分支 |
 | [minifrontier1-attention.svg](minifrontier1-attention.svg) | MF1.0 三种历史读取方式：KDA 递推、CSA 压缩 KV、QSA-MLA 原始 token 检索及缓存差异 |
-| [miniinkling2-loop-path.png](miniinkling2-loop-path.png) | MiniInkling-2 教学版的四个物理层，以及单个 token 走过共享中间层的三圈路径 |
+| [MiniInkling-2 的三圈计算](miniinkling2-loop.svg) | 实线表示每圈的前向路径，虚线表示从上一圈读取消息。[原始层序插图](miniinkling2-loop-path.png) |
 
 SVG 原图可放大查看单层计算与张量路径。Kimi、Qwen 和 DeepSeek-V4 的模型页也附有上游报告图，出处、图号和使用条款见[报告图索引](upstream/README.md)。
 
 ## 实验插图
+
+[循环深度实验](../experiments/miniinkling2-training.md)有两张可以放大的训练图：[十个共同测点的损失差](../experiments/miniinkling2/loop-loss-difference.svg)与[三圈模型的验证曲线](../experiments/miniinkling2/validation-loss.svg)。
 
 - [换图实验](v41-image-swap-example.png)展示问题相同、颜色不同的两张留出图片。第 8,665 步的 V4.1 检查点对两张图都回答「红色」。[评测方法与对照结果](../guides/learning-path.md#看图时模型用了什么)
 - [检查点工作台](checkpoint-workbench.webp)展示两个教学模型对同一提示的实际续写。两者均训练 2,048 步，使用相同解码设置。[操作步骤](../guides/demo-experiments.md)

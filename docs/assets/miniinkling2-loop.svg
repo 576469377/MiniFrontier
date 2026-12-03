@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" width="990" height="657" viewBox="0 0 660 438"
+     role="img" aria-labelledby="title description">
+  <title id="title">MiniInkling-2 教学配置的三圈计算</title>
+  <desc id="description">第 1 层执行一次，它的输出是每一圈的起点。每圈依次运行第 2、3 层，两层分别跨圈共享权重。
+    第二、三圈的两层还各自从上一圈保存的状态中读取消息。第三圈结束后才运行第 4 层。一个 token 共经过八次层调用。</desc>
+  <defs>
+    <marker id="forward-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 L2 4 Z" fill="#116b70"/>
+    </marker>
+    <marker id="message-arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 L2 4 Z" fill="#99621d"/>
+    </marker>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #18343c; }
+      .title { font-size: 29px; font-weight: 700; }
+      .meta, .key { font-size: 16px; }
+      .meta { fill: #486169; }
+      .section { font-size: 18px; font-weight: 600; }
+      .pass { font-size: 17px; fill: #3f595f; }
+      .layer { font-size: 25px; font-weight: 600; text-anchor: middle; }
+      .core { fill: #edf6f4; stroke: #3a7d7d; stroke-width: 1.5; }
+      .outer { fill: #214951; }
+      .outer-label { fill: #fff; }
+      .flow, .message { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .flow { stroke: #116b70; stroke-width: 2.5; }
+      .message { stroke: #99621d; stroke-width: 2; stroke-dasharray: 4 4; }
+    </style>
+  </defs>
+  <rect width="660" height="438" fill="#fff"/>
+  <text class="title" x="24" y="42">中间两层的三圈计算</text>
+  <text class="meta" x="636" y="40" text-anchor="end">MiniInkling-2 · 教学配置</text>
+  <path d="M24 65 H636" stroke="#9eb1b4" stroke-width="1"/>
+
+  <g class="section" text-anchor="middle">
+    <text x="66" y="102">前置层</text>
+    <text x="354" y="102">共享中间层</text>
+    <text x="594" y="102">收尾层</text>
+  </g>
+  <path d="M234 114 V110 H474 V114" fill="none" stroke="#729a9b"/>
+
+  <!-- The prelude output is reused at the start of every pass. -->
+  <g class="flow">
+    <path d="M108 156 H135 V346"/>
+    <path d="M135 156 H230" marker-end="url(#forward-arrow)"/>
+    <path d="M135 251 H230" marker-end="url(#forward-arrow)"/>
+    <path d="M135 346 H230" marker-end="url(#forward-arrow)"/>
+    <path d="M325 156 H379" marker-end="url(#forward-arrow)"/>
+    <path d="M325 251 H379" marker-end="url(#forward-arrow)"/>
+    <path d="M325 346 H379" marker-end="url(#forward-arrow)"/>
+    <path d="M474 156 H499 M474 251 H499"/>
+    <path d="M474 346 H548" marker-end="url(#forward-arrow)"/>
+  </g>
+  <g fill="#116b70">
+    <circle cx="135" cy="156" r="3.6"/><circle cx="135" cy="251" r="3.6"/>
+  </g>
+  <g class="pass" text-anchor="middle">
+    <text x="182" y="145">第 1 圈</text>
+    <text x="182" y="240">第 2 圈</text>
+    <text x="182" y="335">第 3 圈</text>
+  </g>
+
+  <!-- For the teaching config the saved states are the outputs of layers 2 and 3.
+       Each receiving layer queries both states with its own four learned queries. -->
+  <g class="message">
+    <path d="M354 156 V203 M499 156 V203 H279"/>
+    <path d="M279 203 V224" marker-end="url(#message-arrow)"/>
+    <path d="M429 203 V224" marker-end="url(#message-arrow)"/>
+    <path d="M354 251 V298 M499 251 V298 H279"/>
+    <path d="M279 298 V319" marker-end="url(#message-arrow)"/>
+    <path d="M429 298 V319" marker-end="url(#message-arrow)"/>
+  </g>
+  <g fill="#99621d">
+    <circle cx="354" cy="156" r="3"/><circle cx="499" cy="156" r="3"/>
+    <circle cx="354" cy="251" r="3"/><circle cx="499" cy="251" r="3"/>
+  </g>
+  <g class="core">
+    <rect x="234" y="133" width="91" height="46" rx="5"/><rect x="383" y="133" width="91" height="46" rx="5"/>
+    <rect x="234" y="228" width="91" height="46" rx="5"/><rect x="383" y="228" width="91" height="46" rx="5"/>
+    <rect x="234" y="323" width="91" height="46" rx="5"/><rect x="383" y="323" width="91" height="46" rx="5"/>
+  </g>
+  <rect class="outer" x="24" y="133" width="84" height="46" rx="5"/>
+  <rect class="outer" x="552" y="323" width="84" height="46" rx="5"/>
+  <g class="layer">
+    <text class="outer-label" x="66" y="165">层 1</text>
+    <text x="279.5" y="165">层 2</text><text x="428.5" y="165">层 3</text>
+    <text x="279.5" y="260">层 2</text><text x="428.5" y="260">层 3</text>
+    <text x="279.5" y="355">层 2</text><text x="428.5" y="355">层 3</text>
+    <text class="outer-label" x="594" y="355">层 4</text>
+  </g>
+
+  <path d="M24 391 H636" stroke="#c9d5d5" stroke-width="1"/>
+  <path class="flow" d="M24 414 H51" marker-end="url(#forward-arrow)"/>
+  <text class="key" x="60" y="420">前向计算</text>
+  <path class="message" d="M145 414 H172" marker-end="url(#message-arrow)"/>
+  <text class="key" x="182" y="420">读取上一圈状态</text>
+  <text class="meta" x="636" y="420" text-anchor="end">1 + 2 × 3 + 1 = 8 次层调用</text>
+</svg>
