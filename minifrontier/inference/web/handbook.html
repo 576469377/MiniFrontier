@@ -66,23 +66,52 @@ figcaption strong { color:var(--gold); }
 .profile-control { display:flex; align-items:center; gap:9px; }
 .schematic .figure-head label { color:#395554; font-size:.84rem; }
 .schematic .figure-head select { border-color:#a1bab7; color:#243e41; font-size:.84rem; }
-.diagram-board { background:#f7faf8; }
-.diagram-board svg { display:block; width:100%; max-width:650px; height:225px; margin:auto; }
-.diagram-board .operator,.diagram-board .tensor { font-family:"STIX Two Text","Cambria Math","Times New Roman",serif; font-style:italic; }
-.diagram-board .operator { font-size:26px; fill:#243a40; }
-.diagram-board .tensor { font-size:17px; fill:var(--forward); }
-.diagram-board .memory-label { fill:var(--relay); }
-.diagram-board .physical,.diagram-board .output-label { fill:#3d5152; font:13px var(--sans); }
-.diagram-board .shared-label { fill:var(--forward); font-weight:650; }
-.diagram-board .pass-index { fill:#445d5d; font:italic 14px "Cambria Math","Times New Roman",serif; }
-.diagram-board .signal,.diagram-board .memory { fill:none; }
-.diagram-board .signal { stroke:var(--forward); stroke-width:1.7; }
-.diagram-board .memory { stroke:var(--relay); stroke-width:1.8; stroke-dasharray:4.5 3; }
-.diagram-board .junction { fill:var(--forward); }
-.diagram-board .core-cell { fill:var(--shared); stroke:var(--forward); stroke-width:1.15; }
-.diagram-board .core-symbol { fill:var(--forward); }
-.diagram-board .unshared-layer { fill:#748780; }
-.diagram-board .shared-layer { fill:#367d7e; }
+.diagram-board { display:grid; grid-template-columns:minmax(196px,.85fr) minmax(0,1.6fr); background:#f7faf8; }
+.visit-panel,.trace-panel { min-width:0; padding:15px clamp(10px,1.4vw,18px) 13px; }
+.visit-panel { border-right:1px solid #cbdbd7; }
+.diagram-board h3 { margin:0 0 10px; font:650 15px/1.5 var(--sans); }
+.trace-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.trace-head small { color:var(--quiet); font:12px var(--sans); font-variant-numeric:tabular-nums; }
+.visit-table { table-layout:fixed; margin:0; font-size:13px; }
+.visit-table thead,.visit-table th,.visit-table td { border:0; }
+.visit-table th,.visit-table td { padding:0; vertical-align:middle; text-align:center; }
+.visit-table thead th { height:27px; border-bottom:1px solid #c8d8d3; color:#496361; font:500 12px var(--sans); }
+.visit-table th:first-child { width:48px; text-align:left; }
+.visit-table tbody th { color:var(--forward); font:italic 16px Georgia,serif; }
+.visit-table button { display:grid; place-items:center; width:100%; height:29px; position:relative; border:0; background:transparent; color:var(--forward); }
+.visit-table button::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:#a5bfbb; }
+.visit-table .prelude th,.visit-table tfoot th { font:500 12px var(--sans); color:#496361; }
+.visit-table .prelude td { position:relative; height:20px; }
+.visit-table .prelude td::before { content:""; position:absolute; top:50%; left:0; right:0; border-top:1.25px solid #588482; }
+.visit-table .prelude td:last-child::before { right:50%; }
+.visit-table .prelude td::after { content:""; position:absolute; left:50%; top:50%; bottom:0; border-left:1px solid #a5bfbb; }
+.visit-table tfoot td { position:relative; height:30px; vertical-align:bottom; color:var(--relay); font:italic 16px/1.2 Georgia,serif; }
+.visit-table tfoot td::before { content:""; position:absolute; top:0; left:50%; height:8px; width:1px; background:#a5bfbb; }
+.visit-table .last-state { color:var(--forward); }
+.visit-routes { margin-top:7px; font:12px/1.6 var(--sans); color:#496361; }
+.visit-table button span { box-sizing:content-box; position:relative; width:8px; height:8px; border-radius:50%; border:1.25px solid #588482; background:#f7faf8; }
+.visit-table button[aria-pressed="true"] span { background:var(--forward); border-color:var(--forward); box-shadow:0 0 0 3px #f7faf8,0 0 0 4.3px var(--forward); }
+.visit-table button:hover span { border-color:var(--forward); background:var(--shared); }
+.visit-table button[aria-pressed="true"]:hover span { background:var(--forward); }
+.visit-table button:focus-visible { outline-offset:-2px; }
+.trace-panel svg { display:block; width:100%; }
+.trace-panel .signal,.trace-panel .memory { fill:none; stroke-linejoin:round; }
+.trace-panel .signal { stroke:var(--forward); stroke-width:1.6; }
+.trace-panel .memory { stroke:var(--relay); stroke-width:1.5; stroke-dasharray:4 2.5; }
+.trace-panel .tensor { font:italic 19px "Cambria Math",Georgia,serif; fill:var(--forward); }
+.trace-panel .memory-label { fill:var(--relay); }
+.trace-panel .reader-label { font:12px var(--sans); fill:var(--relay); }
+.trace-panel .gate { fill:#fff; stroke:var(--relay); stroke-width:1.2; }
+.trace-panel .bank { fill:#f1edf5; stroke:var(--relay); stroke-width:1.1; }
+.trace-panel .module { fill:var(--shared); stroke:#7baba7; stroke-width:1; }
+.trace-panel .module-label { font:600 14px var(--sans); fill:var(--forward); }
+.trace-panel .port { font:italic 13px Georgia,serif; fill:var(--relay); }
+#schematic[data-profile="upstream"] .trace-panel { align-self:center; }
+.trace-detail { font:13px/1.65 var(--sans); color:#395456; }
+@media(max-width:785px) {
+  .diagram-board { grid-template-columns:1fr; }
+  .visit-panel { border-right:0; border-bottom:1px solid #cbdbd7; }
+}
 .schematic figcaption { padding-top:7px; border-top:1px solid #b9cdca; }
 .schematic figcaption strong { color:var(--forward); }
 .schematic figcaption output { font-variant-numeric:tabular-nums; }
@@ -199,13 +228,17 @@ footer .wrap { padding-block:14px; }
 <section id="mechanism" aria-label="一个词怎样走过四层">
 <figure class="schematic" id="schematic" data-profile="teaching">
 <div class="figure-head"><div class="profile-control"><label for="profile">模型配置</label><select id="profile"><option value="teaching">教学模型 · 4 层</option><option value="reference">本地参考 · 12 层</option><option value="upstream">上游模型 · 24 层</option></select></div><div class="pass-controls" role="group" aria-label="图示循环次数"><button type="button" data-passes="1" aria-pressed="false">1 圈</button><button type="button" data-passes="2" aria-pressed="false">2 圈</button><button type="button" data-passes="3" aria-pressed="true">3 圈</button></div></div>
-<div class="diagram-board"><svg id="layers" role="img" aria-labelledby="layers-title layers-desc">
-<title id="layers-title">沿循环维度展开的解码器</title><desc id="layers-desc"></desc>
+<div class="diagram-board">
+<div class="visit-panel"><h3 id="visit-title">共享层的调用</h3>
+<table id="visit-matrix" class="visit-table" role="grid" aria-labelledby="visit-title" aria-describedby="visit-help"></table><p class="visit-routes" id="visit-routes"></p></div>
+<div class="trace-panel"><div class="trace-head"><h3 id="trace-title"></h3><small id="call-index"></small></div>
+<svg id="layers" role="img" aria-labelledby="trace-title layers-desc"><desc id="layers-desc"></desc>
 <defs>
   <marker id="flow-arrow" viewBox="0 0 7 6" refX="6.5" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 7 3 0 6Z" fill="#165b66"/></marker>
-  <marker id="message-arrow" viewBox="0 0 7 6" refX="6.5" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 7 3 0 6Z" fill="#694a91"/></marker>
-</defs><g id="layer-map"></g></svg></div>
-<figcaption><strong>图 1　解码器的循环展开。</strong> <output id="visits" aria-live="polite">4 个物理层，共调用 8 次</output>。上方每格代表一个物理层，青色中段由各圈共用。前置状态 <i>X</i> 送入每一圈的核心 <i>C</i><sub>θ</sub>。<span id="diagram-note"></span>末圈的完整输出经 <i>T</i> 送入词表头。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/assets/miniinkling2-loop-path.png">教学版原图</a></figcaption>
+  <marker id="message-arrow" viewBox="0 0 7 6" refX="6" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="m1 .6 5 2.4L1 5.4" fill="none" stroke="#694a91" stroke-width="1.2"/></marker>
+</defs><g id="layer-map"></g></svg>
+<p class="trace-detail" id="trace-detail" aria-live="polite"></p></div></div>
+<figcaption><strong>图 1　按圈追踪共享层。</strong> <output id="visits">4 个物理层，共调用 8 次</output>。<span id="visit-help">同行圆点共用权重。点选圆点或用方向键追踪一次调用。实线追踪隐藏表示，虚线标出跨圈消息。</span><span id="diagram-note"></span> <a href="https://github.com/576469377/MiniFrontier/blob/main/docs/assets/miniinkling2-loop-path.png">教学版原图</a></figcaption>
 </figure>
 <h2>再走一圈，输入从哪里来？</h2>
 <p>以教学版为例，第一层将输入词向量变成前置表示。第 2、3 层组成共享中间块，三圈都从同一份前置表示开始。第二圈起，上一圈的输出还会通过可学习的门进入当前层的查询、键、值和专家网络。最后，第 4 层将结果传给语言模型输出头。</p>
@@ -323,87 +356,160 @@ function svgMark(parent, tag, attrs, content) {
   parent.append(item);
   return item;
 }
-function draw() {
-  const key = byId("profile").value;
-  const [first, middle, last] = profiles[key];
-  byId("schematic").dataset.profile = key;
+let selectedPass = 2;
+let layerOffset = 0;
+const subscript = n => String(n).replace(/\d/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]);
+
+function renderVisitMatrix() {
+  const profile = byId("profile").value;
+  const [first, middle, last] = profiles[profile];
+  byId("schematic").dataset.profile = profile;
+  selectedPass = Math.min(selectedPass, passes);
+  layerOffset = Math.min(layerOffset, middle - 1);
+  const table = byId("visit-matrix");
+  table.replaceChildren();
+  const header = table.createTHead().insertRow();
+  function heading(row, value, scope) {
+    const cell = document.createElement("th");
+    cell.scope = scope;
+    cell.textContent = value;
+    row.append(cell);
+  }
+  heading(header, "物理层", "col");
+  for (let t = 1; t <= passes; t++) heading(header, "第 " + t + " 圈", "col");
+  const body = table.createTBody();
+  const entry = body.insertRow();
+  entry.className = "prelude";
+  heading(entry, "前置 X", "row");
+  for (let t = 1; t <= passes; t++) {
+    entry.insertCell().setAttribute("aria-label", "同一份前置状态 X");
+  }
+  for (let offset = 0; offset < middle; offset++) {
+    const layer = first + offset + 1;
+    const row = body.insertRow();
+    heading(row, "L" + subscript(layer), "row");
+    for (let t = 1; t <= passes; t++) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.pass = t;
+      button.dataset.offset = offset;
+      button.setAttribute("aria-label", "第 " + t + " 圈，第 " + layer + " 层");
+      button.append(document.createElement("span"));
+      row.insertCell().append(button);
+    }
+  }
+  const exits = table.createTFoot().insertRow();
+  heading(exits, "圈末", "row");
+  for (let t = 1; t <= passes; t++) {
+    const cell = exits.insertCell();
+    if (t === passes) cell.className = "last-state";
+    cell.textContent = (t === passes ? "Y" : "S") + subscript(t);
+  }
+  const layerRange = (a,b) => a === b ? String(a) : a + "–" + b;
+  const prelude = layerRange(1, first), coda = layerRange(first + middle + 1, first + middle + last);
+  byId("visit-routes").textContent = "X 来自前置层 " + prelude + "。" + (passes > 1 ? "S 供下一圈读取。" : "") + "Y" + subscript(passes) + " 进入收尾层 " + coda + "。";
+  byId("visits").textContent = (first + middle + last) + " 个物理层，共调用 " + (first + middle * passes + last) + " 次";
+  byId("diagram-note").textContent = profile === "upstream" && passes !== 3 ? "上游发布版固定执行三圈，此处按所选圈数展开。" : "";
+  selectVisit(selectedPass, layerOffset);
+}
+
+function selectVisit(pass, offset, focus = false) {
+  selectedPass = pass;
+  layerOffset = offset;
+  for (const button of byId("visit-matrix").querySelectorAll("button")) {
+    const selected = Number(button.dataset.pass) === pass && Number(button.dataset.offset) === offset;
+    button.setAttribute("aria-pressed", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    if (selected && focus) button.focus();
+  }
+  drawTrace();
+}
+
+function drawTrace() {
+  const [first, middle, last] = profiles[byId("profile").value];
   const diagram = byId("layers"), map = byId("layer-map");
   const width = diagram.clientWidth;
-  const height = 225, y = 149;
+  if (!width) return;
+  const t = selectedPass, layer = first + layerOffset + 1;
+  const hasMessage = t > 1, firstLayer = layerOffset === 0, lastLayer = layerOffset === middle - 1;
+  const source = firstLayer ? "X" : "h" + subscript(layer - 1);
+  const sink = "h" + subscript(layer);
+  const bank = "S" + subscript(t - 1), reader = "A" + subscript(layer);
+  const y = hasMessage ? 97 : 31;
+  const height = y + 34;
+  diagram.style.height = height + "px";
   diagram.setAttribute("viewBox", `0 0 ${width} ${height}`);
   map.replaceChildren();
-
-  function label(x, y, content, style, anchor = "middle") {
-    return svgMark(map, "text", {x,y,class:style,"text-anchor":anchor}, content);
+  function label(x, y, content, style) {
+    svgMark(map, "text", {x,y,class:style,"text-anchor":"middle"}, content);
   }
-  function arrow(d, state = false) {
-    svgMark(map, "path", {d,class:state ? "memory" : "signal",
-      "marker-end":state ? "url(#message-arrow)" : "url(#flow-arrow)"});
+  function line(d, style, tip = true) {
+    const attrs = {d, class:style};
+    if (tip) attrs["marker-end"] = style === "memory" ? "url(#message-arrow)" : "url(#flow-arrow)";
+    svgMark(map, "path", attrs);
   }
-  function layerRange(start, count) {
-    return count === 1 ? String(start) : start + "–" + (start + count - 1);
+  const attn = {left:width*.15, right:width*.51};
+  const moe = {left:width*.61, right:width*.84};
+  const output = width - 15;
+  for (const [box, title] of [[attn,"注意力"],[moe,"专家网络"]]) {
+    svgMark(map, "rect", {x:box.left, y:y-16, width:box.right-box.left, height:32, class:"module"});
+    label((box.left+box.right)/2, y+5, title, "module-label");
   }
-  const entry = layerRange(1,first), core = layerRange(first+1,middle);
-  const tail = layerRange(first+middle+1,last);
-  // One mark per physical layer, independent of the number of unrolled calls.
-  const gutter = 5, margin = 11;
-  const layerWidth = (width-2*margin-2*gutter)/(first+middle+last);
-  let layerX = margin;
-  for (const [count, text, shared] of [
-    [first, "前置层 "+entry, false], [middle, "共享层 "+core, true], [last, "收尾层 "+tail, false]
-  ]) {
-    const span = count*layerWidth;
-    label(layerX+span/2, 23, text, shared ? "physical shared-label" : "physical");
-    for (let i=0; i<count; i++) {
-      svgMark(map, "rect", {x:layerX+i*layerWidth, y:33, width:layerWidth-1.3, height:8,
-        class:shared ? "shared-layer" : "unshared-layer"});
+  if (hasMessage) {
+    const bx = width*.086, ax = width*.32;
+    // A layer's four learned queries each read the same previous-pass state bank.
+    for (const shift of [4,0]) {
+      svgMark(map, "rect", {x:bx-16+shift, y:5+shift, width:32, height:24, class:"bank"});
     }
-    layerX += span+gutter;
+    label(bx,23,bank,"tensor memory-label");
+    line(`M${bx+22} 18H${ax-18}`, "memory");
+    label(ax,23,reader,"tensor memory-label");
+    svgMark(map, "text", {x:ax+19, y:22, class:"reader-label"}, "本层读取器");
+    const ports = [.2,.5,.8].map(fraction => attn.left + fraction*(attn.right - attn.left));
+    ports.push((moe.left + moe.right)/2);
+    line(`M${ax} 30V46M${ports[0]} 46H${ports[3]}`, "memory", false);
+    ports.forEach((x, i) => {
+      svgMark(map, "circle", {cx:x, cy:46, r:2, fill:"var(--relay)"});
+      line(`M${x} 46V${y-21}`, "memory");
+      svgMark(map, "path", {d:`M${x} ${y-20}l4 4-4 4-4-4Z`, class:"gate"});
+      label(x+8,69,["Q","K","V","E"][i],"port");
+    });
   }
-
-  const headX = width - Math.max(28,width*.09);
-  const finalX = passes === 1 ? width*.43 : width*.67;
-  const firstX = passes === 1 ? finalX : Math.max(34,width*(passes === 2 ? .22 : .10));
-  const step = passes > 1 ? (finalX-firstX)/(passes-1) : 0;
-  const half = Math.min(37,width*.074);
-  label(firstX,79,"P(x)","operator");
-  svgMark(map,"path",{d:`M${firstX} 85 V99 H${finalX}`,class:"signal"});
-  label(firstX+11,94,"X","tensor","start");
-
-  for (let k=0; k<passes; k++) {
-    const x = firstX + k*step;
-    if (k+1<passes) svgMark(map,"circle",{cx:x,cy:99,r:2.5,class:"junction"});
-    arrow(`M${x} 99 V${y-23}`);
-    svgMark(map,"rect",{x:x-half,y:y-21,width:2*half,height:42,class:"core-cell"});
-    const operator = label(x,y+7,"C","operator core-symbol");
-    svgMark(operator,"tspan",{dy:5,"font-size":15},"θ");
-    label(x,y+43,"t = "+(k+1),"pass-index");
-    if (k+1 < passes) {
-      const next = x+step;
-      arrow(`M${x+half+2} ${y} H${next-half-3}`,true);
-      const bank = label((x+next)/2,y-9,"S","tensor memory-label");
-      svgMark(bank,"tspan",{dy:3,"font-size":12},String(k+1));
-    }
-  }
-  arrow(`M${finalX+half+2} ${y} H${headX-13}`);
-  const output = label((finalX+half+headX-12)/2,y-9,"Y","tensor");
-  svgMark(output,"tspan",{dy:3,"font-size":12},String(passes));
-  label(headX,y+7,"T","operator");
-  arrow(`M${headX} ${y+15} V185`);
-  label(headX,205,"词表头","output-label");
-
-  byId("visits").textContent = (first+middle+last)+" 个物理层，共调用 "+(first+middle*passes+last)+" 次";
-  byId("layers-desc").textContent = `上方每格代表一个物理层。前置层 ${entry} 产生状态 X。青色实线将 X 分给 ${passes} 圈共享的中间层 ${core}。最后一圈的完整输出 Y${passes} 经收尾层 ${tail} 进入词表头。`
-    + (passes > 1 ? "紫色虚线表示从上一圈的状态集合读取消息。" : "");
-  const note = passes > 1 ? "紫色虚线标出状态集合 Sₜ，下一圈各中间层从中读取消息。" : "";
-  byId("diagram-note").textContent = note + (key === "upstream" && passes !== 3 ? "上游发布版固定执行三圈，此处按所选圈数展开。" : "");
+  label(13,y+6,source,"tensor");
+  line(`M27 ${y}H${attn.left-3}`, "signal");
+  line(`M${attn.right+2} ${y}H${moe.left-3}`, "signal");
+  line(`M${moe.right+2} ${y}H${output-14}`, "signal");
+  label(output,y+6,sink,"tensor");
+  byId("trace-title").textContent = "第 " + t + " 圈 · 第 " + layer + " 层";
+  byId("call-index").textContent = "调用 " + (first + (t-1)*middle + layerOffset + 1) + " / " + (first + passes*middle + last);
+  const input = firstLayer ? "本圈从前置状态 X 开始。" : "输入来自本圈第 " + (layer-1) + " 层。";
+  const read = hasMessage ? reader + " 从上一圈的 " + bank + " 读取四路消息，经各自的门（◇）分别混入 Q、K、V 和专家输入。" : "首圈没有跨圈消息。";
+  let destination = "隐藏输出送往本圈第 " + (layer+1) + " 层。";
+  if (lastLayer) destination = t === passes
+    ? "末圈的完整状态 Y" + subscript(t) + " 经收尾层送入词表头。"
+    : "本圈的块状态和末层隐藏输出组成 S" + subscript(t) + "，供下一圈读取。";
+  byId("trace-detail").textContent = input + read + destination;
+  byId("layers-desc").textContent = source + " 经注意力与专家网络产生 " + sink + "。" + read;
 }
-byId("profile").addEventListener("change", draw);
-for (const button of document.querySelectorAll("[data-passes]")) button.addEventListener("click", () => {
-  choose(document.querySelectorAll("[data-passes]"),button); passes=Number(button.dataset.passes); draw();
+
+const matrix = byId("visit-matrix");
+matrix.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) selectVisit(Number(button.dataset.pass), Number(button.dataset.offset), true);
 });
-new ResizeObserver(draw).observe(byId("layers"));
-draw();
+matrix.addEventListener("keydown", event => {
+  const [dx, dy] = {ArrowRight:[1,0], ArrowLeft:[-1,0], ArrowDown:[0,1], ArrowUp:[0,-1]}[event.key] || [];
+  if (dx === undefined) return;
+  event.preventDefault();
+  const middle = profiles[byId("profile").value][1];
+  selectVisit(Math.max(1, Math.min(passes, selectedPass+dx)), Math.max(0, Math.min(middle-1, layerOffset+dy)), true);
+});
+byId("profile").addEventListener("change", renderVisitMatrix);
+for (const button of document.querySelectorAll("[data-passes]")) button.addEventListener("click", () => {
+  choose(document.querySelectorAll("[data-passes]"),button); passes=Number(button.dataset.passes); renderVisitMatrix();
+});
+new ResizeObserver(drawTrace).observe(byId("layers"));
+renderVisitMatrix();
 const slash = " " + String.fromCharCode(92) + "\n  ";
 function recipe(device) {
   const gpu = device === "gpu";
