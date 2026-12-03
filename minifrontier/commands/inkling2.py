@@ -15,7 +15,7 @@ def main(argv):
     elif operation == "train":
         from minifrontier.training.miniinkling2 import main as run
 
-        if os.environ.get("WORLD_SIZE", "1") == "1":
+        if int(os.environ.get("WORLD_SIZE", "1")) == 1:
             previous = default_reserve_gib.set(1)
             try:
                 run(argv[1:])
