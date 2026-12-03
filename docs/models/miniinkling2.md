@@ -4,13 +4,13 @@ MiniInkling-2 把 Inkling 2 Mini 的深度循环缩到个人机器上。在最�
 
 ## 从一次前向看结构
 
-[![第 1 层的输出分给三圈。每圈复用第 2、3 层，后两圈通过虚线读取上一圈的状态。只有最后一圈接到第 4 层。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
+[![上图按圈展开三次共享核心 Cθ。下图展开核心的第 2、3 层，以及两层从同一份上一圈状态中各自取回消息的路径。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
 
-沿实线读，每圈都从第 1 层的输出开始，再顺序执行第 2、3 层。同一列的三次调用共用一份权重。沿虚线读，第 2、3 层各自查询上一圈保存的状态，把消息送入当前计算。第三圈结束后，第 4 层才把结果交给输出头。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [前向调度](../../minifrontier/models/miniinkling2/modeling.py)
+**图 1　教学配置的计算图。**（a）第 1 层产生前置状态 $X$，包含隐藏表示和已保存的块残差。每一圈都从同一个 $X$ 开始，调用同一套参数 $\theta$。本圈第 2、3 层的输出组成 $S_t$，沿虚线供下一圈查询。第三圈的完整输出 $Y_3$ 进入收尾层 $L_4$，经残差汇合、归一化与词表头得到预测。（b）展开第二或第三圈。第 2、3 层顺序执行，分别通过 $A_2$、$A_3$ 从 $S_{t-1}$ 读取消息。第一圈省略这两次读取。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [前向调度](../../minifrontier/models/miniinkling2/modeling.py)
 
 ### 下一圈能读到什么？
 
-每个中间层都有四组查询，用来读取上一圈中间块保存的残差状态以及该圈最后的隐藏状态。四条消息分别送到查询 Q、键 K、值 V 和专家网络的输入。每个入口的门独立学习两个量，决定保留多少当前表示，以及混入多少跨圈消息。初始化时消息门关闭，从头训练可以观察模型怎样利用这些信息。[消息查询与门](../../minifrontier/models/miniinkling2/layers.py)
+教学配置每层都处在块边界。记 $h_l^{(t)}$ 为第 $t$ 圈第 $l$ 层的输出，则供下一圈读取的两个向量是 $S_t=(h_2^{(t)},h_3^{(t)})$。对每个 token，第 2、3 层各用四个可学习查询对这两个向量做注意力汇聚。四条消息分别送到查询 Q、键 K、值 V 和专家网络的输入。每个入口的门独立学习两个量，决定保留多少当前表示，以及混入多少跨圈消息。初始化时消息门关闭，从头训练可以观察模型怎样利用这些信息。[消息查询与门](../../minifrontier/models/miniinkling2/layers.py)
 
 逐 token 生成时，同一个物理层在三圈里收到不同的表示。因此，每次层调用各自保存注意力的键值和短卷积状态。把同一段文本一次送入模型，再拆成多段按序追加，测试可以比较两种方式得到的 logits。[生成缓存](../../minifrontier/models/miniinkling2/cache.py) · [整段与增量解码测试](../../tests/test_miniinkling2.py)
 

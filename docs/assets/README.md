@@ -4,7 +4,7 @@
 
 | 图示 | 适合查看 |
 |---|---|
-| [MF1 的十六层注意力](mf1-attention-schedule.svg) | 按层号对照 KDA、CSA 与 QSA-MLA，查看两版主干如何交替使用三种历史读取方式 |
+| [MF1.1 主干](mf11-decoder.svg) · [子层残差更新](mf11-residual-update.svg) | 从图文输入读到词表输出，展开任一子层查看四路残差及读写系数的流向 |
 | [minifrontier11-architecture.svg](minifrontier11-architecture.svg) | MF1.1 的 211M 结构：统一图文输入、16 层注意力、Single-Pass mHC、LatentMoE 与 lookup；无 MTP |
 | [minideepseekv41-architecture.svg](minideepseekv41-architecture.svg) | V4.1 的 242M 文本配置：6+6 CED、CSA2 共享与读取、Single-Pass mHC、Engram |
 | [minifrontier-architecture.svg](minifrontier-architecture.svg) | MF1.0 模块概览；参数与层序以[模型说明](../models/minifrontier1.md)为准 |

@@ -2,21 +2,34 @@
 
 MiniFrontier1.1（MF1.1）沿用 MF1.0 的图文输入、16 层注意力顺序与专家结构，重新设计子层之间传递状态的方式。它以 Single-Pass mHC 汇合四路残差，关闭 MTP 辅助头，并采用分组优化器。研究配置有 210,859,393 个浮点参数，含视觉编码器和全部专家。[研究配置](../../configs/minifrontier11.json) · [模型实现](../../minifrontier/models/minifrontier11/modeling.py)
 
-![MF1.1 全图。文本与视觉进入四路残差，Single-Pass mHC 将读系数从注意力传给前馈子层，再传到下一层。](../assets/minifrontier11-architecture.svg)
+[![（a）MF1.1 的图文输入、16 层解码器与词表输出，从下向上读取。](../assets/mf11-decoder.svg)](../assets/mf11-decoder.svg)
+[![（b）Single-Pass mHC 展示四路残差、读写系数及子层输出的依赖关系。](../assets/mf11-residual-update.svg)](../assets/mf11-residual-update.svg)
 
-读图时先看左侧层序。第 4、12 层使用 CSA 读取压缩历史，第 8、16 层使用 QSA-MLA 检索原始位置，其余 12 层使用 KDA 更新递推状态。每层都接一个 32 选 4 的 LatentMoE 和一个共享专家。右侧的 mHC 展开图说明这些子层怎样共享和更新四路状态。[放大原图](../assets/minifrontier11-architecture.svg) · [三种注意力的读取对象](minifrontier1.md#三种注意力如何读取历史)
+**图 1　MF1.1 解码器。** (a) 中两条输入支路在媒体位置合并，之后每层依次执行注意力和 LatentMoE。(b) 展开其中任一子层。实线传递残差与计算结果，蓝色虚线传递混合矩阵或读写系数。
+
+<details>
+<summary>展开完整架构原图与注意力层序</summary>
+
+![MF1.1 完整架构。左侧为 16 层注意力的配置，右侧为四路残差的读写。](../assets/minifrontier11-architecture.svg)
+
+第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA，其余 12 层使用 KDA。每层都接一个 32 选 4 的 LatentMoE 和一个共享专家。[放大原图](../assets/minifrontier11-architecture.svg) · [三种注意力的读取对象](minifrontier1.md#三种注意力如何读取历史)
+
+</details>
 
 ## 相邻子层如何交接状态
 
-假设当前调用的是注意力子层。它拿到四路残差 `R`，以及上一子层交来的四个读系数 `pre_in`。输入是四路状态的加权和，经 RMSNorm 后送入注意力。同时，本层从 `R` 计算四个下一次读系数、四个写系数与一个 4 × 4 混合矩阵。写系数将注意力输出注入残差，混合矩阵重组各路旧状态。新状态与新读系数一同交给紧随其后的 MoE。
+以图 1b 的注意力子层为例。对一个 token，令四个残差向量分别占 `R` 的一行，因而 `R` 的形状为 4 × 512。上个子层传来的四个读系数组成列向量 `a`。本层用它对四行加权求和，经 RMSNorm 和注意力计算得到 512 维更新 `u`。
 
 ```text
-h         = RMSNorm(Σᵢ pre_in[i] × R[i])
-u         = Attention(h)
-R_next[j] = Σᵢ C[i,j] × R[i] + post[j] × u
+h         = Rᵀ a
+u         = F(RMSNorm(h))
+(a′, b, C) = g(R)
+R′        = Cᵀ R + b uᵀ
 ```
 
-`C` 经 20 次 Sinkhorn 归一化，其行和与列和接近 1。MoE 同样把自己的读系数传给下一层的注意力。首层先读第一路状态，末层用传出的系数完成最终汇合。[系数计算与读写方向](../../minifrontier/models/minifrontier11/residual.py)
+`g` 是本子层的系数函数。4 × 4 矩阵 `C` 混合四路旧状态，四个写系数 `b` 决定各路注入多少 `u`。下一个专家子层同时接收 `R′` 和读系数 `a′`，用自己的系数函数继续更新。代码中 `a`、`a′` 和 `b` 分别对应 `pre_mix`、本次计算产生的下次读系数和 `post`。
+
+`C` 经 20 次 Sinkhorn 归一化，其行和与列和接近 1。首层先读第一路状态，末层用传出的系数完成最终汇合。[系数计算与读写方向](../../minifrontier/models/minifrontier11/residual.py)
 
 ## 与 MF1.0 的版本差异
 
