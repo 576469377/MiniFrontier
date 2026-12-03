@@ -57,30 +57,37 @@ article p + p { margin-top:11px; }
 .source { margin-top:14px; }
 figcaption strong { color:var(--gold); }
 .schematic { margin:0 0 23px; }
-.figure-head,.figure-foot,.code-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px 14px; }
+.figure-head,.code-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px 14px; }
 .figure-head { border-top:2px solid var(--ink); padding:11px 0 8px; }
 .figure-head strong { font:650 1.02rem/1.55 var(--sans); }
 .figure-head select { border:1px solid var(--line); background:var(--paper); min-height:34px; padding:3px 8px; max-width:100%; border-radius:2px; font-size:.81rem; }
-.diagram-board { border-block:1px solid var(--line); background:#fafbf8; padding:9px 0; }
-.diagram-board svg { display:block; width:100%; height:225px; }
-.phase-name { fill:#40575b; font:600 13px var(--sans); }
-.stage-box { fill:white; stroke:#5c8081; stroke-width:1.25; }
-.repeat-box { fill:#f7edda; stroke:#ad7b3d; stroke-width:1.25; }
-.layer-id { fill:#18343c; font:600 15px var(--mono); }
-.pass-name { fill:#794e1a; font:600 13px var(--sans); }
-.flow,.message { fill:none; stroke-width:1.7; }
-.flow { stroke:#116b70; }
-.message { stroke:#99621d; stroke-dasharray:4 4; }
-.diagram-key { display:flex; flex-wrap:wrap; justify-content:center; gap:3px 19px; color:var(--quiet); font-size:.78rem; }
-.diagram-key span { display:inline-flex; align-items:center; gap:6px; }
-.diagram-key i { width:24px; border-top:2px solid #116b70; }
-.diagram-key .message-key { border-top:2px dashed #99621d; }
-.figure-foot { margin:9px 0; font-size:.86rem; }
-.figure-foot output { color:#18343c; font-weight:600; font-variant-numeric:tabular-nums; }
-.pass-controls { display:inline-flex; border-bottom:1px solid var(--line); }
+.schematic { color:#22272d; }
+.schematic .figure-head { border-block:1px solid #bac0c5; padding:6px 0; gap:4px; }
+.profile-control { display:flex; align-items:center; gap:9px; }
+.schematic .figure-head label { color:#41484e; font-size:.84rem; }
+.schematic .figure-head select { color:#22272d; border-color:#b3bac1; font-size:.84rem; }
+.diagram-board svg { display:block; width:100%; max-width:650px; height:193px; margin:auto; background:white; }
+.diagram-board .operator,.diagram-board .tensor { font-family:"STIX Two Text","Cambria Math","Times New Roman",serif; font-style:italic; }
+.diagram-board .operator { font-size:26px; fill:#20252a; }
+.diagram-board .tensor { font-size:17px; fill:#20252a; }
+.diagram-board .memory-label { fill:#254d73; }
+.diagram-board .physical { fill:#444c53; font:13px var(--sans); }
+.diagram-board .pass-index { fill:#42474d; font:italic 14px "Cambria Math","Times New Roman",serif; }
+.diagram-board .signal,.diagram-board .memory,.diagram-board .tie { fill:none; }
+.diagram-board .signal { stroke:#282e34; stroke-width:1.35; }
+.diagram-board .memory { stroke:#254d73; stroke-width:1.6; stroke-dasharray:5 2.5; }
+.diagram-board .tie { stroke:#70777d; stroke-width:1; }
+.schematic figcaption { padding-top:7px; border-top:1px solid #bac0c5; }
+.schematic figcaption strong { color:#22272d; }
+.schematic figcaption output { font-variant-numeric:tabular-nums; }
+.pass-controls { display:inline-flex; font-size:.85rem; }
+.schematic .pass-controls button[aria-pressed="true"] { border-color:#22272d; color:#22272d; }
 .pass-controls button,.inline-tabs button { background:transparent; border:0; border-bottom:2px solid transparent; color:var(--quiet); padding:3px 10px; min-height:34px; }
 .pass-controls button[aria-pressed="true"],.inline-tabs button[aria-pressed="true"] { border-color:var(--gold); color:var(--ink); font-weight:700; }
-.diagram-note { font-size:inherit; }
+@media(max-width:445px) {
+  .profile-control label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .pass-controls button { padding-inline:7px; }
+}
 figcaption a { white-space:nowrap; }
 .inline-tabs { display:flex; flex-wrap:wrap; gap:3px 9px; border-bottom:1px solid var(--line); margin:15px 0 11px; }
 .inline-tabs button { font-size:.88rem; padding:5px 6px; min-height:40px; }
@@ -185,16 +192,14 @@ footer .wrap { padding-block:14px; }
 </div>
 <section id="mechanism" aria-label="一个词怎样走过四层">
 <figure class="schematic" id="schematic" data-profile="teaching">
-<div class="figure-head"><strong>一个 token 的计算路径</strong><select id="profile" aria-label="图示模型"><option value="teaching">本地教学版 · 4 层</option><option value="reference">本地参考版 · 12 层</option><option value="upstream">上游 Inkling 2 Mini · 24 层</option></select></div>
-<div class="diagram-board"><svg id="layers" role="img" aria-labelledby="layers-desc">
-<title id="layers-desc">教学版的层调用顺序</title>
+<div class="figure-head"><div class="profile-control"><label for="profile">模型配置</label><select id="profile"><option value="teaching">教学模型 · 4 层</option><option value="reference">本地参考 · 12 层</option><option value="upstream">上游模型 · 24 层</option></select></div><div class="pass-controls" role="group" aria-label="图示循环次数"><button type="button" data-passes="1" aria-pressed="false">1 圈</button><button type="button" data-passes="2" aria-pressed="false">2 圈</button><button type="button" data-passes="3" aria-pressed="true">3 圈</button></div></div>
+<div class="diagram-board"><svg id="layers" role="img" aria-labelledby="layers-title layers-desc">
+<title id="layers-title">沿循环维度展开的解码器</title><desc id="layers-desc"></desc>
 <defs>
-  <marker id="flow-arrow" viewBox="0 0 7 6" refX="6" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 .3 6 3 0 5.7" fill="none" stroke="#116b70" stroke-width="1.4"/></marker>
-  <marker id="message-arrow" viewBox="0 0 7 6" refX="6" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 .3 6 3 0 5.7" fill="none" stroke="#99621d" stroke-width="1.4"/></marker>
-</defs><g id="layer-map"></g></svg>
-<div class="diagram-key" aria-hidden="true"><span><i></i>本圈的前向计算</span><span id="message-key"><i class="message-key"></i>上一圈的消息</span></div></div>
-<div class="figure-foot"><div class="pass-controls" role="group" aria-label="图示循环次数"><button type="button" data-passes="1" aria-pressed="false">1 圈</button><button type="button" data-passes="2" aria-pressed="false">2 圈</button><button type="button" data-passes="3" aria-pressed="true">3 圈</button></div><output id="visits" aria-live="polite">4 个物理层，共调用 8 次</output></div>
-<figcaption><strong>图 1</strong>　框内数字为物理层号。每一圈都读取前置表示，最后一圈的结果经过收尾层，再由词表输出头为下一个 token 打分。<span id="diagram-note" class="diagram-note">各圈共用同一组中间层权重。</span> <a href="https://github.com/576469377/MiniFrontier/blob/main/docs/assets/miniinkling2-loop-path.png">查看教学版原图</a></figcaption>
+  <marker id="flow-arrow" viewBox="0 0 7 6" refX="6.5" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 7 3 0 6Z" fill="#282e34"/></marker>
+  <marker id="message-arrow" viewBox="0 0 7 6" refX="6.5" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0 7 3 0 6Z" fill="#254d73"/></marker>
+</defs><g id="layer-map"></g></svg></div>
+<figcaption><strong>图 1　解码器的循环展开。</strong> <output id="visits" aria-live="polite">4 个物理层，共调用 8 次</output>。前置算子 <i>P</i> 产生状态 <i>X</i>，各圈的共享核心 <i>C</i><sub>θ</sub> 均从 <i>X</i> 开始。<span id="diagram-note"></span>收尾算子 <i>T</i> 读取末圈的完整输出。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/assets/miniinkling2-loop-path.png">教学版原图</a></figcaption>
 </figure>
 <h2>再走一圈，输入从哪里来？</h2>
 <p>以教学版为例，第一层将输入词向量变成前置表示。第 2、3 层组成共享中间块，三圈都从同一份前置表示开始。第二圈起，上一圈的输出还会通过可学习的门进入当前层的查询、键、值和专家网络。最后，第 4 层将结果传给语言模型输出头。</p>
@@ -318,57 +323,60 @@ function draw() {
   byId("schematic").dataset.profile = key;
   const diagram = byId("layers"), map = byId("layer-map");
   const width = diagram.clientWidth;
-  const firstY = 54, stride = 61, halfBox = 17;
-  const lastY = firstY + (passes - 1) * stride;
-  const height = lastY + halfBox + 17;
-  diagram.style.height = height + "px";
-  diagram.setAttribute("viewBox", "0 0 " + width + " " + height);
+  const height = 193, y = 107;
+  diagram.setAttribute("viewBox", `0 0 ${width} ${height}`);
   map.replaceChildren();
 
-  const margin = Math.min(36, width * .028);
-  const edgeWidth = Math.min(122, width * .19);
-  const coreWidth = Math.min(206, width * .39);
-  const coreX = (width - coreWidth) / 2, tailX = width - margin - edgeWidth;
-  const stemX = (margin + edgeWidth + coreX) / 2;
-  function label(x, y, content, style) {
-    svgMark(map, "text", {x, y, class:style, "text-anchor":"middle", "dominant-baseline":"central"}, content);
+  function label(x, y, content, style, anchor = "middle") {
+    return svgMark(map, "text", {x,y,class:style,"text-anchor":anchor}, content);
   }
-  function wire(d, message = false) {
-    svgMark(map, "path", {d, class:message ? "message" : "flow",
-      "marker-end":"url(#" + (message ? "message-arrow" : "flow-arrow") + ")"});
-  }
-  function box(x, y, w, style) {
-    svgMark(map, "rect", {x, y:y-halfBox, width:w, height:2*halfBox, rx:3, class:style});
+  function arrow(d, state = false) {
+    svgMark(map, "path", {d,class:state ? "memory" : "signal",
+      "marker-end":state ? "url(#message-arrow)" : "url(#flow-arrow)"});
   }
   function layerRange(start, count) {
-    return count === 1 ? start : start + "–" + (start + count - 1);
+    return count === 1 ? String(start) : start + "–" + (start + count - 1);
   }
-  const entry = layerRange(1,first), core = layerRange(first+1,middle), tail = layerRange(first+middle+1,last);
-  label(margin+edgeWidth/2,16,"前置层","phase-name");
-  label(width/2,16,"共享中间层","phase-name");
-  label(tailX+edgeWidth/2,16,"收尾层","phase-name");
+  const entry = layerRange(1,first), core = layerRange(first+1,middle);
+  const tail = layerRange(first+middle+1,last);
+  const headX = width - Math.max(44,width*.095);
+  const finalX = passes === 1 ? width*.43 : width*.65;
+  const firstX = passes === 1 ? finalX : Math.max(36,width*(passes === 2 ? .23 : .09));
+  const step = passes > 1 ? (finalX-firstX)/(passes-1) : 0;
 
-  if (passes > 1) svgMark(map, "path", {d:`M${stemX},${firstY} V${lastY}`, class:"flow"});
-  for (let i=0; i<passes; i++) {
-    const y = firstY + i*stride;
-    wire(`M${i === 0 ? margin+edgeWidth : stemX},${y} H${coreX-2}`);
-    if (i > 0) wire(`M${width/2},${y-stride+halfBox} V${y-halfBox-2}`, true);
-    box(coreX,y,coreWidth,"repeat-box");
-    const divider = coreX + coreWidth * .48;
-    svgMark(map, "path", {d:`M${divider},${y-9} v18`, stroke:"#d7bf96"});
-    label((coreX+divider)/2,y,["第一圈","第二圈","第三圈"][i],"pass-name");
-    label((divider+coreX+coreWidth)/2,y,core,"layer-id");
+  label(firstX,21,"前置层 "+entry,"physical");
+  label(firstX,49,"P(x)","operator");
+  svgMark(map,"path",{d:`M${firstX} 55 V71 H${finalX}`,class:"signal"});
+  label(firstX+10,66,"X","tensor","start");
+
+  for (let k=0; k<passes; k++) {
+    const x = firstX + k*step;
+    arrow(`M${x} 71 V${y-16}`);
+    const operator = label(x,y+6,"C","operator");
+    svgMark(operator,"tspan",{dy:5,"font-size":15},"θ");
+    label(x,y+29,"t = "+(k+1),"pass-index");
+    if (k+1 < passes) {
+      const next = x+step;
+      arrow(`M${x+18} ${y} H${next-18}`,true);
+      const bank = label((x+next)/2,y-9,"S","tensor memory-label");
+      svgMark(bank,"tspan",{dy:3,"font-size":12},String(k+1));
+    }
   }
-  wire(`M${coreX+coreWidth},${lastY} H${tailX-2}`);
-  box(margin,firstY,edgeWidth,"stage-box"); label(margin+edgeWidth/2,firstY,entry,"layer-id");
-  box(tailX,lastY,edgeWidth,"stage-box"); label(tailX+edgeWidth/2,lastY,tail,"layer-id");
+
+  const left = firstX-19, right = finalX+19;
+  svgMark(map,"path",{d:`M${left} 146 v5 H${right} v-5`,class:"tie"});
+  label((firstX+finalX)/2,176,"中间层 "+core+(passes>1 ? " 共用参数 θ" : ""),"physical");
+  arrow(`M${finalX+18} ${y} H${headX-15}`);
+  label(headX,86,"收尾层 "+tail,"physical");
+  label(headX,y+6,"T","operator");
+  arrow(`M${headX} ${y+15} V145`);
+  label(headX,166,"词表头","physical");
+
   byId("visits").textContent = (first+middle+last)+" 个物理层，共调用 "+(first+middle*passes+last)+" 次";
-  byId("message-key").hidden = passes === 1;
-  byId("layers-desc").textContent = `前置层 ${entry} 的输出送入每一圈共享中间层 ${core}，共 ${passes} 圈。最后一圈接收尾层 ${tail}，其后的词表输出头为下一个 token 打分。`
-    + (passes > 1 ? "从第二圈起，共享中间层还会读取上一圈的状态集合。" : "");
-  byId("diagram-note").textContent = key === "upstream" && passes !== 3
-    ? "上游发布版固定执行三圈，图中按所选圈数展开。"
-    : passes === 1 ? "当前只执行一圈。" : "虚线表示当前圈从上一圈的状态集合读取消息。";
+  byId("layers-desc").textContent = `前置层 ${entry} 产生状态 X。各圈按照相同层序调用中间层 ${core}，共 ${passes} 圈，每圈独立从 X 开始。最后一圈的完整输出交给收尾层 ${tail} 和词表头。`
+    + (passes > 1 ? "各条蓝色虚线表示从上一圈的状态集合读取消息。" : "");
+  const note = passes > 1 ? "蓝色虚线标出状态集合 Sₜ，下一圈各中间层从中读取消息。" : "";
+  byId("diagram-note").textContent = note + (key === "upstream" && passes !== 3 ? "上游发布版固定执行三圈，此处按所选圈数展开。" : "");
 }
 byId("profile").addEventListener("change", draw);
 for (const button of document.querySelectorAll("[data-passes]")) button.addEventListener("click", () => {

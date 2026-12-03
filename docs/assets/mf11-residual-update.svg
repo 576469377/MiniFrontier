@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="433"
+     viewBox="0 0 384 433" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">（b）Single-Pass mHC 的一个子层</title>
+  <desc id="desc">对一个位置，R 是四行残差，a 是上一子层传入的读系数。以 a 对 R 加权，再经归一化和子层 F 得到更新 u。系数函数 g 根据 R 产生 C、b 和下一子层的读系数 a′。新残差为 C 的转置乘 R 加 b 与 u 的外积，a′ 随新残差传向下一子层。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 7 4 0 7Z" fill="#30363b"/>
+    </marker>
+    <marker id="signal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 7 4 0 7Z" fill="#254d73"/>
+    </marker>
+    <style>
+      text { font-family: "Source Sans 3", Arial, "Noto Sans CJK SC", "PingFang SC", sans-serif; fill: #22282e; }
+      .heading { font-size: 17px; font-weight: 600; }
+      .panel { font: italic 17px Georgia, "Times New Roman", serif; }
+      .math { font: italic 18px "STIX Two Text", "Times New Roman", serif; text-anchor: middle; }
+      .fn { font: 15px "STIX Two Text", "Times New Roman", serif; text-anchor: middle; }
+      .note { font-size: 12.5px; fill: #41484e; }
+      .op { fill: #fff; stroke: #43494f; stroke-width: 1.05; }
+      .wire, .coef { fill: none; stroke: #30363b; stroke-width: 1.2; marker-end: url(#arrow); }
+      .coef { stroke: #254d73; stroke-dasharray: 4 2.5; marker-end: url(#signal); }
+      .blue { fill: #254d73; }
+    </style>
+  </defs>
+  <rect width="384" height="433" fill="#fff"/>
+  <text class="panel" x="10" y="24">(b)</text>
+  <text class="heading" x="39" y="24">Single-Pass mHC 残差更新</text>
+
+  <g aria-label="输出残差和下一子层的读系数">
+    <text class="math" x="52" y="61">R′</text>
+    <text class="math blue" x="326" y="61">a′</text>
+    <path class="wire" d="M52 88V68"/>
+    <circle cx="52" cy="98" r="9" class="op"/>
+    <path d="M47 98h10m-5 -5v10" fill="none" stroke="#30363b" stroke-width="1.2"/>
+    <path class="wire" d="M52 146V109"/>
+    <path class="wire" d="M186 146V98H63"/>
+    <path class="coef" d="M326 294V68"/>
+    <text class="note blue" x="318" y="87" text-anchor="end">交给下一子层</text>
+  </g>
+
+  <g aria-label="旧状态经 C 混合，子层更新按 b 注入">
+    <rect class="op" x="17" y="147" width="70" height="30"/>
+    <text class="math" x="52" y="168">CᵀR</text>
+    <rect class="op" x="151" y="147" width="70" height="30"/>
+    <text class="math" x="186" y="168">buᵀ</text>
+    <path class="wire" d="M186 213V179"/>
+    <text class="math" x="198" y="200">u</text>
+
+    <rect class="op" x="126" y="214" width="120" height="30"/>
+    <text class="fn" x="186" y="234"><tspan font-style="italic">F</tspan> ∘ RMSNorm</text>
+    <path class="wire" d="M186 294V246"/>
+    <text class="math" x="198" y="273">h</text>
+    <rect class="op" x="151" y="295" width="70" height="30"/>
+    <text class="math" x="186" y="316">Rᵀa</text>
+    <path class="wire" d="M52 391V179"/>
+    <path class="wire" d="M52 351H170V327"/>
+    <circle cx="52" cy="351" r="2.45" fill="#30363b"/>
+    <path class="coef" d="M203 391V327"/>
+    <text class="math" x="52" y="416">R</text>
+    <text class="math blue" x="203" y="416">a</text>
+  </g>
+
+  <g aria-label="从输入状态生成混合矩阵、写系数与下一读系数">
+    <path class="wire" d="M52 372H199q4 -7 8 0H326V327"/>
+    <circle cx="52" cy="372" r="2.45" fill="#30363b"/>
+    <rect class="op" x="293" y="295" width="66" height="30"/>
+    <text class="math" x="326" y="316">g(R)</text>
+    <path class="coef" d="M326 269H274V137H190q-4 -7 -8 0H102V162H89"/>
+    <path class="coef" d="M274 162H223"/>
+    <circle cx="326" cy="269" r="2.25" fill="#254d73"/>
+    <circle cx="274" cy="162" r="2.25" fill="#254d73"/>
+    <text class="math blue" x="111" y="130">C</text>
+    <text class="math blue" x="247" y="156">b</text>
+  </g>
+</svg>

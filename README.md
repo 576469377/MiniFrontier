@@ -38,9 +38,12 @@ OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
 
 ### MF1 架构
 
-文字和图像特征先汇合，再进入同一个 16 层解码器。两版 MF1 的第 4、12 层用 CSA 读取压缩历史，第 8、16 层用 QSA-MLA，在稀疏训练阶段按块检索。其余 12 层用 KDA 更新记忆矩阵。
+两版 MF1 共用图文输入和 16 层注意力主干。第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA，其余层使用 KDA。MF1.1 的变化体现在子层之间。注意力将四路残差连同下一组读系数交给专家层，专家层再传给下一层注意力。
 
-[![MF1 的十六层注意力。第 4、12 层读取压缩历史，第 8、16 层在稀疏阶段按块检索，其余 12 层更新递推记忆。](docs/assets/mf1-attention-schedule.svg)](docs/assets/mf1-attention-schedule.svg)
+[![（a）MF1.1 解码器。自下而上，图文特征汇合并进入 16 个独立解码层，每层依次执行注意力与 LatentMoE。](docs/assets/mf11-decoder.svg)](docs/assets/mf11-decoder.svg)
+[![（b）单个子层从四路残差中读出向量，经归一化和变换后写回。当前子层产生的读系数传给下一子层。](docs/assets/mf11-residual-update.svg)](docs/assets/mf11-residual-update.svg)
+
+**图 1　MF1.1 的主干与残差更新。** 自下向上读。(a) 的 16 层各有独立权重，第 2 层在注意力前加入 n-gram lookup。(b) 展开一次子层计算，`F` 代表注意力或 LatentMoE。对每个 token，`R` 的四行是四个 512 维残差向量。本层用传入的 `a` 读取 `R`，并从 `R` 计算混合矩阵 `C`、写系数 `b` 和下一子层的读系数 `a′`。虚线标出系数的去向。[实现与公式](docs/models/minifrontier11.md#相邻子层如何交接状态)
 
 <details>
 <summary>展开两版模型的完整架构原图</summary>
