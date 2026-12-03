@@ -1,244 +1,188 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 444" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">MF1.1 的图文解码与稀疏专家计算</title>
-  <desc id="desc">示意图中一张四乘四 patch 的图像，经十二层 ViT、二乘二空间合并与投影得到四个视觉位置，与文字嵌入组成同一序列。每一位置扩为四路残差。配置图的十六列各为一个解码层，前三行标出所用的注意力，底行是每层的 LatentMoE。第 4 层的单个 token 示例展开了两条专家路径。512 维输入同时送入共享专家、路由器和降维投影。路由器在 32 个专家中选择 4 个，对 256 维专家输出加权，再归一化、升维，与共享专家相加后写回残差。</desc>
-  <view id="mobile" viewBox="930 0 428 896"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 824 637" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">MF1.1 decoder, latent experts and compressed sparse attention</title>
+  <desc id="desc">Read upwards. Text and visual embeddings form a single sequence. Each of the 16 decoder layers applies attention and then a latent mixture of experts, with four residual streams passing through both. The upper expansion shows four selected low-dimensional experts and a full-width shared expert. The lower expansion shows sparse CSA at the 320th token of a single text segment, using the raw window of 128 positions and 64 of 80 compressed blocks.</desc>
+  <view id="mobile" viewBox="1000 0 494 1311"/>
   <defs>
     <style>
-      #phone-artboard{display:none} #mobile:target ~ #phone-artboard{display:inline} #mobile:target ~ #desktop-artboard{display:none}
-      text{font-family:Arial,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#253a42}
-      .head{font-size:24px;font-weight:650}.panel{font:italic 22px Georgia,serif;fill:#426269}
-      .body{font-size:17px}.key{font-size:17px;font-weight:600}.small{font-size:15px}.tiny{font-size:13.3px}
-      .math{font:italic 18px Georgia,"Noto Serif",serif}.dim{fill:#4c656b}.mid{text-anchor:middle}.end{text-anchor:end}
-      .wire,.arrow,.route,.zoom,.guide{fill:none;stroke:#2e464e;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-      .arrow{marker-end:url(#arrow)}.route{stroke:#9a622c;stroke-dasharray:3 3;marker-end:url(#open-arrow)}
-      .zoom{stroke:#66818b;stroke-dasharray:3 4;stroke-width:1.25}.guide{stroke:#b6c4c6;stroke-width:1.05}
+      #mobile-page{display:none} #mobile:target ~ #mobile-page{display:inline} #mobile:target ~ #paper-page{display:none}
+      text{font-family:"STIX Two Text","Liberation Serif","Times New Roman",serif;fill:#192331}
+      .section{font:600 20px Arial,"Liberation Sans",sans-serif}
+      .title{font-size:18px;font-weight:600}.label{font-size:17px}.small{font-size:15px}.note{font-size:14px;fill:#414c58}
+      .math{font-style:italic}.mid{text-anchor:middle}.end{text-anchor:end}
+      .edge,.branch,.leader,.control{fill:none;stroke:#26303e;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+      .edge{marker-end:url(#tip)}.leader,.frame{stroke:#6285b0;stroke-width:1.2;stroke-dasharray:4 3;fill:none}
+      .control{stroke:#885b28;stroke-dasharray:3 3;marker-end:url(#ctip)}
+      .paper{fill:#fff}.op,.shared,.expert,.memory,.map{stroke-width:1.15;stroke:#364251}
+      .op{fill:#f9edcd}.shared{fill:#d6e6cd}.expert{fill:#dce8f5}.memory{fill:#e0ebee}.map{fill:#eeedf1}
     </style>
-    <marker id="arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 8 4-8 4z" fill="#2e464e"/></marker>
-    <marker id="open-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="m1 1 6 3-6 3" fill="none" stroke="#9a622c" stroke-width="1.4"/></marker>
-    <g id="overview">
-<text x="8" y="27" class="panel" >a</text>
-<text x="34" y="27" class="head" >图文解码器</text>
-<text x="10" y="62" class="small" >图像 / 视频</text>
-<g transform="translate(13 72) scale(.49)">
-<rect x="0" y="0" width="128" height="128" fill="#213d49" />
-<path d="M16 89 42 34 64 76 53 96 41 70 32 89Z" fill="#84b4cb"/><path d="M51 54 64 76 86 34 112 89 96 89 85 66 64 106 43 65Z" fill="#e8b970"/><path d="M32 89 51 54 64 76 85 66 74 86 62 93 51 76 44 89Z" fill="#eef2f4"/>
-<path d="M32 0v128m32-128v128M96 0v128M0 32h128M0 64h128M0 96h128" fill="none" stroke="#faf8f2" stroke-width="1.5" opacity=".83"/></g>
-<path d="M80 102h19" class="arrow" />
-<text x="110" y="96" class="key" >ViT ×12</text>
-<text x="110" y="119" class="small" >2×2 合并、投影</text>
-<text x="299" y="62" class="small mid" >文本</text>
-<rect x="256" y="78" width="86" height="40" fill="#eef4f3" stroke="#739998" rx="2" />
-<text x="299" y="104" class="key mid" >词嵌入</text>
-<path d="M159 124v9M85 138v-5h151v5" class="wire" />
-<path d="M299 119v14h-16M246 138v-5h71v5" class="wire" />
-<rect x="83" y="142" width="36" height="28" fill="#f5dfb6" stroke="#a35e20" rx="1.5" />
-<text x="101" y="161" class="math mid" >v₁</text>
-<rect x="123" y="142" width="36" height="28" fill="#f5dfb6" stroke="#a35e20" rx="1.5" />
-<text x="141" y="161" class="math mid" >v₂</text>
-<rect x="163" y="142" width="36" height="28" fill="#f5dfb6" stroke="#a35e20" rx="1.5" />
-<text x="181" y="161" class="math mid" >v₃</text>
-<rect x="203" y="142" width="36" height="28" fill="#f5dfb6" stroke="#a35e20" rx="1.5" />
-<text x="221" y="161" class="math mid" >v₄</text>
-<rect x="243" y="142" width="36" height="28" fill="#d5e7e6" stroke="#175c65" rx="1.5" />
-<text x="261" y="161" class="math mid" >t₁</text>
-<rect x="283" y="142" width="36" height="28" fill="#d5e7e6" stroke="#175c65" rx="1.5" />
-<text x="301" y="161" class="math mid" >t₂</text>
-<text x="11" y="161" class="small" >序列</text>
-<path d="M201 171v6H95v7" class="arrow" />
-<rect x="70" y="186.0" width="49" height="2.9" fill="#648b92" />
-<rect x="70" y="190.7" width="49" height="2.9" fill="#648b92" />
-<rect x="70" y="195.4" width="49" height="2.9" fill="#648b92" />
-<rect x="70" y="200.1" width="49" height="2.9" fill="#648b92" />
-<text x="134" y="201" class="body" >四路残差 · Single-Pass mHC</text>
-<text x="10" y="233" class="small" >解码层</text>
-<text x="105.0" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">1</text>
-<text x="123.8" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">2</text>
-<text x="142.6" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">3</text>
-<text x="161.4" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">4</text>
-<path d="M170.8 238v72" class="guide" />
-<text x="180.2" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">5</text>
-<text x="199.0" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">6</text>
-<text x="217.8" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">7</text>
-<text x="236.6" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">8</text>
-<path d="M246.0 238v72" class="guide" />
-<text x="255.4" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">9</text>
-<text x="274.2" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">10</text>
-<text x="293.0" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">11</text>
-<text x="311.8" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">12</text>
-<path d="M321.2 238v72" class="guide" />
-<text x="330.6" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">13</text>
-<text x="349.4" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">14</text>
-<text x="368.2" y="233" class="tiny mid" style="font-size:12.6px;font-variant-numeric:tabular-nums;display:var(--minor-layer-numbers,inline)">15</text>
-<text x="387.0" y="233" class="key mid" style="font-size:16.3px;letter-spacing:-.25px;font-variant-numeric:tabular-nums">16</text>
-<path d="M396.4 238v72" class="guide" />
-<text x="10" y="262" class="small" >KDA</text>
-<rect x="98.3" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<rect x="117.1" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<rect x="135.9" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<circle cx="161.4" cy="257" r="1.15" fill="#aebdbc"/>
-<rect x="173.5" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<rect x="192.3" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<rect x="211.1" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<circle cx="236.6" cy="257" r="1.15" fill="#aebdbc"/>
-<rect x="248.7" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<rect x="267.5" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<rect x="286.3" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<circle cx="311.8" cy="257" r="1.15" fill="#aebdbc"/>
-<rect x="323.9" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<rect x="342.7" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<rect x="361.5" y="252" width="13.4" height="10" fill="#175c65" rx="1.5" />
-<circle cx="387.0" cy="257" r="1.15" fill="#aebdbc"/>
-<text x="10" y="283" class="small" >CSA</text>
-<circle cx="105.0" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="123.8" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="142.6" cy="278" r="1.15" fill="#aebdbc"/>
-<rect x="154.7" y="273" width="13.4" height="10" fill="#587680" rx="1.5" />
-<circle cx="180.2" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="199.0" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="217.8" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="236.6" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="255.4" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="274.2" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="293.0" cy="278" r="1.15" fill="#aebdbc"/>
-<rect x="305.1" y="273" width="13.4" height="10" fill="#587680" rx="1.5" />
-<circle cx="330.6" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="349.4" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="368.2" cy="278" r="1.15" fill="#aebdbc"/>
-<circle cx="387.0" cy="278" r="1.15" fill="#aebdbc"/>
-<text x="10" y="304" class="small" >QSA-MLA</text>
-<circle cx="105.0" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="123.8" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="142.6" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="161.4" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="180.2" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="199.0" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="217.8" cy="299" r="1.15" fill="#aebdbc"/>
-<rect x="229.9" y="294" width="13.4" height="10" fill="#48677f" rx="1.5" />
-<circle cx="255.4" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="274.2" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="293.0" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="311.8" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="330.6" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="349.4" cy="299" r="1.15" fill="#aebdbc"/>
-<circle cx="368.2" cy="299" r="1.15" fill="#aebdbc"/>
-<rect x="380.3" y="294" width="13.4" height="10" fill="#48677f" rx="1.5" />
-<path d="M9 313H400" class="guide" />
-<text x="10" y="337" class="small" >LatentMoE</text>
-<rect x="98.3" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="117.1" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="135.9" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="154.7" y="322" width="13.4" height="16" fill="#517259" stroke="#4d7056" rx="1" />
-<path d="M157.1 341h8.6l-4.3 5.4z" fill="#99602e"/>
-<rect x="173.5" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="192.3" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="211.1" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="229.9" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="248.7" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="267.5" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="286.3" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="305.1" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="323.9" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="342.7" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="361.5" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<rect x="380.3" y="322" width="13.4" height="16" fill="#d6e3d6" stroke="#869e88" rx="1" />
-<text x="10" y="375" class="small dim" >每列先执行注意力，再执行专家子层。</text>
-<path d="M10 389h391" class="guide" />
-<text x="10" y="417" class="body" >四路读出</text>
-<path d="M88 410h27" class="arrow" />
-<text x="124" y="417" class="body" >RMSNorm</text>
-<path d="M212 410h24" class="arrow" />
-<text x="245" y="417" class="body" >词表投影</text>
-<path d="M319 410h24" class="arrow" />
-<text x="352" y="417" class="math" >logits</text>
-</g><g id="experts">
-<text x="8" y="27" class="panel" >b</text>
-<text x="34" y="27" class="head" >第 4 层的专家计算</text>
-<text x="200" y="60" class="body end" >子层输入</text>
-<text x="211" y="60" class="math" >x</text>
-<rect x="236" y="47" width="48" height="13" fill="white" stroke="#627f81" rx="1" />
-<rect x="237" y="48" width="6" height="11" fill="#d8e6e5" />
-<rect x="245" y="48" width="6" height="11" fill="#d8e6e5" />
-<rect x="253" y="48" width="6" height="11" fill="#d8e6e5" />
-<rect x="261" y="48" width="6" height="11" fill="#d8e6e5" />
-<rect x="269" y="48" width="6" height="11" fill="#d8e6e5" />
-<rect x="277" y="48" width="6" height="11" fill="#d8e6e5" />
-<text x="293" y="60" class="small dim" >512 维</text>
-<path d="M215 68v12M55 110V80h279v30M178 80v30" class="wire" />
-<path d="M55 100v13" class="arrow" />
-<path d="M178 100v13" class="arrow" />
-<path d="M334 100v13" class="arrow" />
-<circle cx="215" cy="80" r="2.4" fill="#2e464e"/>
-<rect x="8" y="116" width="95" height="47" fill="#dfeadf" stroke="#46725c" rx="2" />
-<text x="55.5" y="136" class="key mid" >共享专家</text>
-<text x="55.5" y="155" class="tiny mid" >512→768→512</text>
-<rect x="124" y="116" width="110" height="39" fill="#fbefdc" stroke="#b68248" rx="2" />
-<text x="179" y="142" class="key mid" >路由器</text>
-<rect x="272" y="116" width="124" height="39" fill="#eaf0f1" stroke="#829398" rx="2" />
-<text x="334" y="142" class="key mid" >降维投影</text>
-<path d="M55 163v182q0 7 7 7h146" class="wire" />
-<path d="M178 156v37" class="route" />
-<path d="M334 156v37" class="arrow" />
-<text x="167" y="177" class="small dim end" >32 选 4</text>
-<text x="342" y="176" class="small dim" >256 维</text>
-<text x="97" y="224" class="small mid dim" >路由</text>
-<text x="97" y="243" class="small mid dim" >专家</text>
-<g id="expert-bank" aria-label="按行编号的 32 个专家格中，示例选中第 3、13、17、31 号">
-<rect x="131.0" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="162.8" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="194.6" y="197" width="26" height="15.6" fill="#975d2a" stroke="#864f20" rx="1.6" />
-<text x="207.6" y="209.1" class="mid" style="fill:white;font-size:13px;font-weight:650">3</text>
-<rect x="226.4" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="258.2" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="290.0" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="321.8" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="353.6" y="197" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="131.0" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="162.8" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="194.6" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="226.4" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="258.2" y="216" width="26" height="15.6" fill="#975d2a" stroke="#864f20" rx="1.6" />
-<text x="271.2" y="228.1" class="mid" style="fill:white;font-size:13px;font-weight:650">13</text>
-<rect x="290.0" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="321.8" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="353.6" y="216" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="131.0" y="235" width="26" height="15.6" fill="#975d2a" stroke="#864f20" rx="1.6" />
-<text x="144.0" y="247.1" class="mid" style="fill:white;font-size:13px;font-weight:650">17</text>
-<rect x="162.8" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="194.6" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="226.4" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="258.2" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="290.0" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="321.8" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="353.6" y="235" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="131.0" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="162.8" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="194.6" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="226.4" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="258.2" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="290.0" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-<rect x="321.8" y="254" width="26" height="15.6" fill="#975d2a" stroke="#864f20" rx="1.6" />
-<text x="334.8" y="266.1" class="mid" style="fill:white;font-size:13px;font-weight:650">31</text>
-<rect x="353.6" y="254" width="26" height="15.6" fill="#ecf1ed" stroke="#8d9c95" rx="1.6" />
-</g>
-<path d="M132 275v4h246v-4" class="wire" />
-<path d="M258 279v14" class="arrow" />
-<text x="258" y="313" class="body mid" >加权和 → RMSNorm → 升维</text>
-<path d="M258 319v33h-21" class="arrow" />
-<text x="242" y="424" class="small dim mid" >示意选择 E₃、E₁₃、E₁₇、E₃₁</text>
-<circle cx="223" cy="352" r="11.7" fill="white" stroke="#2e464e" stroke-width="1.6"/><path d="M217 352h12m-6-6v12" class="wire"/>
-<path d="M201 352h10" class="arrow" />
-<path d="M223 364v18" class="arrow" />
-<text x="223" y="404" class="key mid" >512 维更新写回四路残差</text>
-</g></defs>
-<g id="desktop-artboard">
-<rect x="0" y="0" width="900" height="444" fill="white" />
-<use href="#overview" xlink:href="#overview" x="8" y="7" />
-<use href="#experts" xlink:href="#experts" x="463" y="7" />
-<path d="M169.4 354v1h208l56-32" class="zoom" />
-<path d="M446 48h-9v364h9" class="guide" />
-</g><g id="phone-artboard">
-<rect x="930" y="0" width="428" height="896" fill="white" />
-<use href="#overview" xlink:href="#overview" x="936" y="5" style="--minor-layer-numbers:none"/>
-<path d="M946 442h392" class="guide" />
-<use href="#experts" xlink:href="#experts" x="936" y="452" />
-</g></svg>
+    <marker id="tip" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8 2 4Z" fill="#26303e"/></marker>
+    <marker id="ctip" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8 2 4Z" fill="#885b28"/></marker>
+    <g id="sum" stroke="#26303e" stroke-width="1.25" fill="white">
+      <circle r="8.2"/><path d="M-5.8 0H5.8M0-5.8V5.8"/>
+    </g>
+    <!-- One row is one hidden vector. The four-sheet glyph is one residual state. -->
+    <g id="vec" fill="white" stroke="#344454" stroke-width="1">
+      <rect width="65" height="14" rx="2.5"/>
+      <circle cx="9" cy="7" r="4.2"/><circle cx="21" cy="7" r="4.2"/>
+      <path d="M30 7h1.6m3.2 0h1.6m3.2 0h1.6"/><circle cx="54" cy="7" r="4.2"/>
+    </g>
+    <g id="stream" fill="white" stroke="#344454" stroke-width="1">
+      <rect width="65" height="14" rx="2.5"/><rect x="2" y="2.5" width="65" height="14" rx="2.5"/>
+      <rect x="4" y="5" width="65" height="14" rx="2.5"/><use x="6" y="7.5" xlink:href="#vec"/>
+    </g>
+    <!-- The lower junction branches the four-stream state into a residual mix
+         and a single-vector sublayer. The new read coefficients cross to the next sublayer. -->
+    <g id="sublayer">
+      <path class="branch" d="M143 145H45V91"/><path class="edge" d="M45 66V16h88"/>
+      <rect class="map" x="21" y="66" width="48" height="25" rx="4"/>
+      <path class="edge" d="M143 145v-12"/>
+      <rect class="map" x="80" y="105" width="126" height="27" rx="4"/>
+      <path class="edge" d="M143 105V88"/>
+      <rect class="op" x="80" y="57" width="126" height="30" rx="4"/>
+      <path class="edge" d="M143 57V26"/>
+      <use x="143" y="16" xlink:href="#sum"/>
+      <circle cx="143" cy="145" r="2.2" fill="#26303e"/>
+    </g>
+    <g id="decoder">
+      <rect class="frame" x="5" y="86" width="235" height="320" rx="2"/>
+      <rect class="op" x="44" y="7" width="190" height="28" rx="4"/>
+      <text class="label mid" x="139" y="26">Readout · Norm · LM head</text>
+      <path class="edge" d="M143 42V36"/>
+      <use x="108" y="42" xlink:href="#stream"/>
+      <path class="edge" d="M143 95V65"/>
+      <text class="title" x="6" y="77">Decoder × 16</text>
+      <use x="0" y="88" xlink:href="#sublayer"/>
+      <text class="small math mid" x="45" y="172">C′ᵀR′</text>
+      <text class="small mid" x="143" y="211"><tspan class="math">R′ᵀa′</tspan> · RMSNorm</text>
+      <text class="label math" x="151" y="132">b′vᵀ</text>
+      <text class="title mid" x="143" y="166">LatentMoE</text>
+      <path class="branch" d="M143 239v-6m0 26v-4"/>
+      <use transform="translate(118 239) scale(.73)" xlink:href="#stream"/>
+      <text class="small math" x="177" y="253">R′, a′</text>
+      <use x="0" y="251" xlink:href="#sublayer"/>
+      <text class="label math mid" x="45" y="335">CᵀR</text>
+      <text class="small mid" x="143" y="374"><tspan class="math">Rᵀa</tspan> · RMSNorm</text>
+      <text class="label math" x="151" y="295">buᵀ</text>
+      <text class="title mid" x="143" y="329">Attention</text>
+      <path class="branch" d="M143 425V396"/>
+      <use x="108" y="425" xlink:href="#stream"/>
+      <text class="small" x="185" y="443">4 × 512</text>
+      <path class="edge" d="M143 471V449"/>
+      <g class="mid small">
+        <rect class="expert" x="68" y="471" width="29" height="23" rx="2"/><text x="82" y="487">t₁</text>
+        <rect class="expert" x="99" y="471" width="29" height="23" rx="2"/><text x="114" y="487">t₂</text>
+        <rect class="op" x="130" y="471" width="29" height="23" rx="2"/><text x="144" y="487">v₁</text>
+        <rect class="op" x="161" y="471" width="29" height="23" rx="2"/><text x="175" y="487">v₂</text>
+        <text x="210" y="487">···</text>
+      </g>
+      <path class="branch" d="M68 496v3h60v-3m2 0v3h60v-3"/>
+      <path class="edge" d="M73 518v-10h25v-8"/><path class="edge" d="M179 518v-10h-19v-8"/>
+      <text class="label mid" x="59" y="536">Text embedding</text>
+      <text class="label mid" x="195" y="536">ViT + merger</text>
+    </g>
+    <g id="moe">
+      <text class="section" x="1" y="24">Latent Mixture-of-Experts</text>
+      <rect class="frame" x="1" y="32" width="473" height="302" rx="2"/>
+      <use x="192" y="42" xlink:href="#vec"/>
+      <text class="small" x="268" y="54">Sublayer output <tspan class="math">v</tspan></text>
+      <path class="edge" d="M224 65v-8"/><use x="224" y="74" xlink:href="#sum"/>
+      <path class="edge" d="M62 155V74h152"/>
+      <rect class="shared" x="9" y="155" width="106" height="44" rx="5"/>
+      <text class="label mid" x="62" y="174">Shared expert</text>
+      <text class="small mid" x="62" y="191">512→768→512</text>
+
+      <path class="edge" d="M241 89V74h-7"/>
+      <path d="M161 89h160l-10 23H171Z" fill="#f2ded9" stroke="#364251" stroke-width="1.15"/>
+      <text class="label mid" x="241" y="106">W↑ · 256 → 512</text>
+      <path class="edge" d="M241 124v-11"/>
+      <rect class="map" x="190" y="125" width="102" height="24" rx="4"/>
+      <text class="label mid" x="241" y="142">RMSNorm</text>
+      <path class="edge" d="M241 161v-11"/>
+      <rect class="map" x="201" y="162" width="80" height="23" rx="4"/>
+      <text class="label mid math" x="241" y="179">Σ wᵢ eᵢ</text>
+      <g class="edge">
+        <path d="M154 204v-7l56-11"/><path d="M208 204v-7l23-11"/>
+        <path d="M262 204v-7l-12-11"/><path d="M316 204v-7l-46-11"/>
+      </g>
+      <g class="expert">
+        <rect x="131" y="204" width="46" height="27" rx="4"/><rect x="185" y="204" width="46" height="27" rx="4"/>
+        <rect x="239" y="204" width="46" height="27" rx="4"/><rect x="293" y="204" width="46" height="27" rx="4"/>
+      </g>
+      <g class="label mid math">
+        <text x="154" y="223">Eᵢ</text><text x="208" y="223">Eⱼ</text>
+        <text x="262" y="223">Eₖ</text><text x="316" y="223">Eₗ</text>
+      </g>
+      <path class="branch" d="M154 245h162M233 259v-14"/>
+      <g class="edge"><path d="M154 245v-13"/><path d="M208 245v-13"/><path d="M262 245v-13"/><path d="M316 245v-13"/></g>
+      <path d="M165 260h136l10 25H155Z" fill="#f2ded9" stroke="#364251" stroke-width="1.15"/>
+      <text class="label mid" x="233" y="278">W↓ · 512 → 256</text>
+      <rect class="op" x="351" y="248" width="109" height="37" rx="4"/>
+      <text class="label mid" x="405" y="265">Router</text><text class="small mid" x="405" y="280">4 of 32</text>
+      <path d="M344 200q0 4 3 4h1v10q0 4 3 4-3 0-3 4v10h-1q-3 0-3 4" fill="none" stroke="#586a7d"/>
+      <path class="control" d="M405 247v-29h-53"/>
+      <path class="control" d="M418 247v-73H283"/>
+      <text class="small mid" x="375" y="212">indices</text>
+      <text class="small" x="367" y="168">weights</text>
+      <path class="branch" d="M62 300h343M224 309v-9"/>
+      <g class="edge"><path d="M62 300v-99"/><path d="M233 300v-13"/><path d="M405 300v-13"/></g>
+      <use x="192" y="310" xlink:href="#vec"/>
+      <text class="small end" x="182" y="322">Input <tspan class="math">xₜ</tspan></text>
+      <text class="small" x="269" y="322">512 dimensions</text>
+    </g>
+    <g id="csa">
+      <text class="section" x="1" y="23">Compressed Sparse Attention</text>
+      <text class="small end" x="472" y="23">Layer 4 · sparse</text>
+      <rect class="frame" x="1" y="32" width="473" height="236" rx="2"/>
+      <use x="194" y="43" xlink:href="#vec"/>
+      <text class="small" x="270" y="55">Output <tspan class="math">u</tspan> after Wₒ</text>
+      <path class="edge" d="M226 76V59"/>
+      <rect class="op" x="19" y="76" width="433" height="29" rx="4"/>
+      <text class="label mid" x="235" y="96">Joint attention over 128 + 64 entries</text>
+      <path class="edge" d="M57 140v-34"/><path class="edge" d="M191 140v-34"/><path class="edge" d="M360 140v-34"/>
+      <text class="small math" x="66" y="128">qₜ</text>
+      <text class="small" x="201" y="128">Raw KV</text>
+      <text class="small" x="370" y="128">Block KV</text>
+      <rect class="map" x="12" y="141" width="92" height="40" rx="4"/>
+      <text class="label mid" x="58" y="159">Query</text><text class="small mid" x="58" y="175">8 × 64</text>
+      <rect class="memory" x="117" y="141" width="145" height="40" rx="4"/>
+      <text class="label mid" x="190" y="159">Local window</text><text class="small mid" x="190" y="175">128 positions</text>
+      <rect class="expert" x="287" y="141" width="158" height="40" rx="4"/>
+      <text class="label mid" x="366" y="159">Gather block KV</text><text class="small mid" x="366" y="175">64 of 80 blocks</text>
+      <path class="edge" d="M57 211v-29"/><path class="edge" d="M191 211v-29"/><path class="edge" d="M311 215v-33"/>
+      <path class="control" d="M421 210v-28"/>
+      <text class="small end" x="412" y="201">IDs</text>
+      <use x="25" y="212" xlink:href="#vec"/>
+      <g fill="#deebeb" stroke="#435861">
+        <rect x="135" y="212" width="13" height="14"/><rect x="151" y="212" width="13" height="14"/>
+        <rect x="167" y="212" width="13" height="14"/><rect x="197" y="212" width="13" height="14"/>
+        <rect x="213" y="212" width="13" height="14"/><rect x="229" y="212" width="13" height="14"/>
+      </g>
+      <text class="small mid" x="188" y="224">···</text>
+      <g fill="#dce8f5" stroke="#43566c">
+        <rect x="269" y="215" width="17" height="14" rx="2"/><rect x="290" y="215" width="17" height="14" rx="2"/>
+        <rect x="326" y="215" width="17" height="14" rx="2"/>
+      </g>
+      <text class="small mid" x="316" y="226">···</text>
+      <path class="edge" d="M414 246v-4"/>
+      <rect class="op" x="365" y="210" width="97" height="31" rx="4"/>
+      <text class="label mid" x="414" y="230">Indexer</text>
+      <g class="small mid">
+        <text x="56" y="251">Token 320</text><text x="187" y="251">Tokens 193–320</text>
+        <text x="308" y="251">80 block vectors</text><text x="414" y="262" class="math">xₜ, index keys</text>
+      </g>
+    </g>
+  </defs>
+  <g id="paper-page">
+    <rect width="824" height="637" class="paper"/>
+    <use x="9" y="42" xlink:href="#decoder"/>
+    <path class="leader" d="M216 187 320 58M216 217 320 304M216 350 320 391M216 380 320 568"/>
+    <use x="321" y="6" xlink:href="#moe"/>
+    <use x="321" y="351" xlink:href="#csa"/>
+  </g>
+  <g id="mobile-page">
+    <rect x="1000" width="494" height="1311" class="paper"/>
+    <use transform="translate(1096 8) scale(1.2)" xlink:href="#decoder"/>
+    <use x="1009" y="666" xlink:href="#moe"/>
+    <use x="1009" y="1019" xlink:href="#csa"/>
+  </g>
+</svg>

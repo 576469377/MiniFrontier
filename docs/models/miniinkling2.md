@@ -4,14 +4,23 @@ MiniInkling-2 把 Inkling 2 Mini 的深度循环缩到个人机器上。在最�
 
 ## 从一次前向看结构
 
-[![（a）物理层与执行顺序。按列读出八次调用，各行共用同一层权重。下表列三圈各自的起点、读取和交接。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
-[![（b）展开第四次调用。第 2 层从第一圈留下的两个 96 维状态形成 Q、K、V 和专家消息，下方取 Q 行展示逐通道门控。](../assets/miniinkling2-message.svg)](../assets/miniinkling2-message.svg)
+<a href="../assets/miniinkling2-architecture.svg">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../assets/miniinkling2-architecture.svg#mobile">
+    <img src="../assets/miniinkling2-architecture.svg" width="704" alt="前置层的同一输出进入三圈共享核心，每圈依次执行第 2、3 层。前一圈的两个层输出供下一圈读取，第三圈的完整状态交给收尾层。">
+  </picture>
+</a>
 
-**图 1　四个物理层如何完成八次调用。**（a）横向依次读出执行次序，纵向对齐同一个物理层。第三、五、七次调用同为 $L_3$。三圈的起点均为前置层 $L_1$ 的输出 $X$，其中保留了隐藏表示和块残差。前两圈各留下一个状态组 $S_t$，第三圈的完整状态 $Y_3$ 交给收尾层 $L_4$。（b）描边的第 4 次调用对应第二圈的 $L_2$。左侧矩阵的每一行给出一个查询的读取权重，右侧矩阵的两行是上圈 $L_2$、$L_3$ 的归一化输出。选中的 Q 行在下方展开。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [上游图 2](https://thinkingmachines.ai/news/inkling-2-mini/#mini-loop-figure)
+**图 1　教学版的三圈解码器。** 实线从前置层的输出 $X$ 分出，三次进入同一个双层核心。虚线表示跨圈传递的状态组 $S_1$、$S_2$，每组各含上圈两个层的输出。第一圈没有前序消息。第三圈结束后，收尾层 $L_4$ 接收最后的隐藏表示和块残差。方格中的三角和窄带分别表示全局因果注意力和滑窗因果注意力。[Thinking Machines Lab 官方图 2](https://thinkingmachines.ai/news/inkling-2-mini/#mini-loop-figure) · [本地前向实现](../../minifrontier/models/miniinkling2/modeling.py)
 
 ### 下一圈能读到什么？
 
-对一个 token，教学版上一圈两个层的输出各有 96 个分量。模型分别做 RMS 归一化，将所得向量 $z_2$、$z_3$ 同时用作键和值。接收层用四个可学习查询打分，分别在这两个键上做 softmax。图 1b 用希腊字母表示各行独立算出的权重。形状为 $4\times2$ 的权重乘上 $2\times96$ 的状态矩阵，得到四条 96 维消息，分别送到 Q、K、V 和专家入口。下一接收层会用自己的查询重新计算权重。[前向调度](../../minifrontier/models/miniinkling2/modeling.py)
+[![（a）物理层与执行顺序。按列读出八次调用，各行共用同一层权重。下表列三圈各自的起点、读取和交接。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
+[![（b）展开第四次调用。第 2 层从第一圈留下的两个 96 维状态形成 Q、K、V 和专家消息，下方取 Q 行展示逐通道门控。](../assets/miniinkling2-message.svg)](../assets/miniinkling2-message.svg)
+
+**图 2　从一次调用展开消息读取。** 图 a 的一行对应一份层权重，描边的第 4 次调用是第二圈的 $L_2$。图 b 展开这次调用，给出四种读取权重和两个归一化状态的对应关系。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html)
+
+对一个 token，教学版上一圈两个层的输出各有 96 个分量。模型分别做 RMS 归一化，将所得向量 $z_2$、$z_3$ 同时用作键和值。接收层用四个可学习查询打分，分别在这两个键上做 softmax。图 2b 用希腊字母表示各行独立算出的权重。形状为 $4\times2$ 的权重乘上 $2\times96$ 的状态矩阵，得到四条 96 维消息，分别送到 Q、K、V 和专家入口。下一接收层会用自己的查询重新计算权重。[前向调度](../../minifrontier/models/miniinkling2/modeling.py)
 
 以 Q 为例，先用标量权重在两个旧状态间求加权和 $m$。门从当前表示 $x$ 与消息 $m$ 计算两个 96 维向量 $f$、$g$。对第 $j$ 个通道，送入归一化的值为 $(1-f_j)x_j+g_jm_j$。两个门的输出投影均初始化为零，初始时传给归一化的向量就是 $x$。K、V 和专家入口各有自己的门。[消息读取与门控实现](../../minifrontier/models/miniinkling2/layers.py)
 
