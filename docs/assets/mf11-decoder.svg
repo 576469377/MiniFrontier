@@ -4,6 +4,7 @@
   <view id="mobile" viewBox="930 0 428 896"/>
   <defs>
     <style>
+      #phone-artboard{display:none} #mobile:target ~ #phone-artboard{display:inline} #mobile:target ~ #desktop-artboard{display:none}
       text{font-family:Arial,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#253a42}
       .head{font-size:24px;font-weight:650}.panel{font:italic 22px Georgia,serif;fill:#426269}
       .body{font-size:17px}.key{font-size:17px;font-weight:600}.small{font-size:15px}.tiny{font-size:13.3px}
@@ -229,13 +230,15 @@
 <path d="M223 364v18" class="arrow" />
 <text x="223" y="404" class="key mid" >512 维更新写回四路残差</text>
 </g></defs>
+<g id="desktop-artboard">
 <rect x="0" y="0" width="900" height="444" fill="white" />
 <use href="#overview" xlink:href="#overview" x="8" y="7" />
 <use href="#experts" xlink:href="#experts" x="463" y="7" />
 <path d="M169.4 354v1h208l56-32" class="zoom" />
 <path d="M446 48h-9v364h9" class="guide" />
+</g><g id="phone-artboard">
 <rect x="930" y="0" width="428" height="896" fill="white" />
 <use href="#overview" xlink:href="#overview" x="936" y="5" style="--minor-layer-numbers:none"/>
 <path d="M946 442h392" class="guide" />
 <use href="#experts" xlink:href="#experts" x="936" y="452" />
-</svg>
+</g></svg>
