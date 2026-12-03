@@ -201,6 +201,7 @@ uv run minifrontier inkling2 prepare --public-sample \
   --config configs/miniinkling2-teaching.json \
   --data outputs/inkling-public/data --output outputs/inkling-public/cpu \
   --batch-size 2 --sequence-length 128 --steps 20 --checkpoint-every 10</code></pre></div>
+<p>CPU 或单卡训练默认在检查点写入后为磁盘留出 1 GiB。需要保留更多空间时，在训练命令前加 <code>MINIFRONTIER_MIN_FREE_GIB=10</code>。</p>
 <h3>恢复训练并生成文本</h3><p>目标步数改为 40，加上 <code>--resume</code>。训练器从第 20 步的模型、AdamW 状态、数据游标和随机数状态继续。输出目录中的 <code>latest.pt</code> 在每次成功保存时原子替换，<code>status.json</code> 记录累计步数、预测位置数和验证损失。</p>
 <div class="codebox"><div class="code-head"><span id="resume-label">恢复到 40 步，再用同一权重续写</span><button class="copy" type="button">复制</button></div><pre><code id="resume-code"></code></pre></div>
 <p class="run-observation">我们用公开样本在 CPU 上跑完了这两段训练。第 20 步的验证损失是 7.966，第 40 步降到 7.651。给模型“研究发现”四个字，它接下来仍在重复句号。此时已经能检查恢复和生成，文本质量还要另测。</p>
