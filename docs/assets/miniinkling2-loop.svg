@@ -1,115 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="704" height="716" viewBox="0 0 496 504"
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="710" viewBox="0 0 460 544"
      role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">MiniInkling-2 的层调用与跨圈读取</title>
-  <desc id="desc">上图每列是一圈，每行是一个共享层。L₁ 的前置状态 X 同时供三圈使用，每圈先调用 L₂，再调用 L₃。两层输出合成 S₁ 或 S₂，供下一圈的两层分别读取；仅第三圈的完整输出接入 L₄。下图放大第二圈 L₂ 的读取：针对同一个 token，Q、K、V 和专家入口各自的查询，对上一圈两个归一化状态分配一对和为一的权重，得到各自的消息。</desc>
+  <title id="title">MiniInkling-2 共享核心的三次调用，以及第二圈的一条消息</title>
+  <desc id="desc">上图从左向右是三圈。第 1 层的输出 X 分别进入三圈，三圈都依次调用同一个第 2 层和同一个第 3 层。第一、二圈各把两个层输出交给下一圈。只有第三圈的完整状态进入第 4 层。下图展开第二圈第 2 层的 Q 入口。两个来自第一圈的归一化向量分别乘以 α 和 1−α，求和成为 Q 消息。Q 消息门把这条消息与本圈的当前表示混合，经 RMS 归一化后送入 Q 投影。</desc>
   <defs>
-    <marker id="flow-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto">
-      <path d="M0 0 8 4 0 8Z" fill="#19626a"/>
+    <marker id="forward" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0.6 7.5 4 0 7.4Z" fill="#255f65"/>
     </marker>
-    <marker id="read-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-      <path d="m1 1 5.5 3L1 7" fill="none" stroke="#725096" stroke-width="1.4"/>
+    <marker id="message" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="m1 0.8 6 3.2-6 3.2" fill="none" stroke="#715683" stroke-width="1.4"/>
     </marker>
     <style>
-      svg { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #233a3c; }
-      .heading { font-size: 22px; font-weight: 600; }
-      .label { font-size: 17px; }
-      .small { font-size: 16px; fill: #526768; }
-      .panel, .math, .formula { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
-      .panel { font-size: 23px; }
+      text { font-family: Arial, "Noto Sans CJK SC", "PingFang SC", sans-serif; fill: #20393f; }
+      .heading { font-size: 22px; font-weight: 650; }
+      .label { font-size: 19px; }
+      .note { font-size: 18px; }
+      .math, .panel { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
       .math { font-size: 24px; }
-      .formula { font-size: 23px; }
-      .sub { font-size: 68%; }
-      .mid { text-anchor: middle; }
-      .teal { fill: #165e65; }
-      .violet { fill: #69468c; }
-      .flow { fill: none; stroke: #19626a; stroke-width: 2.1; stroke-linejoin: round; }
-      .read { fill: none; stroke: #725096; stroke-width: 1.7; stroke-dasharray: 4 3; stroke-linejoin: round; }
-      .bracket { fill: none; stroke: #725096; stroke-width: 1.6; stroke-linejoin: round; }
+      .panel { font-size: 22px; fill: #52696c; }
+      .center { text-anchor: middle; }
+      .state { fill: #1d5b62; }
+      .msg { fill: #684b7a; }
+      .flow, .relay { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .flow { stroke: #255f65; stroke-width: 1.8; marker-end: url(#forward); }
+      .relay { stroke: #715683; stroke-width: 1.7; marker-end: url(#message); }
+      .core { fill: #e6f1ee; stroke: #699697; stroke-width: 1.1; }
+      .edge { fill: #f4f7f5; stroke: #96aaa7; stroke-width: 1.1; }
     </style>
   </defs>
-  <rect width="496" height="504" fill="#fff"/>
+  <rect width="460" height="544" fill="#fff"/>
   <text class="panel" x="14" y="30">(a)</text>
-  <text class="heading" x="53" y="30">三圈共用两个物理层</text>
+  <text class="heading" x="52" y="30">同一个核心，连续三圈</text>
 
-  <g class="mid label">
-    <text x="116" y="66">第 1 圈</text>
-    <text x="262" y="66">第 2 圈</text>
-    <text x="408" y="66">第 3 圈</text>
+  <!-- The prelude seeds every call. The previous pass contributes a separate state bank. -->
+  <rect class="edge" x="18" y="52" width="126" height="35"/>
+  <text class="label center" x="81" y="76">前置层 L₁</text>
+  <text class="label state" x="163" y="76">X 为每圈的起点</text>
+  <path d="M81 87v15h298" fill="none" stroke="#255f65" stroke-width="1.8"/>
+  <g class="flow">
+    <path d="M81 102v19"/><path d="M230 102v19"/><path d="M379 102v19"/>
   </g>
-  <g fill="#eaf3f0">
-    <rect x="12" y="111" width="429" height="32" rx="3"/>
-    <rect x="12" y="171" width="429" height="32" rx="3"/>
-  </g>
-  <g class="math teal">
-    <text x="22" y="94">L<tspan class="sub" dy="4">1</tspan></text>
-    <text x="22" y="134">L<tspan class="sub" dy="4">2</tspan></text>
-    <text x="22" y="194">L<tspan class="sub" dy="4">3</tspan></text>
-  </g>
-  <text class="math teal" x="66" y="82">X</text>
-  <path class="flow" d="M52 88H408"/>
-  <g class="flow" marker-end="url(#flow-head)">
-    <path d="M116 88V117"/><path d="M262 88V113"/><path d="M408 88V117"/>
-    <path d="M116 134V177"/><path d="M262 140V177"/><path d="M408 134V177"/>
-    <path d="M408 194v34h32"/>
-  </g>
-  <g fill="#19626a">
-    <circle cx="116" cy="88" r="2.4"/><circle cx="262" cy="88" r="2.4"/>
-    <circle cx="116" cy="127" r="6.5"/><circle cx="262" cy="127" r="6.5"/><circle cx="408" cy="127" r="6.5"/>
-    <circle cx="116" cy="187" r="6.5"/><circle cx="262" cy="187" r="6.5"/><circle cx="408" cy="187" r="6.5"/>
-  </g>
-  <circle cx="262" cy="127" r="11.3" fill="none" stroke="#725096" stroke-width="1.6"/>
+  <g fill="#255f65"><circle cx="81" cy="102" r="2.6"/><circle cx="230" cy="102" r="2.6"/></g>
 
-  <!-- A collecting bracket groups both outputs. The fork at right distributes the bank to both receivers. -->
-  <g class="bracket">
-    <path d="M128 127h10v60h-10"/><path d="M279 127h5v60h-10"/>
+  <g aria-label="三次调用复用第 2、3 层各自的权重">
+    <g class="core"><rect x="27" y="125" width="108" height="104"/><rect x="176" y="125" width="108" height="104"/><rect x="325" y="125" width="108" height="104"/></g>
+    <g stroke="#bed5cf"><path d="M27 156h108m41 0h108m41 0h108"/></g>
+    <g class="label center state" font-weight="600">
+      <text x="81" y="148">第 1 圈</text><text x="230" y="148">第 2 圈</text><text x="379" y="148">第 3 圈</text>
+    </g>
+    <g class="math center state">
+      <text x="81" y="180">L₂</text><text x="230" y="180">L₂</text><text x="379" y="180">L₂</text>
+      <text x="81" y="222">L₃</text><text x="230" y="222">L₃</text><text x="379" y="222">L₃</text>
+    </g>
+    <g class="flow"><path d="M81 185v14"/><path d="M230 185v14"/><path d="M379 185v14"/></g>
+    <rect x="209" y="159" width="42" height="25" fill="none" stroke="#715683" stroke-width="1.35"/>
+    <text class="math center msg" x="155" y="172">S₁</text><text class="math center msg" x="304" y="172">S₂</text>
+    <g class="relay" stroke-dasharray="4 3">
+      <path d="M138 184h34"/><path d="M287 184h34"/>
+    </g>
   </g>
-  <g class="read">
-    <path d="M138 157h91m0-30v60"/><path d="M284 157h91m0-30v60"/>
-  </g>
-  <g class="read" marker-end="url(#read-head)">
-    <path d="M229 127h19"/><path d="M229 187h22"/>
-    <path d="M375 127h22"/><path d="M375 187h22"/>
-  </g>
-  <g class="mid math violet">
-    <text x="181" y="151">S<tspan class="sub" dy="4">1</tspan></text>
-    <text x="327" y="151">S<tspan class="sub" dy="4">2</tspan></text>
-  </g>
-  <text class="math teal" x="372" y="229">Y<tspan class="sub" dy="4">3</tspan></text>
-  <text class="math teal" x="449" y="235">L<tspan class="sub" dy="4">4</tspan></text>
 
-  <path d="M14 252H482" stroke="#cedbd9"/>
-  <text class="panel" x="14" y="286">(b)</text>
-  <text class="heading" x="53" y="286">第 2 圈的 L₂ 如何读取 S₁</text>
-  <g class="mid small">
-    <text x="51" y="348">可学习查询</text>
-    <text x="215" y="323">上一圈两层的权重</text>
-    <text x="390" y="348">门控后送入</text>
+  <path class="flow" d="M379 229v31"/>
+  <text class="math state" x="393" y="251">Y₃</text>
+  <rect class="edge" x="319" y="264" width="120" height="33"/>
+  <text class="label center" x="379" y="287">收尾层 L₄</text>
+  <text class="note msg" x="18" y="255">S₁、S₂ 均含上一圈的两层输出。</text>
+  <text class="note" x="18" y="289">三圈复用 L₂、L₃ 各自的参数。</text>
+
+  <path d="M14 311H446" stroke="#c4d3d0"/>
+  <text class="panel" x="14" y="341">(b)</text>
+  <text class="heading" x="52" y="341">第二圈 L₂ 的 Q 入口</text>
+  <text class="note" x="18" y="369">第一圈的两个层输出分别归一化</text>
+
+  <!-- The two coefficients are per-token softmax weights of L₂'s learned Q-message query. -->
+  <g class="label center">
+    <text x="91" y="402">来自 L₂</text><text x="369" y="402">来自 L₃</text>
   </g>
-  <path d="M130 331h169" stroke="#d6ccdf"/>
-  <g class="mid math violet">
-    <text x="167" y="354">h<tspan class="sub" dy="4">2</tspan></text>
-    <text x="263" y="354">h<tspan class="sub" dy="4">3</tspan></text>
+  <g class="relay">
+    <path d="M91 410v20h119"/><path d="M369 410v20H250"/>
   </g>
-  <path d="M111 363h205v128H111z" fill="#f5f0f7"/>
-  <path class="bracket" d="M120 363h-9v128h9m187-128h9v128h-9"/>
-  <g class="mid formula">
-    <text x="51" y="385">q<tspan class="sub" dy="4">Q</tspan></text>
-    <text x="51" y="416">q<tspan class="sub" dy="4">K</tspan></text>
-    <text x="51" y="447">q<tspan class="sub" dy="4">V</tspan></text>
-    <text x="51" y="478">q<tspan class="sub" dy="4">E</tspan></text>
-  </g>
-  <g class="mid formula violet">
-    <text x="167" y="385">a</text><text x="263" y="385">1 − a</text>
-    <text x="167" y="416">b</text><text x="263" y="416">1 − b</text>
-    <text x="167" y="447">c</text><text x="263" y="447">1 − c</text>
-    <text x="167" y="478">d</text><text x="263" y="478">1 − d</text>
-  </g>
-  <g class="read" marker-end="url(#read-head)">
-    <path d="M321 379h24"/><path d="M321 410h24"/>
-    <path d="M321 441h24"/><path d="M321 472h24"/>
-  </g>
-  <g class="label">
-    <text x="354" y="385">Q 投影</text><text x="354" y="416">K 投影</text>
-    <text x="354" y="447">V 投影</text><text x="354" y="478">专家网络</text>
-  </g>
+  <text class="math center msg" x="167" y="422">α</text>
+  <text class="math center msg" x="293" y="422">1 − α</text>
+  <circle cx="230" cy="430" r="15" fill="#f0eaf3" stroke="#82698f" stroke-width="1.25"/>
+  <path d="M223.5 430h13m-6.5-6.5v13" fill="none" stroke="#715683" stroke-width="1.8"/>
+  <text class="note msg" text-anchor="end" x="214" y="462">Q 消息</text>
+  <path class="relay" d="M230 446v34"/>
+
+  <text class="label" x="18" y="511">当前表示</text>
+  <path class="flow" d="M103 505h69"/>
+  <rect x="180" y="486" width="100" height="38" fill="#f0eaf3" stroke="#82698f" stroke-width="1.25"/>
+  <text class="label center msg" x="230" y="511">Q 消息门</text>
+  <path class="flow" d="M281 505h61"/>
+  <text class="note center" x="312" y="486">归一化</text>
+  <text class="label state" x="350" y="511">Q 投影</text>
 </svg>

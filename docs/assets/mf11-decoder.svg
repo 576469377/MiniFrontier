@@ -1,86 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="384" height="474" viewBox="0 0 384 474" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">（a）MF1.1 的 16 层解码器</title>
-  <desc id="desc">图文序列的每个位置复制成四个 512 维向量。沿图向下，每一行对应一个独立解码层。第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA，其余层使用 KDA。每层注意力接一个 LatentMoE。框出的第 4 层 CSA 在图 b 中展开。最后将四路读出并投影至词表。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="394" height="493" viewBox="0 0 376 470" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">MF1.1 图文解码器</title>
+  <desc id="desc">文字经词嵌入，图像或视频经视觉塔和投影，两者按位置合并。每个位置扩成四路残差，经过 16 个各有独立权重的解码层。每层先执行注意力，再执行 LatentMoE。注意力依次为三层 KDA、一层 CSA、三层 KDA、一层 QSA-MLA，此八层顺序出现两次。四路读出经 RMSNorm 和词表投影产生 logits。</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0.7 7.5 4 0 7.3Z" fill="#165b66"/></marker>
-    <g id="layer"><rect x="-14" y="-3.8" width="28" height="7.6" fill="#276c74"/></g>
-    <g id="expert"><rect x="-21" y="-3.8" width="42" height="7.6" fill="#c1dfda" stroke="#47848a" stroke-width=".9"/></g>
+    <marker id="tip" markerUnits="userSpaceOnUse" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="7.5" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#2c4750"/></marker>
     <style>
-      text{font-family:"Source Sans 3",Arial,"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#203840}
-      .title{font-size:18px;font-weight:650}
-      .letter{font:italic 19px Georgia,serif;fill:#526c74}
-      .label{font-size:14px}.small{font-size:13px}.axis{font:13px Arial,sans-serif;text-anchor:middle}
-      .math{font:italic 19px Georgia,"STIX Two Text",serif}
-      .state{fill:#165b66}.coef{fill:#694a91}.vision{fill:#834919}
-      .guide{fill:none;stroke:#cedad8;stroke-width:1}
-      .forward{fill:none;stroke:#165b66;stroke-width:1.5;marker-end:url(#arrow)}
+      text{font-family:Arial,"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#233a42}
+      .head{font-size:20px;font-weight:650}.panel{font:italic 20px Georgia,serif;fill:#526971}
+      .name{font-size:17px;font-weight:600}.label{font-size:15.5px}.center{text-anchor:middle}
+      .wire,.branch{fill:none;stroke:#2c4750;stroke-width:1.5;stroke-linejoin:round}
+      .wire{marker-end:url(#tip)}.teal{fill:#175d63}.amber{fill:#864a21}
     </style>
   </defs>
-  <rect width="384" height="474" fill="white"/>
-  <text class="letter" x="10" y="25">(a)</text>
-  <text class="title" x="39" y="25">MF1.1 的 16 层解码器</text>
+  <rect width="376" height="470" fill="white"/>
+  <text class="panel" x="12" y="26">(a)</text>
+  <text class="head" x="45" y="26">MF1.1 图文解码器</text>
 
-  <g aria-label="图文输入与四路初态">
-    <text x="15" y="56" class="label">图文序列</text>
-    <text x="212" y="56" class="label">每个位置的四路初态</text>
-    <rect x="15" y="66" width="152" height="27" fill="#d4eae6"/>
-    <rect x="53" y="66" width="76" height="27" fill="#f8dfb7"/>
-    <path d="M53 67v25m38 -25v25m38 -25v25" stroke="white" stroke-width="2"/>
-    <g class="math" text-anchor="middle">
-      <text x="34" y="86" class="state">t₁</text><text x="72" y="86" class="vision">v₁</text>
-      <text x="110" y="86" class="vision">v₂</text><text x="148" y="86" class="state">t₂</text>
+  <g class="center" aria-label="两种输入按位置合并">
+    <text class="label" x="91" y="60">文字</text>
+    <text class="label" x="267" y="60">图像或视频帧</text>
+    <rect x="33" y="73" width="116" height="32" rx="2.5" fill="#e1efed" stroke="#578589"/>
+    <rect x="183" y="73" width="168" height="32" rx="2.5" fill="#f9e9d2" stroke="#ab8052"/>
+    <text class="name teal" x="91" y="95">词嵌入</text>
+    <text class="name amber" x="267" y="95">ViT、合并与投影</text>
+    <path class="branch" d="M91 105v18h176v-18"/>
+    <path class="wire" d="M179 123v18"/>
+    <circle cx="179" cy="123" r="2.2" fill="#2c4750"/>
+    <g aria-label="示例序列包含两个文字位置和两个视觉位置">
+      <rect x="111" y="145" width="136" height="23" rx="2" fill="#d2e7e3"/>
+      <rect x="145" y="145" width="68" height="23" fill="#f5d8ae"/>
+      <path d="M145 146v21m34-21v21m34-21v21" stroke="white" stroke-width="2"/>
+      <g font-size="15.5" font-family="Georgia,serif" font-style="italic">
+        <text x="128" y="162">t</text><text x="162" y="162">v</text><text x="196" y="162">v</text><text x="230" y="162">t</text>
+      </g>
     </g>
-    <path class="forward" d="M177 79.5h24"/>
-    <path d="M212 68h50m-50 8h50m-50 8h50m-50 8h50" stroke="#276c74" stroke-width="3.5"/>
-    <text x="275" y="85" class="math state">4 × 512</text>
-    <text x="15" y="113" class="small state">t 词嵌入</text><text x="80" y="113" class="small vision">v 视觉投影</text>
-    <text x="212" y="113" class="small coef">首次只读第 1 路</text>
+    <path class="branch" d="M179 168v36"/>
   </g>
+  <text class="label" x="193" y="191">每个位置扩为四路</text>
 
-  <path class="guide" d="M10 127H374"/>
-  <g aria-label="每行对应一层，从上至下按层号排列。同一行先运行所标注意力，再运行专家。">
-    <text x="16" y="149" class="label" font-weight="600">层号</text>
-    <text x="139" y="149" class="label" font-weight="600" text-anchor="middle">注意力</text>
-    <text x="310" y="149" class="label" font-weight="600" text-anchor="middle">专家</text>
-    <path class="guide" d="M62 145h49m56 0h51M259 145h28m46 0h32"/>
-    <g font-size="13.5" text-anchor="middle">
-      <text x="83" y="171">KDA</text><text x="145" y="171">CSA</text><text x="211" y="171">QSA-MLA</text>
-      <text x="310" y="171">LatentMoE</text>
-    </g>
-    <rect x="11" y="222" width="356" height="15" fill="#e8f3f0"/>
-    <path class="guide" d="M83 179v219m62 -219v219m66 -219v219m99 -219v219"/>
-    <path class="guide" stroke-dasharray="2 3" d="M12 236.5h355M12 292.5h355M12 348.5h355"/>
-    <!-- One mark per independent layer; position, not color, identifies the attention kind. -->
-    <g aria-label="KDA 出现在第 1 至 3、5 至 7、9 至 11、13 至 15 层">
-      <use href="#layer" x="83" y="187.5"/><use href="#layer" x="83" y="201.5"/><use href="#layer" x="83" y="215.5"/>
-      <use href="#layer" x="83" y="243.5"/><use href="#layer" x="83" y="257.5"/><use href="#layer" x="83" y="271.5"/>
-      <use href="#layer" x="83" y="299.5"/><use href="#layer" x="83" y="313.5"/><use href="#layer" x="83" y="327.5"/>
-      <use href="#layer" x="83" y="355.5"/><use href="#layer" x="83" y="369.5"/><use href="#layer" x="83" y="383.5"/>
-    </g>
-    <g aria-label="第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA">
-      <use href="#layer" x="145" y="229.5"/><use href="#layer" x="145" y="341.5"/>
-      <use href="#layer" x="211" y="285.5"/><use href="#layer" x="211" y="397.5"/>
-    </g>
-    <g aria-label="每层分别有一个 LatentMoE">
-      <use href="#expert" x="310" y="187.5"/><use href="#expert" x="310" y="201.5"/><use href="#expert" x="310" y="215.5"/><use href="#expert" x="310" y="229.5"/>
-      <use href="#expert" x="310" y="243.5"/><use href="#expert" x="310" y="257.5"/><use href="#expert" x="310" y="271.5"/><use href="#expert" x="310" y="285.5"/>
-      <use href="#expert" x="310" y="299.5"/><use href="#expert" x="310" y="313.5"/><use href="#expert" x="310" y="327.5"/><use href="#expert" x="310" y="341.5"/>
-      <use href="#expert" x="310" y="355.5"/><use href="#expert" x="310" y="369.5"/><use href="#expert" x="310" y="383.5"/><use href="#expert" x="310" y="397.5"/>
-    </g>
-    <g class="axis">
-      <text x="29" y="192">1</text><text x="29" y="234" font-weight="bold">4</text><text x="29" y="290">8</text>
-      <text x="29" y="346">12</text><text x="29" y="402">16</text>
-    </g>
-    <rect x="127" y="223" width="36" height="13" fill="none" stroke="#165b66" stroke-width="1.45"/>
-    <text class="letter" x="103" y="234" style="font-size:14px;fill:#165b66">(b)</text>
-    <path class="forward" d="M169 229.5H282"/>
+  <!-- Bracket counts independent decoder layers, not recurrent calls. -->
+  <g aria-label="每个解码层依次执行注意力和专家网络">
+    <rect x="78" y="204" width="202" height="113" rx="6" fill="#f3f6f5" stroke="#a0b3b4"/>
+    <path class="wire" d="M179 204v12"/>
+    <path d="M66 207h-6v107h6" fill="none" stroke="#556d72" stroke-width="1.5"/>
+    <text class="label" x="9" y="266">16 层</text>
+    <rect x="96" y="219" width="166" height="32" rx="2.5" fill="#d1e8e5" stroke="#347780" stroke-width="1.35"/>
+    <text x="179" y="241" class="name center teal">注意力</text>
+    <path d="M264 235h21" fill="none" stroke="#73858a" stroke-width="1.3" stroke-dasharray="3 3"/>
+    <text class="label" x="293" y="240">见图 (b)</text>
+    <path class="wire" d="M179 251v16"/>
+    <rect x="96" y="270" width="166" height="32" rx="2.5" fill="#e2ebdf" stroke="#7a9279"/>
+    <text x="179" y="292" class="name center">LatentMoE</text>
+    <path class="wire" d="M179 302v33"/>
   </g>
+  <rect x="65" y="338" width="228" height="32" rx="2.5" fill="#eff2f2" stroke="#9badad"/>
+  <text class="center label" x="179" y="360">四路读出与词表投影</text>
 
-  <path class="guide" d="M10 415H374"/>
-  <text class="label state" x="15" y="440" font-weight="600">四路读出</text>
-  <path class="forward" d="M82 435h22"/>
-  <text class="label" x="115" y="440">RMSNorm</text>
-  <path class="forward" d="M191 435h22"/>
-  <text class="label" x="224" y="440">词表投影</text>
-  <text class="small" x="15" y="464">末层的读系数决定各路对输出的贡献。</text>
+  <g aria-label="两组八层的注意力次序，每组三层 KDA 后分别切换为 CSA 和 QSA-MLA">
+    <path d="M13 389h350" fill="none" stroke="#c3d0d0"/>
+    <text class="label" x="13" y="415" font-weight="600">每八层的注意力顺序</text>
+    <text class="label" x="361" y="415" text-anchor="end">共两组</text>
+    <g class="center" font-size="15.5">
+      <rect x="14" y="427" width="77" height="29" rx="2" fill="#e1efed"/>
+      <rect x="104" y="427" width="52" height="29" rx="2" fill="#d1e8e5" stroke="#347780"/>
+      <rect x="169" y="427" width="77" height="29" rx="2" fill="#e1efed"/>
+      <rect x="259" y="427" width="103" height="29" rx="2" fill="#e4ebf1"/>
+      <text x="52.5" y="447">KDA ×3</text><text x="130" y="447">CSA</text><text x="207.5" y="447">KDA ×3</text><text x="310.5" y="447">QSA-MLA</text>
+    </g>
+  </g>
 </svg>
