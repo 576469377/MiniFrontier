@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="585" viewBox="0 0 560 455" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">MF1 的十六层注意力</title>
+  <desc id="desc">每行八个解码层，从左至右读完上行再读下行。MF1.0 和 MF1.1 的第 4、12 层用 CSA，第 8、16 层用 QSA-MLA，其余层用 KDA。稀疏阶段，QSA-MLA 按块检索原始位置。下半图对照递推记忆、压缩历史和按块检索。</desc>
+  <defs>
+    <style>
+      text { font-family: "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif; fill: #18343c; }
+      .title { font-size: 32px; font-weight: 700; }
+      .label { font-size: 22px; font-weight: 700; }
+      .small { font-size: 20px; fill: #40595c; }
+      .num { font-family: Arial,sans-serif; font-size: 21px; font-weight: 600; fill: #fff; text-anchor: middle; }
+      .kda { fill: #176b70; }
+      .csa { fill: #a46720; }
+      .qsa { fill: #263e54; }
+    </style>
+    <circle id="kda-layer" class="kda" r="17"/>
+    <path id="csa-layer" class="csa" d="M0 -23 23 0 0 23 -23 0Z"/>
+    <rect id="qsa-layer" class="qsa" x="-17" y="-17" width="34" height="34" rx="3"/>
+    <g id="state" stroke="#176b70" stroke-width="1.6">
+      <rect x="-13" y="-13" width="26" height="26" rx="2" fill="#dfefed"/>
+      <path d="M-4 -13v26m8 -26v26M-13 -4h26m-26 8h26" fill="none"/>
+    </g>
+    <g id="tokens" stroke-width="1.3">
+      <rect width="6" height="14" rx="1"/><rect x="9" width="6" height="14" rx="1"/>
+      <rect x="18" width="6" height="14" rx="1"/><rect x="27" width="6" height="14" rx="1"/>
+    </g>
+  </defs>
+
+  <rect width="560" height="455" fill="#fcfcf8"/>
+  <text class="title" x="18" y="42">MF1 的十六层注意力</text>
+  <text class="small" x="18" y="74">MF1.0 与 MF1.1 共用这一层序。</text>
+  <g stroke="#b7c9c8" stroke-width="1.5"><path d="M36 115h486M36 166h486"/></g>
+  <g transform="translate(38,115)"><use href="#kda-layer"/><text class="num" y="7">1</text></g>
+  <g transform="translate(107,115)"><use href="#kda-layer"/><text class="num" y="7">2</text></g>
+  <g transform="translate(176,115)"><use href="#kda-layer"/><text class="num" y="7">3</text></g>
+  <g transform="translate(245,115)"><use href="#csa-layer"/><text class="num" y="7">4</text></g>
+  <g transform="translate(314,115)"><use href="#kda-layer"/><text class="num" y="7">5</text></g>
+  <g transform="translate(383,115)"><use href="#kda-layer"/><text class="num" y="7">6</text></g>
+  <g transform="translate(452,115)"><use href="#kda-layer"/><text class="num" y="7">7</text></g>
+  <g transform="translate(521,115)"><use href="#qsa-layer"/><text class="num" y="7">8</text></g>
+  <g transform="translate(38,166)"><use href="#kda-layer"/><text class="num" y="7">9</text></g>
+  <g transform="translate(107,166)"><use href="#kda-layer"/><text class="num" y="7">10</text></g>
+  <g transform="translate(176,166)"><use href="#kda-layer"/><text class="num" y="7">11</text></g>
+  <g transform="translate(245,166)"><use href="#csa-layer"/><text class="num" y="7">12</text></g>
+  <g transform="translate(314,166)"><use href="#kda-layer"/><text class="num" y="7">13</text></g>
+  <g transform="translate(383,166)"><use href="#kda-layer"/><text class="num" y="7">14</text></g>
+  <g transform="translate(452,166)"><use href="#kda-layer"/><text class="num" y="7">15</text></g>
+  <g transform="translate(521,166)"><use href="#qsa-layer"/><text class="num" y="7">16</text></g>
+  <path d="M18 207h524" fill="none" stroke="#a7b9b7"/>
+  <g aria-label="递推状态逐步更新">
+    <use href="#state" x="30" y="250"/><use href="#state" x="78" y="250"/><use href="#state" x="126" y="250"/>
+    <path d="M46 250h15l-4 -4m4 4-4 4m37 -4h15l-4 -4m4 4-4 4" fill="none" stroke="#176b70" stroke-width="2"/>
+    <circle class="kda" cx="170" cy="238" r="6"/>
+    <text class="label" x="186" y="246">KDA · 递推记忆</text>
+    <text class="small" x="164" y="276">逐个 token 更新同一份记忆矩阵。</text>
+  </g>
+  <g aria-label="历史块汇成摘要，与近端位置一起读取">
+    <g transform="translate(-7,-45)">
+      <g fill="#eee1c9" stroke="#a46720"><use href="#tokens" x="29" y="355"/><use href="#tokens" x="76" y="355"/></g>
+      <g stroke="#a46720" stroke-width="1.5" fill="none"><path d="M29 374h33l-16.5 9zM76 374h33l-16.5 9z"/></g>
+      <g class="csa"><path d="M46 380l6 6-6 6-6-6zM93 380l6 6-6 6-6-6z"/></g>
+      <use href="#tokens" x="126" y="378" fill="#fcfcf8" stroke="#a46720"/>
+    </g>
+    <path class="csa" d="M170 304l7 7-7 7-7-7z"/>
+    <text class="label" x="186" y="319">CSA · 压缩历史</text>
+    <text class="small" x="164" y="349">汇总历史块，同时读取局部原始位置。</text>
+  </g>
+  <g aria-label="索引器选块，保留块内逐位置的键值">
+    <g transform="translate(-7,-52)">
+      <use href="#tokens" x="29" y="445" fill="#263e54" stroke="#263e54"/>
+      <use href="#tokens" x="76" y="445" fill="#fcfcf8" stroke="#98a8ad"/>
+      <use href="#tokens" x="123" y="445" fill="#263e54" stroke="#263e54"/>
+      <path d="M29 463v4h33v-4m61 0v4h33v-4" fill="none" stroke="#263e54" stroke-width="1.8"/>
+    </g>
+    <rect class="qsa" x="164" y="377" width="12" height="12" rx="1"/>
+    <text class="label" x="186" y="391">QSA-MLA · 按块检索</text>
+    <text class="small" x="164" y="421">稀疏阶段选块，读取块内各位置的键值。</text>
+  </g>
+</svg>

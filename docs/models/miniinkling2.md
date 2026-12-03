@@ -4,9 +4,9 @@ MiniInkling-2 把 Inkling 2 Mini 的深度循环缩到个人机器上。在最�
 
 ## 从一次前向看结构
 
-![教学模型一次前向的计算路径，三行金色中间块都使用第 2、3 层的权重。](../assets/miniinkling2-loop-path.png)
+[![第 1 层的输出分给三圈。每圈复用第 2、3 层，后两圈通过虚线读取上一圈的状态。只有最后一圈接到第 4 层。](../assets/miniinkling2-loop.svg)](../assets/miniinkling2-loop.svg)
 
-图里的三行金色方框都从第 1 层的输出开始。第一圈直接运行第 2、3 层。第二圈从同一个起点出发，但能额外读取第一圈留下的状态。第三圈同样读取第二圈的结果。最后，第 4 层处理第三圈的输出，预测下一个 token。[交互式计算图](../../minifrontier/inference/web/handbook.html) · [前向调度](../../minifrontier/models/miniinkling2/modeling.py)
+沿实线读，每圈都从第 1 层的输出开始，再顺序执行第 2、3 层。同一列的三次调用共用一份权重。沿虚线读，第 2、3 层各自查询上一圈保存的状态，把消息送入当前计算。第三圈结束后，第 4 层才把结果交给输出头。[原始层序插图](../assets/miniinkling2-loop-path.png) · [交互式计算图](../../minifrontier/inference/web/handbook.html) · [前向调度](../../minifrontier/models/miniinkling2/modeling.py)
 
 ### 下一圈能读到什么？
 
@@ -27,7 +27,7 @@ MiniInkling-2 把 Inkling 2 Mini 的深度循环缩到个人机器上。在最�
 
 ## 一圈和三圈学到了什么？
 
-两份教学模型从相同的初始参数出发，按相同顺序各训练 2,080,768 个预测位置。一份训练及评测都用一圈，另一份始终用三圈。在 WikiText-2 上，两组的预测成本分别为 2.7386 和 2.7266 bits/byte。在 BLiMP 的 67,000 对英语句子中，答对数从 35,237 降至 34,702。多算两圈对这两项任务的影响方向不同。完整报告给出了两组验证曲线、中文句法结果和逐范式计数。[循环深度对照实验](../experiments/miniinkling2-training.md)
+两份教学模型从相同的初始参数出发，按相同顺序各训练 2,080,768 个预测位置。一份训练及评测都用一圈，另一份始终用三圈。在 WikiText-2 上，两组的预测成本分别为 2.7386 和 2.7266 bits/byte。在 BLiMP 的 67,000 对英语句子中，答对数从 35,237 降至 34,702。多算两圈对这两项任务的影响方向不同。完整报告给出了两组的验证损失差、三圈模型的训练曲线、中文句法结果和逐范式计数。[循环深度对照实验](../experiments/miniinkling2-training.md)
 
 ## 视觉输入
 

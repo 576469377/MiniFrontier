@@ -38,12 +38,18 @@ OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
 
 ### MF1 架构
 
-文本嵌入和图像特征在进入第一个解码层前汇合。主干共 16 层，第 4、12 层读取压缩历史，第 8、16 层执行稀疏检索，其余层用 KDA 递推。两版 MF1 共用这一层序，残差连接和输出头各自独立。
+文字和图像特征先汇合，再进入同一个 16 层解码器。两版 MF1 的第 4、12 层用 CSA 读取压缩历史，第 8、16 层用 QSA-MLA，在稀疏训练阶段按块检索。其余 12 层用 KDA 更新记忆矩阵。
+
+[![MF1 的十六层注意力。第 4、12 层读取压缩历史，第 8、16 层在稀疏阶段按块检索，其余 12 层更新递推记忆。](docs/assets/mf1-attention-schedule.svg)](docs/assets/mf1-attention-schedule.svg)
+
+<details>
+<summary>展开两版模型的完整架构原图</summary>
+
+**MiniFrontier1.1** 采用 Single-Pass mHC，将四路残差的读系数传给下一个子层。[模型说明](docs/models/minifrontier11.md)
 
 [![MiniFrontier1.1 架构。左侧为图文输入和解码层序，右侧为 Single-Pass mHC 的四路残差连接。](docs/assets/minifrontier11-architecture.svg)](docs/assets/minifrontier11-architecture.svg)
 
-<details>
-<summary>对照 MiniFrontier1.0 的 GR 残差与多 token 预测头</summary>
+**MiniFrontier1.0** 通过 GR 读写四路残差，在主干末端接入多 token 预测头。[模型说明](docs/models/minifrontier1.md)
 
 [![MiniFrontier1.0 架构。GR 连接注意力与专家子层，主干末端接入多 token 预测头。](docs/assets/minifrontier1-detail.svg)](docs/assets/minifrontier1-detail.svg)
 

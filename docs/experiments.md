@@ -6,9 +6,9 @@ MiniInkling-2 的循环实验让同一组中间层处理一段文本一次或三
 
 两份 159 万参数的 MiniInkling-2 使用相同的初始权重，按相同顺序读入 16,384 条序列。单圈模型每个 token 经过 4 次层计算，三圈模型经过 8 次。训练结束时，三圈模型在 WikiText-2 上的预测成本略低，在 BLiMP 的 67,000 对英语句子中少选对了 535 对。[配对实验与评测协议](experiments/miniinkling2-training.md#同样的数据训练一圈还是三圈)
 
-![单圈与三圈模型在相同训练步上的验证损失之差，正值表示三圈模型的损失较低。](experiments/miniinkling2/loop-loss-difference.png)
+[![十个共同测点的单圈减三圈验证损失差。初始化时接近零，之后九个测点三圈模型的损失较低。](experiments/miniinkling2/loop-loss-difference.svg)](experiments/miniinkling2/loop-loss-difference.svg)
 
-图中每个点比较同一批留出文本。末步的差值约为 0.014 nats/token。这一组运行使用同一个随机种子，两种循环深度的层计算次数不同。
+图中每个点比较同一批留出文本。末步的差值约为 0.014 nats/token。这一组运行使用同一个随机种子，两种循环深度的层计算次数不同。[原始差值图](experiments/miniinkling2/loop-loss-difference.png)
 
 ## 独立评测
 

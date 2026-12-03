@@ -9,7 +9,7 @@
 <style>
 :root {
   --ink:#15373c; --quiet:#465f64; --link:#125861; --paper:#fff; --tint:#edf4f3;
-  --line:#c7d5d4; --gold:#865b15; --gold-pale:#ecc98e; --sea:#a2cbd0;
+  --line:#c7d5d4; --gold:#865b15;
   --sans:"Instrument Sans","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --serif:"STIX Two Text","Noto Serif CJK SC","Songti SC",Georgia,serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
@@ -61,21 +61,22 @@ figcaption strong { color:var(--gold); }
 .figure-head { border-top:2px solid var(--ink); padding:11px 0 8px; }
 .figure-head strong { font:650 1.02rem/1.55 var(--sans); }
 .figure-head select { border:1px solid var(--line); background:var(--paper); min-height:34px; padding:3px 8px; max-width:100%; border-radius:2px; font-size:.81rem; }
-.diagram-board { padding:13px clamp(6px,2vw,19px) 17px; border-block:1px solid var(--line); background:var(--tint); }
-.physical-axis { margin-bottom:9px; font:500 .73rem/1.55 var(--sans); color:var(--quiet); }
-.physical-axis .rail { min-height:0; text-align:center; }
-.lane { display:grid; grid-template-columns:50px minmax(0,1fr); gap:12px; align-items:center; }
-.lane + .lane { margin-top:7px; }
-.lane-label { white-space:nowrap; font-size:.8rem; color:var(--quiet); }
-.rail { display:grid; grid-template-columns:1fr 2fr 1fr; gap:9px; min-height:24px; align-items:center; }
-.segment { display:flex; min-width:0; gap:3px; text-align:center; }
-.layer { display:block; flex:1 1 0; min-width:0; height:23px; border:1px solid #719da0; background:var(--sea); color:#163e37; font:600 12px/21px var(--mono); }
-.segment.core { grid-column:2; }
-.segment.core .layer { background:var(--gold-pale); border-color:#bc9750; color:#563f1b; }
-.segment.tail { grid-column:3; }
-.segment.tail .layer { background:#dce7e7; border-color:#8fa6aa; }
+.diagram-board { border-block:1px solid var(--line); background:#fafbf8; padding:9px 0; }
+.diagram-board svg { display:block; width:100%; height:225px; }
+.phase-name { fill:#40575b; font:600 13px var(--sans); }
+.stage-box { fill:white; stroke:#5c8081; stroke-width:1.25; }
+.repeat-box { fill:#f7edda; stroke:#ad7b3d; stroke-width:1.25; }
+.layer-id { fill:#18343c; font:600 15px var(--mono); }
+.pass-name { fill:#794e1a; font:600 13px var(--sans); }
+.flow,.message { fill:none; stroke-width:1.7; }
+.flow { stroke:#116b70; }
+.message { stroke:#99621d; stroke-dasharray:4 4; }
+.diagram-key { display:flex; flex-wrap:wrap; justify-content:center; gap:3px 19px; color:var(--quiet); font-size:.78rem; }
+.diagram-key span { display:inline-flex; align-items:center; gap:6px; }
+.diagram-key i { width:24px; border-top:2px solid #116b70; }
+.diagram-key .message-key { border-top:2px dashed #99621d; }
 .figure-foot { margin:9px 0; font-size:.86rem; }
-.figure-foot output { font-variant-numeric:tabular-nums; }
+.figure-foot output { color:#18343c; font-weight:600; font-variant-numeric:tabular-nums; }
 .pass-controls { display:inline-flex; border-bottom:1px solid var(--line); }
 .pass-controls button,.inline-tabs button { background:transparent; border:0; border-bottom:2px solid transparent; color:var(--quiet); padding:3px 10px; min-height:34px; }
 .pass-controls button[aria-pressed="true"],.inline-tabs button[aria-pressed="true"] { border-color:var(--gold); color:var(--ink); font-weight:700; }
@@ -99,12 +100,27 @@ th { font-weight:650; }
 .readout div { display:grid; align-items:baseline; grid-template-columns:minmax(0,1fr) auto; gap:12px; border-bottom:1px solid var(--line); padding:7px 5px; }
 .readout dt { color:var(--quiet); font-size:.9rem; }
 .readout dd { font:600 1.04rem/1.65 var(--mono); font-variant-numeric:tabular-nums; }
-.loss-figure { border-block:1px solid var(--line); margin:18px 0; padding:12px 0; }
-.loss-figure canvas { display:block; width:100%; height:174px; margin:10px 0 6px; }
-.loss-figure label { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.84rem; }
-.loss-figure input { width:100%; accent-color:var(--link); }
-.loss-figure output { font-variant-numeric:tabular-nums; }
-.loss-values { display:block; color:var(--quiet); font-size:.84rem; }
+.loss-figure { margin:20px 0; }
+.loss-figure .figure-head { align-items:baseline; }
+.plot-unit { color:var(--quiet); font-size:.81rem; }
+.loss-figure > svg { display:block; width:100%; height:clamp(214px,21vw,250px); overflow:visible; }
+.plot-axis { fill:#46595d; font:12px var(--mono); }
+.plot-axis-name { fill:#46595d; font:12px var(--sans); }
+.plot-grid { stroke:#dbe3e0; stroke-width:1; }
+.plot-baseline { stroke:#758b89; stroke-width:1.4; }
+.plot-series { fill:none; stroke:#116b70; stroke-width:2.3; stroke-linejoin:round; }
+.plot-dot { fill:#fff; stroke:#116b70; stroke-width:1.7; }
+.plot-guide { stroke:#99621d; stroke-width:1; stroke-dasharray:3 4; }
+.plot-selected { fill:#fff; stroke:#99621d; stroke-width:2.2; }
+.plot-value { fill:#845216; font:600 13px var(--mono); paint-order:stroke; stroke:#fff; stroke-width:5px; }
+.loss-scrubber { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; padding:9px 0; border-top:1px solid var(--line); }
+.loss-scrubber label,.loss-scrubber output { font-size:.83rem; }
+.loss-scrubber input { width:100%; min-width:0; min-height:24px; margin:0; accent-color:#116b70; }
+.loss-scrubber output { min-width:7em; text-align:right; }
+.loss-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; border-block:1px solid var(--line); padding:9px 0; margin-bottom:7px; }
+.loss-values > span { display:grid; gap:2px; font-size:.77rem; color:var(--quiet); }
+.loss-values b { color:var(--ink); font:600 1.05rem/1.45 var(--mono); }
+.loss-values .selected-value { color:#845216; }
 .experiment-recipe { margin-top:17px; }
 .experiment-recipe summary { color:var(--link); }
 .family-list { padding:0; margin:0; list-style:none; }
@@ -128,11 +144,9 @@ footer .wrap { padding-block:14px; }
   .contents details[open] { padding-bottom:9px; }
   .article-head { padding-bottom:17px; }
   article section + section { margin-top:29px; padding-top:23px; }
-  .rail { gap:4px; }
-  .lane { grid-template-columns:43px minmax(0,1fr); gap:5px; }
-  .segment { gap:1px; }
-  .layer { font-size:10px; }
-  .schematic[data-profile="upstream"] .layer { font-size:clamp(7px,1.75vw,10px); }
+  .loss-scrubber { gap:8px; }
+  .loss-scrubber output { min-width:6.4em; }
+  .loss-values b { font-size:.93rem; }
   .readout div { gap:5px; }
   .readout dt { font-size:.81rem; }
   .readout dd { font-size:.85rem; }
@@ -172,10 +186,15 @@ footer .wrap { padding-block:14px; }
 <section id="mechanism" aria-label="一个词怎样走过四层">
 <figure class="schematic" id="schematic" data-profile="teaching">
 <div class="figure-head"><strong>一个 token 的计算路径</strong><select id="profile" aria-label="图示模型"><option value="teaching">本地教学版 · 4 层</option><option value="reference">本地参考版 · 12 层</option><option value="upstream">上游 Inkling 2 Mini · 24 层</option></select></div>
-<div class="diagram-board"><div class="lane physical-axis" aria-hidden="true"><span>次序 ↓</span><div class="rail"><span>前置层</span><span>共享中间层</span><span>输出层</span></div></div>
-<div id="layers" aria-label="层编号与访问顺序"></div></div>
+<div class="diagram-board"><svg id="layers" role="img" aria-labelledby="layers-desc">
+<title id="layers-desc">教学版的层调用顺序</title>
+<defs>
+  <marker id="flow-arrow" viewBox="0 0 7 6" refX="6" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 .3 6 3 0 5.7" fill="none" stroke="#116b70" stroke-width="1.4"/></marker>
+  <marker id="message-arrow" viewBox="0 0 7 6" refX="6" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 .3 6 3 0 5.7" fill="none" stroke="#99621d" stroke-width="1.4"/></marker>
+</defs><g id="layer-map"></g></svg>
+<div class="diagram-key" aria-hidden="true"><span><i></i>本圈的前向计算</span><span id="message-key"><i class="message-key"></i>上一圈的消息</span></div></div>
 <div class="figure-foot"><div class="pass-controls" role="group" aria-label="图示循环次数"><button type="button" data-passes="1" aria-pressed="false">1 圈</button><button type="button" data-passes="2" aria-pressed="false">2 圈</button><button type="button" data-passes="3" aria-pressed="true">3 圈</button></div><output id="visits" aria-live="polite">4 个物理层，共调用 8 次</output></div>
-<figcaption><strong>图 1</strong>　从上往下看访问顺序，从左往右看这一行经过哪些层。方块里的数字是物理层号。<span id="diagram-note" class="diagram-note">本地教学配置。相同编号的金色方块共享权重。</span> <a href="https://github.com/576469377/MiniFrontier/blob/main/docs/assets/miniinkling2-loop-path.png">查看教学版原图</a></figcaption>
+<figcaption><strong>图 1</strong>　框内数字为物理层号。每一圈都读取前置表示，最后一圈的结果经过收尾层，再由词表输出头为下一个 token 打分。<span id="diagram-note" class="diagram-note">各圈共用同一组中间层权重。</span> <a href="https://github.com/576469377/MiniFrontier/blob/main/docs/assets/miniinkling2-loop-path.png">查看教学版原图</a></figcaption>
 </figure>
 <h2>再走一圈，输入从哪里来？</h2>
 <p>以教学版为例，第一层将输入词向量变成前置表示。第 2、3 层组成共享中间块，三圈都从同一份前置表示开始。第二圈起，上一圈的输出还会通过可学习的门进入当前层的查询、键、值和专家网络。最后，第 4 层将结果传给语言模型输出头。</p>
@@ -234,12 +253,12 @@ uv run minifrontier inkling2 prepare --public-sample \
 </section>
 <section id="depth-control"><h2>把训练也改成一圈，会怎样？</h2>
 <p>从同一个教学模型起点出发，一份配置只走一圈，另一份走三圈。两次训练的 125 个初始张量逐一相同，按相同次序读取 16,384 条序列。每份模型都更新 2,048 步，预测 2,080,768 个位置。每个 token 经过的层调用从 4 次增至 8 次，三圈使用了更多计算。一圈组在一张卡上每批处理八条，三圈组用两张卡、每卡四条，BF16 梯度的规约顺序随之改变。</p>
-<figure class="loss-figure" aria-labelledby="loss-title"><strong id="loss-title">两组训练的验证损失相差多少？</strong>
-<canvas id="loss-chart" role="img" aria-label="十个保存点的验证损失差，下方滑块可逐点读取"></canvas>
-<label for="loss-step">查看保存点 <output id="loss-step-label" for="loss-step">第 2,048 步</output></label>
-<input id="loss-step" type="range" min="0" max="9" value="9" step="1">
-<output class="loss-values" id="loss-values" aria-live="polite" for="loss-step">一圈 4.77438 · 三圈 4.76050 · 差值 +0.01388</output>
-<figcaption><strong>图 2</strong>　横轴为训练步数。纵轴取一圈减三圈的验证损失，单位为每个预测 token 的自然对数损失。点在零线上方，表示三圈给留出文本分配了更高的概率。十个点来自两组都保存过的步数，连线用于追踪变化。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/experiments/miniinkling2/loop-comparison.json">各次保存的原始数值</a></figcaption></figure>
+<figure class="loss-figure" aria-labelledby="loss-title">
+<div class="figure-head"><strong id="loss-title">循环深度与验证损失</strong><span class="plot-unit" id="loss-unit">NLL 差（单圈 − 三圈，nats/token）</span></div>
+<svg id="loss-chart" role="img" aria-labelledby="loss-title" aria-describedby="loss-unit loss-desc"><desc id="loss-desc">横轴为训练步数，纵轴为每个预测 token 的平均负对数似然之差。十个共同保存点中，起点差值接近零，第 2,048 步为 +0.01388。下方滑块可逐点读取两组损失。</desc><g id="loss-plot"></g></svg>
+<div class="loss-scrubber"><label for="loss-step">查看保存点</label><input id="loss-step" type="range" min="0" max="9" value="9" step="1"><output id="loss-step-label" for="loss-step">第 2,048 步</output></div>
+<output class="loss-values" id="loss-values" aria-live="polite" for="loss-step"><span>单圈 NLL<b id="one-loss">4.77438</b></span><span>三圈 NLL<b id="three-loss">4.76050</b></span><span>差值<b class="selected-value" id="loss-delta">+0.01388</b></span></output>
+<figcaption><strong>图 2</strong>　点在零线上方，表示三圈模型对留出文本的预测损失较低。每个点来自两组都保存过的步数。最后两个点分别在第 2,000 和 2,048 步。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/experiments/miniinkling2/loop-comparison.json">各次保存的原始数值</a></figcaption></figure>
 <div class="table-scroll"><table><thead><tr><th scope="col">同一份留出集</th><th scope="col">一圈训练与推理</th><th scope="col">三圈训练与推理</th></tr></thead><tbody>
 <tr><th scope="row">双语验证 NLL ↓</th><td>4.77438</td><td>4.76050</td></tr>
 <tr><th scope="row">WikiText-2 · bits/byte ↓</th><td>2.73865</td><td>2.72663</td></tr>
@@ -278,46 +297,84 @@ done</code></pre></div></details>
 "use strict";
 const byId = id => document.getElementById(id);
 const profiles = {
-  teaching: {parts:[1,2,1], label:"本地教学配置"},
-  reference: {parts:[3,6,3], label:"本地 12 层配置，包括 2,489 万和 3,303 万参数版本"},
-  upstream: {parts:[6,12,6], label:"上游 Inkling 2 Mini 的结构，本页按发布说明绘制"}
+  teaching: [1,2,1],
+  reference: [3,6,3],
+  upstream: [6,12,6]
 };
 let passes = 3;
 function choose(buttons, active) {
   for (const button of buttons) button.setAttribute("aria-pressed", String(button === active));
 }
+function svgMark(parent, tag, attrs, content) {
+  const item = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, value);
+  if (content !== undefined) item.textContent = content;
+  parent.append(item);
+  return item;
+}
 function draw() {
   const key = byId("profile").value;
-  const {parts:[first,middle,last], label} = profiles[key];
-  const layers = byId("layers");
-  layers.replaceChildren();
+  const [first, middle, last] = profiles[key];
   byId("schematic").dataset.profile = key;
-  function lane(title, kind, start, count) {
-    const row = document.createElement("div");
-    row.className = "lane";
-    const name = document.createElement("span");
-    name.className = "lane-label"; name.textContent = title;
-    const rail = document.createElement("div");
-    rail.className = "rail";
-    const segment = document.createElement("div");
-    segment.className = "segment " + kind;
-    for (let i = start; i < start + count; i++) {
-      const layer = document.createElement("span");
-      layer.className = "layer"; layer.textContent = i; segment.append(layer);
-    }
-    rail.append(segment); row.append(name,rail); layers.append(row);
+  const diagram = byId("layers"), map = byId("layer-map");
+  const width = diagram.clientWidth;
+  const firstY = 54, stride = 61, halfBox = 17;
+  const lastY = firstY + (passes - 1) * stride;
+  const height = lastY + halfBox + 17;
+  diagram.style.height = height + "px";
+  diagram.setAttribute("viewBox", "0 0 " + width + " " + height);
+  map.replaceChildren();
+
+  const margin = Math.min(36, width * .028);
+  const edgeWidth = Math.min(122, width * .19);
+  const coreWidth = Math.min(206, width * .39);
+  const coreX = (width - coreWidth) / 2, tailX = width - margin - edgeWidth;
+  const stemX = (margin + edgeWidth + coreX) / 2;
+  function label(x, y, content, style) {
+    svgMark(map, "text", {x, y, class:style, "text-anchor":"middle", "dominant-baseline":"central"}, content);
   }
-  lane("前置","entry",1,first);
-  for (let i=1; i<=passes; i++) lane("第"+["一","二","三"][i-1]+"圈","core",first+1,middle);
-  lane("输出","tail",first+middle+1,last);
+  function wire(d, message = false) {
+    svgMark(map, "path", {d, class:message ? "message" : "flow",
+      "marker-end":"url(#" + (message ? "message-arrow" : "flow-arrow") + ")"});
+  }
+  function box(x, y, w, style) {
+    svgMark(map, "rect", {x, y:y-halfBox, width:w, height:2*halfBox, rx:3, class:style});
+  }
+  function layerRange(start, count) {
+    return count === 1 ? start : start + "–" + (start + count - 1);
+  }
+  const entry = layerRange(1,first), core = layerRange(first+1,middle), tail = layerRange(first+middle+1,last);
+  label(margin+edgeWidth/2,16,"前置层","phase-name");
+  label(width/2,16,"共享中间层","phase-name");
+  label(tailX+edgeWidth/2,16,"收尾层","phase-name");
+
+  if (passes > 1) svgMark(map, "path", {d:`M${stemX},${firstY} V${lastY}`, class:"flow"});
+  for (let i=0; i<passes; i++) {
+    const y = firstY + i*stride;
+    wire(`M${i === 0 ? margin+edgeWidth : stemX},${y} H${coreX-2}`);
+    if (i > 0) wire(`M${width/2},${y-stride+halfBox} V${y-halfBox-2}`, true);
+    box(coreX,y,coreWidth,"repeat-box");
+    const divider = coreX + coreWidth * .48;
+    svgMark(map, "path", {d:`M${divider},${y-9} v18`, stroke:"#d7bf96"});
+    label((coreX+divider)/2,y,["第一圈","第二圈","第三圈"][i],"pass-name");
+    label((divider+coreX+coreWidth)/2,y,core,"layer-id");
+  }
+  wire(`M${coreX+coreWidth},${lastY} H${tailX-2}`);
+  box(margin,firstY,edgeWidth,"stage-box"); label(margin+edgeWidth/2,firstY,entry,"layer-id");
+  box(tailX,lastY,edgeWidth,"stage-box"); label(tailX+edgeWidth/2,lastY,tail,"layer-id");
   byId("visits").textContent = (first+middle+last)+" 个物理层，共调用 "+(first+middle*passes+last)+" 次";
-  const upstreamNote = key === "upstream" && passes !== 3 ? "上游发布版固定跑三圈，图中显示所选圈数的计算量。" : "";
-  byId("diagram-note").textContent = label+"。"+upstreamNote+"相同编号的金色方块共享权重。";
+  byId("message-key").hidden = passes === 1;
+  byId("layers-desc").textContent = `前置层 ${entry} 的输出送入每一圈共享中间层 ${core}，共 ${passes} 圈。最后一圈接收尾层 ${tail}，其后的词表输出头为下一个 token 打分。`
+    + (passes > 1 ? "从第二圈起，共享中间层还会读取上一圈的状态集合。" : "");
+  byId("diagram-note").textContent = key === "upstream" && passes !== 3
+    ? "上游发布版固定执行三圈，图中按所选圈数展开。"
+    : passes === 1 ? "当前只执行一圈。" : "虚线表示当前圈从上一圈的状态集合读取消息。";
 }
 byId("profile").addEventListener("change", draw);
 for (const button of document.querySelectorAll("[data-passes]")) button.addEventListener("click", () => {
   choose(document.querySelectorAll("[data-passes]"),button); passes=Number(button.dataset.passes); draw();
 });
+new ResizeObserver(draw).observe(byId("layers"));
 draw();
 const slash = " " + String.fromCharCode(92) + "\n  ";
 function recipe(device) {
@@ -363,38 +420,38 @@ function drawLoss() {
   const stepText = "第 " + step.toLocaleString("zh-CN") + " 步";
   byId("loss-step-label").textContent = stepText;
   lossSlider.setAttribute("aria-valuetext", stepText);
-  byId("loss-values").textContent = "一圈 " + one.toFixed(5) + " · 三圈 " + three.toFixed(5)
-    + " · 差值 " + (one >= three ? "+" : "") + (one-three).toFixed(5);
+  const delta = (one >= three ? "+" : "−") + Math.abs(one-three).toFixed(5);
+  byId("one-loss").textContent = one.toFixed(5);
+  byId("three-loss").textContent = three.toFixed(5);
+  byId("loss-delta").textContent = delta;
+
   const width = chart.clientWidth, height = chart.clientHeight;
-  const scale = window.devicePixelRatio || 1;
-  chart.width = Math.round(width * scale);
-  chart.height = Math.round(height * scale);
-  const context = chart.getContext("2d");
-  if (!context) return;
-  context.scale(scale, scale);
-  const left = 40, right = width - 19, top = 10, bottom = height - 25;
-  const x = s => left + s / 2048 * (right - left);
-  const y = delta => bottom - (delta + .001) / .016 * (bottom - top);
-  function line(x0, y0, x1, y1, color) {
-    context.beginPath(); context.strokeStyle = color; context.moveTo(x0,y0); context.lineTo(x1,y1); context.stroke();
+  chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  const plot = byId("loss-plot");
+  plot.replaceChildren();
+  const left = 54, right = width - 25, top = 19, bottom = height - 48;
+  const finalStep = pairedLoss[pairedLoss.length-1][0];
+  const x = s => left + s / finalStep * (right - left);
+  const y = d => bottom - (d + .0015) / .0175 * (bottom - top);
+  for (const tick of [0,.005,.01,.015]) {
+    svgMark(plot, "line", {x1:left, x2:right, y1:y(tick), y2:y(tick), class:tick ? "plot-grid" : "plot-baseline"});
+    svgMark(plot, "text", {x:left-8, y:y(tick)+4, class:"plot-axis", "text-anchor":"end"},
+      tick ? "+"+tick.toFixed(3) : "0");
   }
-  context.font = "11px ui-monospace, monospace";
-  context.fillStyle = "#465f64"; context.textAlign = "right";
-  for (const tick of [0,.007,.014]) {
-    const at = y(tick);
-    line(left, at, right, at, "#c7d5d4");
-    context.fillText(tick.toFixed(3),left-4,at+4);
+  for (const s of [0,500,1000,1500,finalStep]) {
+    svgMark(plot, "text", {x:x(s), y:bottom+15, class:"plot-axis", "text-anchor":"middle"}, s.toLocaleString("zh-CN"));
   }
-  context.textAlign = "center";
-  for (const s of [0,1000,2048]) context.fillText(s.toLocaleString("zh-CN"),x(s),height-4);
-  line(x(step),top,x(step),bottom,"#ab7d32");
-  const points = pairedLoss.map(([s,a,b]) => [x(s),y(a-b)]);
-  context.lineWidth = 2;
-  for (let i=1; i<points.length; i++) line(...points[i-1],...points[i],"#17636b");
-  points.forEach(([px,py],i) => {
-    context.beginPath(); context.fillStyle = i === index ? "#a26014" : "#17636b";
-    context.arc(px,py,i === index ? 5 : 2.7,0,Math.PI*2); context.fill();
-  });
+  svgMark(plot, "text", {x:right, y:height-7, class:"plot-axis-name", "text-anchor":"end"}, "训练步数");
+  svgMark(plot, "line", {x1:x(step), x2:x(step), y1:y(one-three), y2:bottom, class:"plot-guide"});
+  const coords = pairedLoss.map(([s,a,b]) => [x(s),y(a-b)]);
+  svgMark(plot, "polyline", {points:coords.map(p => p.join(",")).join(" "), class:"plot-series"});
+  for (const [cx, cy] of coords) svgMark(plot, "circle", {cx,cy,r:3.2,class:"plot-dot"});
+  const [cx,cy] = coords[index];
+  svgMark(plot, "circle", {cx,cy,r:5.5,class:"plot-selected"});
+  svgMark(plot, "circle", {cx,cy,r:2.2,fill:"#99621d"});
+  const nearRight = cx > right-78;
+  svgMark(plot, "text", {x:cx+(nearRight ? -9 : 9), y:cy-11, class:"plot-value",
+    "text-anchor":nearRight ? "end" : "start"}, delta);
 }
 lossSlider.max = pairedLoss.length-1;
 lossSlider.addEventListener("input", drawLoss);
