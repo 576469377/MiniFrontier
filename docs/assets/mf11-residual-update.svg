@@ -1,69 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="394" height="493" viewBox="0 0 376 470" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">第 4 层注意力的 Single-Pass mHC 残差更新</title>
-  <desc id="desc">一个位置的四路旧状态 R 分成两条计算路径。左边用 C 转置乘 R，把四路混合为四路。方阵中框出的第二列决定第二输出路的混合系数。右边用传入的读系数 a 汇成一路，经过 RMSNorm 和 CSA 得到一次更新 u，再用 b 分配回四路。两条路径在加号处逐元素相加为 R′。第 4 层专家接收 R′ 和当前子层产生的读系数 a′。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="394" height="535" viewBox="0 0 376 510" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">第 4 层 CSA 的 Single-Pass mHC 系数交接</title>
+  <desc id="desc">第 3 层专家传来四路残差 R 和四个读系数 a。第 4 层注意力用 a 将 R 读成一个向量，经 RMSNorm 和 CSA 得到 u。与此同时，系数函数 g 只读 R，预测本次使用的 C 和 b，以及下一子层才会使用的 a′。用 C 的转置混合旧状态，再加上 b 与 u 的外积，得到 R′。第 4 层专家用 a′ 读取 R′。实线传递状态，虚线传递系数。</desc>
   <defs>
-    <marker id="tip" markerUnits="userSpaceOnUse" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="7.5" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#2c4750"/></marker>
-    <g id="state" fill="#deeeeb" stroke="#50838a" stroke-width="1.15" stroke-linejoin="round">
-      <path d="M-36 4h60l12-7h-60Z" transform="translate(0 12)"/>
-      <path d="M-36 4h60l12-7h-60Z" transform="translate(0 8)"/>
-      <path d="M-36 4h60l12-7h-60Z" transform="translate(0 4)"/>
-      <path d="M-36 4h60l12-7h-60Z" fill="#b8d9d4"/>
-    </g>
+    <marker id="state-tip" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#27525a"/></marker>
+    <marker id="coef-tip" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="m1 1 6 3-6 3" fill="none" stroke="#735589" stroke-width="1.4"/></marker>
     <style>
       text{font-family:Arial,"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#233a42}
       .head{font-size:20px;font-weight:650}.panel{font:italic 20px Georgia,serif;fill:#526971}
-      .label{font-size:15.5px}.op{font-size:16.5px;font-weight:600}
-      .math{font:italic 20px Georgia,"Times New Roman",serif}.center{text-anchor:middle}
-      .wire,.branch{fill:none;stroke:#2c4750;stroke-width:1.5;stroke-linejoin:round}
-      .wire{marker-end:url(#tip)}.violet{fill:#694a85}.teal{fill:#175d63}
+      .label{font-size:16px}.module{font-size:17px;font-weight:600}.math{font:italic 22px Georgia,"Times New Roman",serif}
+      .center{text-anchor:middle}.state{fill:#175b62}.coef{fill:#684b7e}
+      .wire,.bus,.control{fill:none;stroke:#27525a;stroke-width:1.6;stroke-linejoin:round}
+      .wire{marker-end:url(#state-tip)}.control{stroke:#735589;stroke-dasharray:4 3;marker-end:url(#coef-tip)}
     </style>
   </defs>
-  <rect width="376" height="470" fill="white"/>
+  <rect width="376" height="510" fill="white"/>
   <text class="panel" x="12" y="26">(b)</text>
-  <text class="head" x="45" y="26">第 4 层 CSA 的残差更新</text>
-  <g aria-label="四路旧残差同时供给两条路径">
-    <use href="#state" x="188" y="64"/>
-    <text class="math teal" x="132" y="77" text-anchor="end">R</text>
-    <text class="label" x="242" y="77">4 × 512</text>
-    <path class="branch" d="M188 83v18M90 101h188"/>
-    <circle cx="188" cy="101" r="2.2" fill="#2c4750"/>
-    <path class="wire" d="M90 101v28"/><path class="wire" d="M278 101v28"/>
+  <text class="head" x="45" y="26">第 4 层 CSA 的系数交接</text>
+
+  <g aria-label="来自第 3 层专家的同一对输出">
+    <text class="label" font-weight="600" x="13" y="59">第 3 层专家传入</text>
+    <path d="M150 54h212" stroke="#d1dad9"/>
+    <text x="184" y="91" class="math center state">R</text>
+    <text x="161" y="90" text-anchor="end" class="label">四路残差</text>
+    <text x="325" y="91" class="math center coef">a</text>
+    <text x="305" y="90" text-anchor="end" class="label">读系数</text>
+    <path class="bus" d="M184 100v22M112 122h145"/>
+    <circle cx="184" cy="122" r="2.7" fill="#27525a"/>
+    <path class="wire" d="M112 122v24"/>
+    <path class="wire" d="M257 122v24"/>
+    <path class="control" d="M325 100v46"/>
   </g>
 
-  <g class="center" aria-label="旧状态混合和注意力更新两条独立路径">
-    <!-- These nodes have their own label gutters, apart from all connecting lines. -->
-    <rect x="19" y="132" width="142" height="134" rx="3.5" fill="#f4f0f6" stroke="#9276a1"/>
-    <text class="op violet" x="90" y="156">混合四路旧状态</text>
-    <g aria-label="四乘四系数矩阵，第二列标出第二输出路的四个混合系数">
-      <rect x="40" y="171" width="48" height="48" fill="#fff" stroke="#9a86a4"/>
-      <rect x="52" y="171" width="12" height="48" fill="#cfbbdf"/>
-      <path d="M40 183h48m-48 12h48m-48 12h48M52 171v48m12-48v48m12-48v48" fill="none" stroke="#ac9bb4" stroke-width="1"/>
-      <rect x="52" y="171" width="12" height="48" fill="none" stroke="#694a85" stroke-width="1.6"/>
-    </g>
-    <text class="math violet" x="120" y="202">CᵀR</text>
-    <text class="label" x="90" y="248">第 2 列 → 第 2 路</text>
-    <rect x="207" y="132" width="142" height="63" rx="3.5" fill="#ede6f2" stroke="#9276a1"/>
-    <text class="op violet" x="278" y="156">读出一路</text>
-    <text class="math violet" x="278" y="182">Rᵀa</text>
-    <path class="wire" d="M278 195v20"/>
-    <rect x="193" y="218" width="170" height="38" rx="3.5" fill="#d1e8e5" stroke="#347780" stroke-width="1.35"/>
-    <text class="op teal" x="278" y="242">RMSNorm → CSA</text>
-    <path class="wire" d="M278 256v27"/>
-    <text class="math teal" x="297" y="276">u</text>
-    <rect x="207" y="286" width="142" height="58" rx="3.5" fill="#ede6f2" stroke="#9276a1"/>
-    <text class="op violet" x="278" y="309">写回四路</text>
-    <text class="math violet" x="278" y="333">buᵀ</text>
-    <path class="wire" d="M90 266v102h80"/>
-    <path class="wire" d="M278 344v24h-72"/>
+  <g aria-label="当前注意力子层同时预测系数并用传入的 a 读四路残差">
+    <rect x="54" y="150" width="110" height="59" rx="3" fill="#eee8f3" stroke="#9276a1"/>
+    <text class="module center" x="109" y="174">预测系数</text>
+    <text class="math center coef" x="109" y="198">g(R)</text>
+    <rect x="214" y="150" width="148" height="59" rx="3" fill="#e3eeec" stroke="#70989b"/>
+    <text class="module center" x="288" y="174">读出一路</text>
+    <text class="math center state" x="288" y="198">Rᵀa</text>
+    <path class="wire" d="M288 209v22"/>
+    <rect x="208" y="234" width="156" height="38" rx="3" fill="#cde3df" stroke="#347780"/>
+    <text x="286" y="258" class="center" font-size="16px" font-weight="600">RMSNorm → CSA</text>
+    <path class="wire" d="M288 272v47"/>
+    <text class="math state" x="301" y="302">u</text>
   </g>
 
-  <g aria-label="两个四乘五百一十二张量按元素相加">
-    <circle cx="188" cy="368" r="13" fill="white" stroke="#365862" stroke-width="1.5"/>
-    <path d="M181.5 368h13m-6.5-6.5v13" fill="none" stroke="#365862" stroke-width="1.65"/>
-    <path class="wire" d="M188 381v15"/>
-    <use href="#state" x="188" y="405"/>
-    <text class="math teal" x="132" y="418" text-anchor="end">R′</text>
-    <text class="label" x="242" y="418">4 × 512</text>
+  <g aria-label="C 和 b 参与本次更新，a′ 沿左侧系数路径直接交给专家">
+    <path class="control" d="M54 181H27v265"/>
+    <text class="math coef" x="39" y="258">a′</text>
+    <path class="control" d="M109 209v110"/>
+    <text class="math coef" x="120" y="292">C, b</text>
+    <path class="wire" d="M184 122v197"/>
+    <text class="math state" x="193" y="306">R</text>
+    <rect x="64" y="324" width="287" height="65" rx="3" fill="#f1f5f4" stroke="#91aaa9"/>
+    <text class="module center" x="208" y="349">混合旧状态，再加上注意力更新</text>
+    <text class="math center state" x="208" y="378">R′ = CᵀR + buᵀ</text>
+    <path class="wire" d="M208 389v57"/>
+    <text class="math state" x="221" y="426">R′</text>
   </g>
-  <text class="center label" x="188" y="453">新状态与读系数 <tspan font-style="italic" fill="#694a85">a′</tspan> 一同进入专家子层</text>
+
+  <g aria-label="第 4 层专家的读入同时依赖 R′ 和 a′">
+    <rect x="13" y="451" width="349" height="44" rx="3" fill="#e3ebdf" stroke="#879985"/>
+    <text x="30" y="479" class="module">第 4 层专家读入</text>
+    <text x="258" y="480" class="math center">R′ᵀa′</text>
+  </g>
 </svg>

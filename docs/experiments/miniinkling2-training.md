@@ -24,9 +24,9 @@ MiniInkling-2 的中间层可以多次处理同一段序列。重复调用会增
 | SLING 普通话子集，答对数 / 2,432 ↑ | 1,231（50.62%） | 1,233（50.70%） |
 | 同一 SLING 子集，九类现象等权 ↑ | 57.10% | 57.87% |
 
-[![十个共同测点的验证损失差，取单圈减三圈。第 2,048 步为 +0.01388 nats/token，正值表示三圈损失较低。](miniinkling2/loop-loss-difference.svg)](miniinkling2/loop-loss-difference.svg)
+[![十行分别列出同一步的单圈和三圈 NLL。右侧差值用千分之一 nats/token 表示，末步为 +13.88。](miniinkling2/loop-loss-difference.svg)](miniinkling2/loop-loss-difference.svg)
 
-**图 1　循环深度与验证损失。** 每根竖线比较同一步的两个检查点。初始化时差值为 −0.00002 nats/token，接近零线，之后九个测点均为正。第 2,048 步的差值为 +0.01388 nats/token。两组各训练一次，图中测点不能用来估计不同训练种子间的波动。[原始差值图](miniinkling2/loop-loss-difference.png)
+**图 1　循环深度与验证损失。** 每一行比较同一步的两个检查点。左侧给出两组的绝对 NLL，右侧用原始精度相减，以 0.001 nats/token 为单位标出差值。初始化时两项 NLL 四舍五入后均为 8.3418，实际相差约 −0.00002 nats/token。之后九个测点三圈的损失均较低，末步低 0.01388 nats/token。各配置均以种子 42 训练一次。[原始差值图](miniinkling2/loop-loss-difference.png)
 
 回到 BLiMP 的逐题结果，3,184 对只有单圈模型选对，2,649 对只有三圈模型选对，净差 535 对。连续文本预测和语法选择对这一改动给出了不同方向的结果。[训练游标、权重校验值与逐范式计数](miniinkling2/loop-comparison.json) · [中文分项](miniinkling2-chinese.md)
 
@@ -55,9 +55,9 @@ BLiMP 有 43 个范式的得分上升，24 个下降。语料中找到 5 对 BLi
 
 三圈运行固定抽取 32 条验证序列，每次在同样的 4,064 个位置计算平均负对数似然。曲线展示模型随训练进展的变化，图 1 则给出同时刻的一圈与三圈之差。
 
-[![三圈教学模型的十一个固定验证测点，初始化损失为 8.3418，第 2,048 步为 4.7605 nats/token。](miniinkling2/validation-loss.svg)](miniinkling2/validation-loss.svg)
+[![上图给出三圈教学模型的十一个验证测点，下图展开最后四个。第 1,500 步至第 2,048 步，NLL 从 4.9493 降至 4.7605 nats/token。](miniinkling2/validation-loss.svg)](miniinkling2/validation-loss.svg)
 
-**图 2　三圈模型的留出集损失。** 从初始化到第 2,048 步，NLL 从 8.3418 降至 4.7605。实验在 PyTorch 2.10.0+cu128 下训练，第 10 步保存后从同一检查点恢复。滚动文件 `latest.pt` 保存权重、优化器、样本游标与各进程随机状态。[原始损失图](miniinkling2/validation-loss.png) · [单卡与 CPU 复现入口](../guides/miniinkling2.md#在个人机器上训练)
+**图 2　三圈模型的留出集损失。** 上图给出全部 11 次测量，浅色区对应下图放大的最后四个测点。两图的横轴均按实际训练步数排列，纵轴单位相同、刻度范围不同。全程 NLL 从 8.3418 降至 4.7605 nats/token，其中第 1,500 至 2,048 步又下降了 0.1888。实验在 PyTorch 2.10.0+cu128 下训练，第 10 步保存后从同一检查点恢复。滚动文件 `latest.pt` 保存权重、优化器、样本游标与各进程随机状态。[原始损失图](miniinkling2/validation-loss.png) · [单卡与 CPU 复现入口](../guides/miniinkling2.md#在个人机器上训练)
 
 两图都取数自 `loop-comparison.json`。重绘时，在装有 Matplotlib 和 Noto Sans CJK SC 字体的环境中，从仓库根目录运行以下命令。[绘图脚本](../../scripts/plot_experiments.py)
 

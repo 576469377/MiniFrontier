@@ -1,17 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="394" height="493" viewBox="0 0 376 470" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<svg xmlns="http://www.w3.org/2000/svg" width="394" height="535" viewBox="0 0 376 510" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
   <title id="title">MF1.1 图文解码器</title>
-  <desc id="desc">文字经词嵌入，图像或视频经视觉塔和投影，两者按位置合并。每个位置扩成四路残差，经过 16 个各有独立权重的解码层。每层先执行注意力，再执行 LatentMoE。注意力依次为三层 KDA、一层 CSA、三层 KDA、一层 QSA-MLA，此八层顺序出现两次。四路读出经 RMSNorm 和词表投影产生 logits。</desc>
+  <desc id="desc">文字经词嵌入，图像或视频经视觉塔和投影，两者按位置合并。每个位置扩成四路残差，经过 16 个各有独立权重的解码层。每层先执行注意力，再将四路新残差 R′ 和下一次的读系数 a′ 交给 LatentMoE。注意力依次为三层 KDA、一层 CSA、三层 KDA、一层 QSA-MLA，此八层顺序出现两次。四路读出经 RMSNorm 和词表投影产生 logits。</desc>
   <defs>
     <marker id="tip" markerUnits="userSpaceOnUse" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="7.5" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#2c4750"/></marker>
+    <marker id="coef-tip" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="m1 1 6 3-6 3" fill="none" stroke="#735589" stroke-width="1.4"/></marker>
     <style>
       text{font-family:Arial,"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#233a42}
       .head{font-size:20px;font-weight:650}.panel{font:italic 20px Georgia,serif;fill:#526971}
-      .name{font-size:17px;font-weight:600}.label{font-size:15.5px}.center{text-anchor:middle}
+      .name{font-size:17px;font-weight:600}.label{font-size:16px}.center{text-anchor:middle}
       .wire,.branch{fill:none;stroke:#2c4750;stroke-width:1.5;stroke-linejoin:round}
       .wire{marker-end:url(#tip)}.teal{fill:#175d63}.amber{fill:#864a21}
     </style>
   </defs>
-  <rect width="376" height="470" fill="white"/>
+  <rect width="376" height="510" fill="white"/>
   <text class="panel" x="12" y="26">(a)</text>
   <text class="head" x="45" y="26">MF1.1 图文解码器</text>
 
@@ -40,31 +41,44 @@
   <!-- Bracket counts independent decoder layers, not recurrent calls. -->
   <g aria-label="每个解码层依次执行注意力和专家网络">
     <rect x="78" y="204" width="202" height="113" rx="6" fill="#f3f6f5" stroke="#a0b3b4"/>
-    <path class="wire" d="M179 204v12"/>
+    <path class="wire" d="M179 204v7"/>
     <path d="M66 207h-6v107h6" fill="none" stroke="#556d72" stroke-width="1.5"/>
     <text class="label" x="9" y="266">16 层</text>
-    <rect x="96" y="219" width="166" height="32" rx="2.5" fill="#d1e8e5" stroke="#347780" stroke-width="1.35"/>
-    <text x="179" y="241" class="name center teal">注意力</text>
-    <path d="M264 235h21" fill="none" stroke="#73858a" stroke-width="1.3" stroke-dasharray="3 3"/>
-    <text class="label" x="293" y="240">见图 (b)</text>
-    <path class="wire" d="M179 251v16"/>
-    <rect x="96" y="270" width="166" height="32" rx="2.5" fill="#e2ebdf" stroke="#7a9279"/>
-    <text x="179" y="292" class="name center">LatentMoE</text>
-    <path class="wire" d="M179 302v33"/>
+    <rect x="96" y="215" width="166" height="28" rx="2.5" fill="#d1e8e5" stroke="#347780" stroke-width="1.35"/>
+    <text x="179" y="235" class="name center teal">注意力</text>
+    <path d="M280 259h10" fill="none" stroke="#73858a" stroke-width="1.3" stroke-dasharray="3 3"/>
+    <text class="label" x="296" y="264">图 (b)</text>
+    <path class="wire" d="M147 243v31"/>
+    <path d="M208 243v31" fill="none" stroke="#735589" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#coef-tip)"/>
+    <text x="134" y="266" text-anchor="end" font-family="Georgia,serif" font-size="19" font-style="italic">R′</text>
+    <text x="220" y="266" font-family="Georgia,serif" font-size="19" font-style="italic" style="fill:#684b7e">a′</text>
+    <rect x="96" y="278" width="166" height="28" rx="2.5" fill="#e2ebdf" stroke="#7a9279"/>
+    <text x="179" y="299" class="name center">LatentMoE</text>
+    <path class="wire" d="M179 306v29"/>
   </g>
   <rect x="65" y="338" width="228" height="32" rx="2.5" fill="#eff2f2" stroke="#9badad"/>
   <text class="center label" x="179" y="360">四路读出与词表投影</text>
 
-  <g aria-label="两组八层的注意力次序，每组三层 KDA 后分别切换为 CSA 和 QSA-MLA">
-    <path d="M13 389h350" fill="none" stroke="#c3d0d0"/>
-    <text class="label" x="13" y="415" font-weight="600">每八层的注意力顺序</text>
-    <text class="label" x="361" y="415" text-anchor="end">共两组</text>
-    <g class="center" font-size="15.5">
-      <rect x="14" y="427" width="77" height="29" rx="2" fill="#e1efed"/>
-      <rect x="104" y="427" width="52" height="29" rx="2" fill="#d1e8e5" stroke="#347780"/>
-      <rect x="169" y="427" width="77" height="29" rx="2" fill="#e1efed"/>
-      <rect x="259" y="427" width="103" height="29" rx="2" fill="#e4ebf1"/>
-      <text x="52.5" y="447">KDA ×3</text><text x="130" y="447">CSA</text><text x="207.5" y="447">KDA ×3</text><text x="310.5" y="447">QSA-MLA</text>
+  <g aria-label="逐层列出注意力配置。每格是一层，每行从左至右读。">
+    <path d="M13 389h350" stroke="#c3d0d0"/>
+    <text class="label" x="13" y="414" font-weight="600">注意力层号</text>
+    <g class="center" font-size="16">
+      <text x="79" y="437">KDA</text><text x="163" y="437">CSA</text>
+      <text x="247" y="437">KDA</text><text x="331" y="437">QSA-MLA</text>
+    </g>
+    <!-- Each column has the same depth. The headings name the type without a color key. -->
+    <g fill="#e1efed">
+      <rect x="17" y="446" width="124" height="55"/>
+      <rect x="185" y="446" width="124" height="55"/>
+    </g>
+    <rect x="143" y="446" width="40" height="55" fill="#cde3df" stroke="#477c80"/>
+    <rect x="311" y="446" width="40" height="55" fill="#e4ebf1" stroke="#728594"/>
+    <path d="M58.5 446v55m42-55v55m126-55v55m42-55v55M17 473.5h334" fill="none" stroke="white" stroke-width="2"/>
+    <g class="center" font-size="16.5" style="font-variant-numeric:tabular-nums">
+      <text x="37" y="465">1</text><text x="79" y="465">2</text><text x="121" y="465">3</text><text x="163" y="465">4</text>
+      <text x="205" y="465">5</text><text x="247" y="465">6</text><text x="289" y="465">7</text><text x="331" y="465">8</text>
+      <text x="37" y="492">9</text><text x="79" y="492">10</text><text x="121" y="492">11</text><text x="163" y="492">12</text>
+      <text x="205" y="492">13</text><text x="247" y="492">14</text><text x="289" y="492">15</text><text x="331" y="492">16</text>
     </g>
   </g>
 </svg>
