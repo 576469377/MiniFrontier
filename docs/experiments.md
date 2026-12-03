@@ -1,20 +1,24 @@
 # 实验结果
 
-## 同一组层多走两圈，模型学到了什么？
+MiniInkling-2 的循环实验让同一组中间层处理一段文本一次或三次。MiniDeepSeek-V4.1 的换图实验则固定模型与问题，观察回答是否随图片改变。下面按实验列出数据、结果和单卡训练成本。
 
-两份 159 万参数的 MiniInkling-2 从相同初始权重出发，都预测了约 208 万个位置。单圈时每个词经过四次层计算，三圈时经过八次。多算两圈后，完整 WikiText-2 上的文本预测成本从 2.739 降到 2.727 bits/byte，完整 BLiMP 上的英语语法偏好准确率从 52.59% 降到 51.79%。这一组比较只用了一颗随机种子。[配对实验、曲线与复现方式](experiments/miniinkling2-training.md#同样的数据训练一圈还是三圈)
+## 循环深度
 
-![同一更新步数的单圈与三圈模型在留出数据上的损失差。](experiments/miniinkling2/loop-loss-difference.png)
+两份 159 万参数的 MiniInkling-2 使用相同的初始权重，按相同顺序读入 16,384 条序列。单圈模型每个 token 经过 4 次层计算，三圈模型经过 8 次。训练结束时，三圈模型在 WikiText-2 上的预测成本略低，在 BLiMP 的 67,000 对英语句子中少选对了 535 对。[配对实验与评测协议](experiments/miniinkling2-training.md#同样的数据训练一圈还是三圈)
 
-| 想复核的问题 | 实验与记录 |
-|---|---|
-| 一张 3090 能否接续 3,303 万参数模型的训练？ | [从三卡第 128 步到单卡第 256 步](experiments/miniinkling2-training.md#3303-万参数版在一张-3090-上续训) · [显存与基准原始计数](experiments/miniinkling2/flagship-256.json) |
-| 中文句法有哪些提高或退步？ | [SLING 普通话最小句对、分项得分与语料重叠检查](experiments/miniinkling2-chinese.md) |
-| 换图时，答案会不会跟着变？ | [MiniDeepSeek-V4.1 的图像对照](guides/learning-path.md#看图时模型用了什么) |
-| 自己怎样验证一次训练或恢复？ | [MiniInkling-2 个人训练](models/miniinkling2.md) · [MF1 图文训练与生成](guides/learning-path.md) |
+![单圈与三圈模型在相同训练步上的验证损失之差，正值表示三圈模型的损失较低。](experiments/miniinkling2/loop-loss-difference.png)
 
-## 运行与复现
+图中每个点比较同一批留出文本。末步的差值约为 0.014 nats/token。这一组运行使用同一个随机种子，两种循环深度的层计算次数不同。
 
-MiniInkling-2 把模型、优化器和样本游标滚动写入 `latest.pt`，`status.json` 记录步数、参与预测的位置数和各次验证损失。其他模型的检查点格式及恢复要求见[训练指南](guides/training.md)和[MF1 操作指南](guides/minifrontier1.md)。本地训练原件位于 `outputs/`。
+## 独立评测
 
-查阅旧批次实验、固定检查点诊断、六模型阶段快照和历史调度时，从[历史档案](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/README.md)进入。原始训练方案继续以固定路径和版本提供给训练器。[策略与检验规则](training-strategies/README.md)
+| 问题 | 对照设计 | 观察结果 |
+|---|---|---|
+| 中文语法偏好是否改善？ | 三种配置分别对比随机初始化与预训练权重，在相同的 2,432 对普通话句子上评分。 | 159 万参数模型按九类现象等权平均从 50.35% 升至 57.87%，逐题正确数从 1,418 降至 1,233。[分项结果与两种平均](experiments/miniinkling2-chinese.md) |
+| 多模态模型能否根据图片改变回答？ | 固定 V4.1 的权重与问题，仅对调答案不同的配对图片。 | 一份图文微调权重在原图上答对 46/180，换图后按原答案计分为 37/180。[样本、评分与误差区间](guides/learning-path.md#看图时模型用了什么) |
+
+## 单卡训练
+
+3,303 万参数版 MiniInkling-2 以每批 16 条、累积 3 次梯度的方式，在一张 24 GiB RTX 3090 上接续三卡检查点。每次更新仍有 48 条序列参与。固定验证集上的平均负对数似然从第 128 步的 6.8876 降至第 256 步的 6.3792，峰值张量显存为 8.95 GiB。[实验设计与实测显存](experiments/miniinkling2-training.md#3303-万参数版在一张-3090-上续训) · [个人训练指南](guides/miniinkling2.md)
+
+早期模型诊断与运行快照可在[固定版本的历史实验目录](https://github.com/576469377/MiniFrontier/tree/817afd7838dc163f8453bc822557fb661d07db17/docs/archive)查阅。

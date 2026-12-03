@@ -1,8 +1,4 @@
-# MiniFrontier 视觉素材
-
-这里保存项目封面、图标和按本地配置绘制的架构图。模型结构见 [MF1.1](../models/minifrontier11.md)、[MF1.0](../models/minifrontier1.md) 与 [MiniDeepSeek-V4.1](../models/minideepseekv41.md)；原始报告图示见[上游素材](upstream/README.md)。
-
-[返回文档导航](../README.md) · [项目首页](../../README.md)
+# 架构图与项目素材
 
 ## 模型架构图
 
@@ -16,18 +12,17 @@
 | [minifrontier1-attention.svg](minifrontier1-attention.svg) | MF1.0 三种历史读取方式：KDA 递推、CSA 压缩 KV、QSA-MLA 原始 token 检索及缓存差异 |
 | [miniinkling2-loop-path.png](miniinkling2-loop-path.png) | MiniInkling-2 教学版的四个物理层，以及单个 token 走过共享中间层的三圈路径 |
 
-SVG 可直接下载并缩放。Kimi、Qwen、DeepSeek-V4 模型页以 Mermaid 展示本地配置，并附官方报告图作对照；MF1.0 的 MTP 数据流也有单独的 Mermaid 图。V4.1 图按文本配置绘制。
+SVG 原图可放大查看单层计算与张量路径。Kimi、Qwen 和 DeepSeek-V4 的模型页也附有上游报告图，出处、图号和使用条款见[报告图索引](upstream/README.md)。
 
-## 封面、标识与实验图片
+## 实验插图
 
-首页沿用项目的折叠山峰意象，用 ImageGen 生成了蓝绿与金色的层叠纸面双峰。[主页封面](minifrontier-cover.webp)
+- [换图实验](v41-image-swap-example.png)展示问题相同、颜色不同的两张留出图片。第 8,665 步的 V4.1 检查点对两张图都回答「红色」。[评测方法与对照结果](../guides/learning-path.md#看图时模型用了什么)
+- [检查点工作台](checkpoint-workbench.webp)展示两个教学模型对同一提示的实际续写。两者均训练 2,048 步，使用相同解码设置。[操作步骤](../guides/demo-experiments.md)
 
-九月的初版封面把项目名放在右侧。十一月的版本把文字移到左侧，保留了两道山峰。两张原图均可直接下载。[九月原图（PNG）](minifrontier-cover.png) · [十一月原图（WebP）](minifrontier-cover.webp)
+## 项目标识
 
-[![九月的 MiniFrontier 封面，蓝金折纸山峰在左，项目名在右。](minifrontier-cover.png)](minifrontier-cover.png)
+蓝绿与金色的折纸双峰是 MiniFrontier 的项目标识。首页采用文字在左侧的 WebP 封面，下图为文字在右侧的早期 PNG 版本。两版均保留了原始图像。
 
-首页的三个导航图标也来自初版设计。[源码](icon-source.svg) · [实验](icon-experiment.svg) · [多模态](icon-multimodal.svg)
+[![MiniFrontier 早期封面，蓝金色折纸山峰位于左侧。](minifrontier-cover.png)](minifrontier-cover.png)
 
-换图实验并排显示一对 224 × 224 的合成留出图片。MiniDeepSeek-V4.1 新数据分支在第 8,665 步对两图均回答「红色」。左图参考「黄色」，右图参考「红色」。两张图片在评测面板中的样本 ID 以 `cbf20f87`、`87762691` 开头。[换图示例原图](v41-image-swap-example.png) · [评分方法与结果](../guides/learning-path.md#看图时模型用了什么)
-
-[项目标识](minifrontier-mark.svg)可用于引用。项目原创图示随仓库[许可证](../../LICENSE)发布，转载的报告图见[上游素材与来源](upstream/README.md)。
+[首页封面](minifrontier-cover.webp) · [方形标识](minifrontier-mark.svg) · [源码图标](icon-source.svg) · [实验图标](icon-experiment.svg) · [多模态图标](icon-multimodal.svg) · [项目许可证](../../LICENSE)

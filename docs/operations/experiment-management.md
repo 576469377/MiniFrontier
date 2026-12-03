@@ -1,33 +1,34 @@
-# 本地训练进度与恢复
+# 查看训练进度与恢复点
 
-每次训练指定独立的 `--output`。先看该目录里的步数，再看模型在固定验证集上的损失。下面的命令可在仓库根目录用于首页的 MF1 教学示例。
-
-```bash
-python -m json.tool outputs/mf1-quickstart/report.json
-```
-
-多条运行放在同一目录时，用下面的命令按模型查看。它列出正在运行的阶段，同一模型都已停止时显示最近一份。把路径换成自己的训练输出目录，`step` 是最新观察到的更新，`checkpoint_step` 是记录中已经保存的更新。
+在仓库根目录运行状态命令，`--root` 可指向单个运行目录或包含多次训练的父目录。
 
 ```bash
-python -m scripts.training_status --root outputs
+uv run python -m scripts.training_status --root outputs
 ```
+
+命令先输出磁盘余量，再按模型列出运行状态。本机有多个活跃阶段时分别显示。某个模型的所有阶段都停止后，显示最近一份记录。
+
+| 字段 | 含义 |
+|---|---|
+| `step` | 训练日志或保存状态中可确认的最新更新步 |
+| `checkpoint_step` | `status.json` 记录的保存步。两次写盘之间，日志可以领先于检查点 |
+| `training_nll` | 最近训练批次的语言建模损失 |
+| `validation` | 该运行记录的最近一次验证。比较损失时应使用相同验证集与计分口径 |
 
 ## 检查点与磁盘
 
-| 训练器 | 接着训练时使用 | 能从哪里看到进度 |
+| 模型 | 继续同一阶段所需文件 | 运行记录 |
 |---|---|---|
-| MiniInkling-2 | 运行目录里的 `latest.pt`，带权重、优化器、样本游标和随机状态 | `status.json` 中的步数、预测位置及验证损失 |
-| MF1.0 / MF1.1 | 对应阶段目录下的 `checkpoint.pt` | 该阶段的 `metrics.jsonl`、`status.json` |
-| Kimi、Qwen、DeepSeek | 对应模型和阶段的 `checkpoint.pt` | `metrics.jsonl` 中的训练与验证事件，`status.json` 中的 token ledger |
+| MiniInkling-2 | 运行目录中的 `latest.pt` | `status.json` 记录步数、预测位置数及固定验证集损失 |
+| MiniFrontier1.0 / 1.1 | 对应阶段目录中的 `checkpoint.pt` | `metrics.jsonl` 记录更新，`status.json` 记录保存状态 |
+| Kimi、Qwen、DeepSeek | 对应阶段目录中的 `checkpoint.pt` | `metrics.jsonl` 记录训练与验证事件，`status.json` 给出该阶段的 token 计数 |
 
-一次恢复要使用与检查点匹配的源码、分词器和数据。MiniInkling-2 的 `--checkpoint-every` 控制滚动覆盖的间隔，保存时需要能同时容纳旧文件和正在写的新文件。[MiniInkling-2 恢复示例](../models/miniinkling2.md#在个人机器上训练) · [MF1 操作指南](../guides/minifrontier1.md) · [来源模型恢复与评估](../guides/training.md#保存恢复与评估)
+启动恢复时使用原训练所记录的源码、分词器和数据。滚动保存要先写出新文件，再替换旧文件，因此写入时磁盘需要留出一份检查点的空间。MiniInkling-2 可通过 `--checkpoint-every` 设置保存间隔。[MiniInkling-2 恢复示例](../guides/miniinkling2.md) · [MF1 操作指南](../guides/minifrontier1.md) · [来源模型恢复与评估](../guides/training.md#保存恢复与评估)
 
 ## TensorBoard
 
-如果已安装 `monitoring` extra，选择写有事件文件的运行目录，在本机查看 loss 和吞吐曲线。
+对于写入 TensorBoard 事件文件的运行，安装 `monitoring` extra 后执行以下命令，在本机浏览器打开终端给出的地址。将 `outputs` 缩小为一个具体运行目录，可以只查看该次训练的曲线。
 
 ```bash
-uv run tensorboard --logdir outputs --host 127.0.0.1
+uv run --extra monitoring tensorboard --logdir outputs --host 127.0.0.1
 ```
-
-[单卡队列](exclusive-gpu-queue.md) · [哪些实验有可比较的测量](../experiments.md)

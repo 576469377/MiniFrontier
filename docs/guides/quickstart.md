@@ -1,54 +1,44 @@
-# 离线最小示例
+# 在 CPU 上训练三个微型文本模型
 
-用程序生成的整数加法题，依次运行数据编码、预训练、暂停恢复、监督微调、评估和生成。模型与词表采用微型配置；安装完成后，示例无需下载语料或权重。MF1 的图像和视频示例见[独立指南](minifrontier1.md#离线最小示例)。
+这项实验使用同一组整数加法题，分别运行 MiniKimi-K3、MiniQwen4 和 MiniDeepSeek-V4。每个模型先做文本预训练，在第 4 步保存并恢复，再用问答格式微调。安装依赖后，整个过程可以离线完成。[安装指南](installation.md)
 
-本页 `--model all` 运行 MiniKimi-K3、MiniQwen4 和 MiniDeepSeek-V4。V4.1 使用[独立训练方案](../models/minideepseekv41.md#训练安排)，MF1.0 / MF1.1 使用 `mf1 quickstart --model-version` 入口。
-
-## CPU
-
-在 Linux 的 Git checkout 中使用 Python 3.11+：
+## 运行示例
 
 ```bash
-uv sync --locked --extra dev
-CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 uv run minifrontier quickstart \
-  --model all --device cpu --output outputs/quickstart-cpu
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
+  uv run minifrontier quickstart --model all --device cpu --output outputs/quickstart-cpu
+```
+
+输出目录使用新路径。只想观察一种架构时，将 `all` 换成 `minikimik3`、`miniqwen4` 或 `minideepseekv4`。例如，DeepSeek-V4 的运行报告在 `outputs/quickstart-cpu/minideepseekv4/report.json`。打开报告可核对三个字段。
+
+| 字段 | 默认运行的结果 |
+|---|---|
+| `pause_step` 和 `resume_executed` | 分别为 `4` 和 `true` |
+| `final_pretrain.state` 和 `final_sft.state` | 两个阶段均为 `complete`，各执行 8 次更新 |
+| `prompt` 和 `generation` | 用最后的 SFT 权重对留出问题生成的实际回答 |
+
+## 从自己的检查点生成
+
+```bash
 uv run minifrontier generate \
   --checkpoint outputs/quickstart-cpu/minideepseekv4/sft/model.pt \
   --prompt 'What is 10 + 2?' --max-new-tokens 12 --temperature 0 --device cpu
 ```
 
-每次使用新输出目录，已有目录会被拒绝覆盖。`--model` 也可单独指定 `minikimik3`、`miniqwen4` 或 `minideepseekv4`。
+`pretrain/checkpoint.pt` 保留可恢复的训练状态，`sft/model.pt` 是这条生成命令使用的权重。一次 CPU 运行中，留出题 `What is 10 + 2?` 得到 MiniQwen4 的回答 `8`，其余两种模型的解码文本为空。需要比较不同保存点时，在[工作台](demo-experiments.md)中使用实验筛选范围。
 
-## 单张 RTX 3090
+## 数据和训练设置
 
-安装 GPU 依赖，包括 Kimi KDA 使用的固定版本 FLA，并选择空闲设备：
+示例枚举 112 道题，每道题分别写成预训练与 SFT 样本。训练、验证、测试各有 80、16、16 题，按左操作数分组，两种格式沿用同一划分。分词器只读取训练集。验证在每两次更新后进行，覆盖该阶段的完整验证集。
+
+每个模型的序列长度为 64，batch 为 2，随机种子为 42，优化器为 AdamW，学习率为 0.001。生成的 `config.json` 给出实际模型尺寸，`data/encoded/manifest.json` 保存划分和词表信息。评估算术泛化还需要在独立题集上给回答打分。[示例实现](../../minifrontier/commands/quickstart.py)
+
+## 改用一张显卡
 
 ```bash
-uv sync --locked --extra dev --extra training
-CUDA_VISIBLE_DEVICES=0 MINIFRONTIER_MIN_FREE_GIB=1 uv run minifrontier quickstart \
-  --model all --device cuda:0 --output outputs/quickstart-cuda
+uv sync --locked --extra training
+CUDA_VISIBLE_DEVICES=0 MINIFRONTIER_MIN_FREE_GIB=1 \
+  uv run minifrontier quickstart --model all --device cuda:0 --output outputs/quickstart-cuda
 ```
 
-三个模型按顺序运行。这里仅为微型示例将磁盘保留量设为 1 GiB；训练器默认保留 50 GiB，正式训练使用[存储计划](../pretraining-plan.md#resources)规定的余量。
-
-## 实际执行与预期结果
-
-| 项目 | 示例设置 |
-|---|---|
-| 数据 | 112 道加法题，各生成 PT 和 SFT 记录；每阶段 train/val/test 为 80/16/16 |
-| 划分 | 按左操作数分组，PT 与 SFT 共用分组；test 不参与训练和示例验证 |
-| tokenizer | 只读取训练集；目标词表 512，当前生成 313 个 token |
-| 预训练 | 总计 8 次更新；第 4 次保存后暂停，再以同一预算恢复至第 8 次 |
-| SFT | 从预训练权重初始化，再训练 8 次 |
-| 优化 | 序列长 64、batch 2、累积 1、seed 42、AdamW LR 0.001 |
-| 验证 | 每 2 次更新评估完整微型验证集；最后加载 SFT 权重生成 |
-
-每个模型目录包含 `config.json`、`data/`、`pretrain/checkpoint.pt`、`pretrain/model.pt`、`sft/model.pt` 和 `report.json`。报告保存命令、配置与数据校验值、验证指标、生成文本和耗时；应显示 `resume_executed: true`、`pause_step: 4`，两个最终阶段均为 `complete`。恢复的状态包括优化器、数据游标和 RNG。
-
-生成可能为空、错误数字或乱码。此示例检查训练流程，不评定语言能力；它不启用视觉和 MTP，64-token 序列也未覆盖全部长压缩块路径。
-
-## 安装包与浏览器
-
-安装本地构建的 wheel 后，可在 checkout 外运行 `minifrontier quickstart`，并通过 CLI 显式加载其检查点。正式 `--run-kind strategy` 仍要求 Git checkout 和策略文档，详见[支持范围](installation.md)。
-
-`minifrontier demo --root outputs --device cpu` 默认展示正式训练已保存的检查点，能力状态单独标注。查看本页 quickstart 产物时加上 `--include-experiments`，再选择实验范围；具体操作见[实验视图](demo-experiments.md)。
+三个模型依次使用所选设备。MF1 的教学模型有独立的[图文示例](minifrontier1.md#离线最小示例)，DeepSeek-V4.1 的图文主干使用[视觉课程](v41-vision-curriculum.md)。

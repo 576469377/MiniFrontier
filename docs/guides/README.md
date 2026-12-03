@@ -1,28 +1,24 @@
 # 操作指南
 
-按[学习路线](learning-path.md)运行 CPU 示例、检查 token，再做同题换图实验。选择模型后，可以从下面的入口接入自己的数据。
+第一次使用 MiniFrontier，先[安装并检查模型目录](installation.md)，然后选择一个实验。下面三条路线都可以从 CPU 开始。
 
-[返回文档导航](../README.md) · [安装与首页示例](../../README.md#快速开始) · [实验结果](../experiments.md)
+| 第一次训练 | 用什么数据 | 完成后可以检查什么 |
+|---|---|---|
+| [MF1 图文训练](learning-path.md) | 本地生成的文字、色块图像和视频帧 | 一条样本怎样编码，哪些位置参与损失，检查点如何回答同一个问题 |
+| [MiniInkling-2 循环模型](miniinkling2.md#在个人机器上训练) | 公开文本样本或自己的 JSONL | 共享中间层执行一圈或三圈时的验证损失和语法偏好 |
+| [Kimi、Qwen、DeepSeek-V4 文本训练](quickstart.md) | 本地生成的加法题 | 预训练暂停后能否恢复、SFT 使用哪份权重、生成如何结束 |
 
-## 选择模型入口
-
-| 任务 | 指南 |
-|---|---|
-| 从零训练 MiniInkling-2，恢复并测量共享层多次迭代的结果 | [个人训练与评测](../models/miniinkling2.md) |
-| 使用 MF1.0 / MF1.1：版本选择、数据、训练、评估、导出与多媒体 Demo | [MF1 全流程](minifrontier1.md) |
-| 使用 Kimi、Qwen、DeepSeek-V4：离线 CPU / 单卡示例 | [来源模型最小示例](quickstart.md) |
-| 训练 DeepSeek-V4.1 的语言主干与视觉塔 | [模型结构](../models/minideepseekv41.md) · [从图文对比到主干预训练](v41-vision-curriculum.md) |
-
-## 数据与后续流程
-
-数据来源与实验 Demo 共用入口；各模型的媒体支持和训练覆盖在模型页中说明。来源模型训练指南区分 V4 与 V4.1，后训练和草稿流程按版本标明支持范围；MF1 的操作在其全流程指南中。
+## 接入自己的实验
 
 | 任务 | 指南 |
 |---|---|
-| 核对语料、处理方法、版本及许可 | [数据来源](data-sources.md) |
-| 配置来源模型训练、阶段迁移和恢复 | [来源模型训练](training.md) |
-| 使用对话模板、多模态 rollout 和工具任务 | [来源模型后训练](posttraining-adaptation.md) |
-| 训练草稿并验证投机采样 | [来源模型草稿适应](draft-adaptation.md) |
-| 在浏览器比较各版本的实验检查点 | [实验 Demo](demo-experiments.md) |
+| 选择语料、固定版本和划分 | [数据来源与处理](data-sources.md) |
+| 训练、恢复和导出 MF1.0 或 MF1.1 | [MF1 训练与推理](minifrontier1.md) |
+| 配置 Kimi、Qwen 或 DeepSeek-V4 的主训练 | [来源模型训练](training.md) |
+| 选择视觉塔的初始化与训练顺序 | [六个模型的视觉配方](visual-recipes.md) |
+| 分阶段训练 DeepSeek-V4.1 视觉塔 | [V4.1 视觉课程](v41-vision-curriculum.md) |
+| 准备指令对话、奖励任务或领域教师 | [来源模型后训练](posttraining-adaptation.md) |
+| 用冻结的目标模型训练草稿并做投机采样 | [草稿训练与推理](draft-adaptation.md) |
+| 对比两份权重，或检查图片和视频的输入预算 | [本地检查点工作台](demo-experiments.md) |
 
-[安装和可选依赖](installation.md) · [本地训练进度与恢复](../operations/experiment-management.md)
+要查看运行中的步数或已落盘的权重，使用[训练进度与恢复指南](../operations/experiment-management.md)。模型结构和已有测量分别见[文档首页](../README.md)和[实验结果](../experiments.md)。

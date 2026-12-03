@@ -159,14 +159,14 @@ footer .wrap { padding-block:14px; }
 <a href="#training">第一次训练与恢复</a>
 <a href="#scale">把批量装进一张显卡</a>
 <a href="#results">文章预测与语法偏好</a>
-<a href="#depth-control">用同样的数据再训一圈</a>
+<a href="#depth-control">单圈与三圈的训练对照</a>
 <a href="#families">项目中的其他模型</a>
 </nav></details></aside>
 <article>
 <div class="article-head">
 <p class="byline"><strong>MiniInkling-2 训练手册</strong><time datetime="2026-12-03">2026-12-03</time></p>
-<h1>四层模型为何要算八次？</h1>
-<p class="lead">如果第 2、3 层已经处理过一个词，再走两圈，模型会更容易猜出下一个词吗？我们让两个 159 万参数的模型从相同权重出发，读相同的训练文本，一组走一圈，另一组走三圈。</p>
+<h1>四层模型的循环计算</h1>
+<p class="lead">教学配置有四个解码层。中间两层各执行三次，加上首尾两层，每个 token 共经过八次层计算。多算两圈能学到什么？我们用相同的初始权重和训练文本，比较了单圈和三圈的结果。</p>
 <nav class="reading-paths" aria-label="选择阅读起点"><a href="#training">在自己的机器上训练</a><a href="#depth-control">看一圈和三圈的实测结果</a></nav>
 </div>
 <section id="mechanism" aria-label="一个词怎样走过四层">
@@ -189,7 +189,7 @@ footer .wrap { padding-block:14px; }
 cd MiniFrontier</code></pre></div>
 <h3>准备一份小语料</h3>
 <p>下面的命令下载固定版本的 4,096 行公开文本，按文档划分训练集和验证集，只在训练文本上学习词表。已有本地语料时，可用 <code>--train-jsonl</code> 和 <code>--val-jsonl</code> 替代 <code>--public-sample</code>，每行提供一个 <code>text</code> 字段。若自己的文本很少，请核对 <code>manifest.json</code> 中实际词表大小，让训练配置的 <code>vocab_size</code> 与其一致。</p>
-<p class="detail">只使用 CPU 时可先安装 PyTorch CPU 版，省去 CUDA 运行库下载。使用这个独立环境时，请把后续的 <code>uv run minifrontier</code> 换为 <code>.venv-cpu/bin/minifrontier</code>，从数据准备命令开始。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/miniinkling2.md#只安装-cpu-运行环境">纯 CPU 安装步骤</a></p>
+<p class="detail">只使用 CPU 时可先安装 PyTorch CPU 版，省去 CUDA 运行库下载。使用这个独立环境时，请把后续的 <code>uv run minifrontier</code> 换为 <code>.venv-cpu/bin/minifrontier</code>，从数据准备命令开始。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/guides/miniinkling2.md#只安装-cpu-运行环境">纯 CPU 安装步骤</a></p>
 <div class="codebox"><div class="code-head"><span>在仓库根目录运行一次</span><button class="copy" type="button">复制</button></div><pre><code>uv sync --locked
 uv run minifrontier inkling2 prepare --public-sample \
   --output outputs/inkling-public/data</code></pre></div>
@@ -211,7 +211,7 @@ uv run minifrontier inkling2 prepare --public-sample \
 </section>
 <section id="scale"><h2>一张显卡能装下多少训练？</h2>
 <p>图 1 把教学版切换为 12 层后，中间块扩大到六层，三圈合计 24 次层调用。我们用两个词表大小训练了这种结构。三组实验的序列数、训练步数和语料不同。先确认自己要复现哪一组，再看它的显存和成绩。</p>
-<div class="table-scroll"><table><thead><tr><th scope="col">本地模型</th><th scope="col">词表</th><th scope="col">前置 + 中间 × 圈数 + 输出</th><th scope="col">保存步数</th></tr></thead><tbody>
+<div class="table-scroll"><table><thead><tr><th scope="col">本地模型</th><th scope="col">词表</th><th scope="col">前置 + 中间 × 圈数 + 输出</th><th scope="col">本次评测步数</th></tr></thead><tbody>
 <tr><th scope="row">159 万参数</th><td>4,096</td><td>1 + 2 × 3 + 1</td><td>2,048</td></tr>
 <tr><th scope="row">2,489 万参数</th><td>4,096</td><td>3 + 6 × 3 + 3</td><td>1,024</td></tr>
 <tr><th scope="row">3,303 万参数</th><td>20,000</td><td>3 + 6 × 3 + 3</td><td>256</td></tr>
@@ -225,11 +225,11 @@ uv run minifrontier inkling2 prepare --public-sample \
 <section id="results"><h2 id="evaluation">损失下降后，语法也学好了吗？</h2>
 <p>WikiText-2 测量模型预测英文文章需要多少比特，每个 UTF-8 字节的比特数越低越好。BLiMP 把结构相近的正确句与错误句配成一对，比较整句的对数概率。模型给正确句更高分才算答对。例如在英文例句 <code>The dogs near the tree bark.</code> 中，把 <code>bark</code> 换成 <code>barks</code> 会破坏主谓一致。两项预选任务各含 1,000 对，随机二选一的期望正确率为 50%。</p>
 <div class="inline-tabs" role="group" aria-label="评测模型"><button type="button" data-report="reference" aria-pressed="true">2,489 万参数 · 1,024 步</button><button type="button" data-report="teaching" aria-pressed="false">159 万参数 · 2,048 步</button><button type="button" data-report="full" aria-pressed="false">3,303 万参数 · 256 步</button></div>
-<div aria-live="polite" id="report"><p class="detail">从左到右是同一模型的随机初始化和训练终点，均在 CPU 上用 FP32 评分。指标名称后的 ↑ 或 ↓ 标明改善的方向。</p>
+<div aria-live="polite" id="report"><p class="detail">从左到右是同一模型在随机初始化和所选检查点上的结果，均在 CPU 上用 FP32 评分。指标名称后的 ↑ 或 ↓ 标明改善的方向。</p>
 <dl class="readout"><div><dt>WikiText-2 · bits/byte ↓</dt><dd id="bpb">4.337 → 3.036</dd></div><div><dt>两项 BLiMP · 正确率 ↑</dt><dd id="blimp">49.1% → 46.0%</dd></div><div><dt>中文 SLING · 九类等权 ↑</dt><dd id="sling-macro">50.27% → 53.79%</dd></div><div><dt>中文 SLING · 逐题等权 ↑</dt><dd id="sling-micro">43.30% → 44.86%</dd></div></dl>
 <p id="finding">12 层版对外部文章的预测有所改善。两项预选语法范式合计 2,000 对，终点答对 920 对。限定词与名词的一致性由 48.9% 升至 51.6%，带关系从句干扰的主谓一致性由 49.3% 降至 40.4%。这次英语句对测量只覆盖这两个范式。中文 2,432 对句子上，两种汇总口径均有提升。</p></div>
 <div class="codebox"><div class="code-head"><span>在自己的检查点测试两个语法范式</span><button class="copy" type="button">复制</button></div><pre><code id="eval-code"></code></pre></div>
-<p class="detail">以上命令使用你在训练步骤中选择的运行目录。第一次评测需要下载固定版本的数据。将 <code>--suite agreement</code> 改为 <code>--suite blimp</code> 可测量全部 67 个范式。选择 <code>--suite wikitext</code> 前先运行 <code>uv sync --extra data</code>。评测随机基线时增加 <code>--initial-seed 42</code> 并指定另一个输出文件。</p>
+<p class="detail">以上命令使用你在训练步骤中选择的运行目录。第一次评测需要下载固定版本的数据。将 <code>--suite agreement</code> 改为 <code>--suite blimp</code> 可测量全部 67 个范式。选择 <code>--suite wikitext</code> 时，用 <code>uv run --extra data minifrontier</code> 启动评测。评测随机基线时增加 <code>--initial-seed 42</code> 并指定另一个输出文件。</p>
 <p class="source"><a href="https://github.com/576469377/MiniFrontier/blob/main/docs/experiments/miniinkling2-training.md">本项目的训练条件与分项结果</a> · <a href="https://github.com/alexwarstadt/blimp">BLiMP 数据</a> · <a href="https://huggingface.co/datasets/Salesforce/wikitext">WikiText 数据</a></p>
 </section>
 <section id="depth-control"><h2>把训练也改成一圈，会怎样？</h2>
@@ -268,9 +268,9 @@ for passes in 1 3; do
 done</code></pre></div></details>
 <h3>用同一份权重缩短推理</h3><p>还有一个可以在本机做的实验。给上面的评测命令增加 <code>--loop-passes 1</code>，另设一个输出文件。在三圈训练的教学版权重上，两项预选英语语法任务从三圈推理的 48.05% 降到一圈推理的 43.70%。这个实验固定了训练历史，只改变测试时的计算量。</p>
 </section>
-<section id="families"><h2>模型索引</h2><ul class="family-list"><li><a href="#mechanism">MiniInkling-2</a><span>循环深度、跨圈消息与缓存</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier1.md">MiniFrontier 1.0</a><span>递推记忆、压缩历史和稀疏检索</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier11.md">MiniFrontier 1.1</a><span>单遍 mHC 如何混合残差信息</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv4.md">MiniDeepSeek-V4</a><span>局部窗口与压缩注意力</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv41.md">MiniDeepSeek-V4.1</a><span>跨层共享读取、视觉塔训练与换图评测</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/miniqwen4.md">MiniQwen4</a><span>递推状态和专家路由</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minikimik3.md">MiniKimi-K3</a><span>KDA、潜在空间专家与长序列</span></li></ul>
+<section id="families"><h2>模型索引</h2><ul class="family-list"><li><a href="#mechanism">MiniInkling-2</a><span>循环深度、跨圈消息与缓存</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/minifrontier1.md">MiniFrontier 1.0</a><span>递推记忆、压缩历史和稀疏检索</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/minifrontier11.md">MiniFrontier 1.1</a><span>单遍 mHC 如何混合残差信息</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/minideepseekv4.md">MiniDeepSeek-V4</a><span>局部窗口与压缩注意力</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/minideepseekv41.md">MiniDeepSeek-V4.1</a><span>跨层共享读取、视觉塔训练与换图评测</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/miniqwen4.md">MiniQwen4</a><span>递推状态和专家路由</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/minikimik3.md">MiniKimi-K3</a><span>KDA、潜在空间专家与长序列</span></li></ul>
 <h3>资料与延伸阅读</h3>
-<p>MiniInkling-2 的<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/miniinkling2.md">模型与训练指南</a>给出了分词器、配置和复现命令。上游架构与本地对齐测试见<a href="https://github.com/576469377/MiniFrontier/blob/main/minifrontier/models/miniinkling2/SOURCES.md">实现来源</a>。</p>
+<p><a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/miniinkling2.md">模型说明</a>列出了三档配置的层数、词表和参数量。<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/guides/miniinkling2.md">训练指南</a>给出了准备数据、恢复检查点和运行基准的命令。上游架构与本地对齐测试见<a href="https://github.com/576469377/MiniFrontier/blob/main/minifrontier/models/miniinkling2/SOURCES.md">实现来源</a>。</p>
 <p>部署多卡 MoE、检查专家间的通信和负载均衡，可接着读 Hugging Face 的 <a href="https://huggingface.co/spaces/huggingface/moe-blogpost">The Ultimate MoE Training Handbook</a> 或<a href="https://huggingface.co/spaces/fat-pig/moe-blogpost-zh#s-1">中文译本</a>。</p>
 </section></article></main>
 <footer><div class="wrap"><span>MiniFrontier 模型训练手册</span><a href="#top">返回页首</a></div></footer>

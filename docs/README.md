@@ -1,25 +1,33 @@
-# 从一条样本开始
+# MiniFrontier 文档
 
-第一次训练 MiniFrontier，可以从一张图和一个问题开始。在 CPU 上跑完 MF1.0 的短训练，打开检查点，再换一张图，看模型会不会换答案。[跟着示例做](guides/learning-path.md) · [返回项目首页](../README.md)
+首次使用可以从 [MF1.0 的 CPU 示例](../README.md#快速开始)开始。已有训练经验，可以直接选择模型配置或查阅数据格式。
 
-## 选择你的实验
+## 操作指南
 
-| 你想弄清什么？ | 动手入口 |
+| 任务 | 入口 |
 |---|---|
-| 同一组层多算两圈，文本预测会变好吗？ | [用 MiniInkling-2 训练单圈和三圈](models/miniinkling2.md#在个人机器上训练) · [读训练曲线与外部基准](experiments.md) |
-| 图像在哪里进入语言模型？ | [沿 MF1.1 的原图读一遍前向](models/minifrontier11.md) · [用 MF1 训练并生成](guides/minifrontier1.md) |
-| Kimi、Qwen 和 DeepSeek 的缩比实现怎样跑起来？ | [运行各家的 CPU 示例](guides/quickstart.md) · [接入数据并训练](guides/training.md) |
-| 一座视觉塔怎样接到稀疏主干上？ | [V4.1 的图文对比、临时解码器与联合训练](guides/v41-vision-curriculum.md) |
-| 怎样用我自己的数据？ | [语料、留出集与许可](guides/data-sources.md) · [训练、推理和评估指南](guides/README.md) |
+| 安装项目与可选依赖 | [环境与安装](guides/installation.md) |
+| 从图文样本训练 MF1，并用检查点生成回答 | [MF1 训练与推理](guides/minifrontier1.md) |
+| 用个人显卡训练循环语言模型 | [MiniInkling-2 的数据准备、训练与恢复](guides/miniinkling2.md#在个人机器上训练) |
+| 运行 Kimi、Qwen、DeepSeek-V4 的教学配置 | [来源模型快速开始](guides/quickstart.md) |
+| 接入自己的数据并组织多阶段训练 | [语料与数据格式](guides/data-sources.md) · [预训练阶段](pretraining-plan.md) · [操作指南目录](guides/README.md) |
+| 查看训练进度或比较两个检查点的输出 | [本地运行与恢复](operations/experiment-management.md) · [检查点工作台](guides/demo-experiments.md) |
 
-## 模型结构与阅读顺序
+<a id="模型结构与阅读顺序"></a>
 
-| 模型 | 值得沿着图追踪的计算 |
+## 模型参考
+
+| 架构 | 模型说明 |
 |---|---|
-| [MiniInkling-2](models/miniinkling2.md) | 同一个 token 在下一圈读到哪些状态，共享权重在哪里再次被调用 |
-| [MiniFrontier1.0](models/minifrontier1.md) 和 [MiniFrontier1.1](models/minifrontier11.md) | 图文输入如何汇合，四路残差怎样在层间传递 |
-| [MiniQwen4](models/miniqwen4.md) | GDN 与 QSA 怎样读取历史，PLE 怎样进入主干 |
-| [MiniKimi-K3](models/minikimik3.md) | KDA 与 MLA 交替时，路由器怎样把 token 分给专家 |
-| [MiniDeepSeek-V4](models/minideepseekv4.md) 和 [V4.1](models/minideepseekv41.md) | 滑动窗口与压缩历史，跨层读取改变了哪些计算 |
+| 图文解码与多路残差 | [MiniFrontier1.0](models/minifrontier1.md) · [MiniFrontier1.1](models/minifrontier11.md) |
+| 循环深度与权重共享 | [MiniInkling-2](models/miniinkling2.md) |
+| 递推注意力与专家路由 | [MiniKimi-K3](models/minikimik3.md) · [MiniQwen4](models/miniqwen4.md) |
+| 压缩注意力与稀疏检索 | [MiniDeepSeek-V4](models/minideepseekv4.md) · [MiniDeepSeek-V4.1](models/minideepseekv41.md) |
 
-[代码目录](architecture.md) · [检查点工作台](guides/demo-experiments.md) · [本地训练进度与恢复](operations/experiment-management.md)
+## 实验报告
+
+- [循环深度对语言建模的影响](experiments/miniinkling2-training.md)比较同一参数规模的单圈与三圈模型，用验证损失、英语文本预测和语法最小句对衡量差异。
+- [普通话语法评测](experiments/miniinkling2-chinese.md)给出 SLING 九类语言现象的分项结果，以及按句对和按现象汇总的区别。
+- [图文生成中的监督信号](guides/learning-path.md)从一条样本的训练标签出发，再用配对留出图像检查回答是否随图像改变。
+
+[代码结构](architecture.md) · [架构图与素材](assets/README.md) · [训练方案原文](training-strategies/README.md)
