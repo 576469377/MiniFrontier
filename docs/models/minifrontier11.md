@@ -5,11 +5,22 @@ MiniFrontier1.1（MF1.1）沿用 MF1.0 的图文输入、16 层注意力顺序�
 <a href="../assets/mf11-decoder.svg">
   <picture>
     <source media="(max-width: 650px)" srcset="../assets/mf11-decoder.svg#mobile">
-    <img src="../assets/mf11-decoder.svg" width="900" alt="MF1.1 将视觉向量嵌入文本序列，经过 16 个独立层。第 4 层的路由器从 32 个专家里选 4 个做低维计算，共享专家并行处理全宽输入。">
+    <img src="../assets/mf11-decoder.svg" width="900" alt="MF1.1 的单个解码层从下往上依次进行注意力与专家计算。右上展开并行工作的共享专家与四个路由专家，右下展开第四层 CSA 如何从局部窗口和压缩块一起读取历史。">
   </picture>
 </a>
 
-**图 1　多模态主干与专家路由。** 文字嵌入和视觉向量在输入层排成同一序列。第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA，其余层使用 KDA。每个 token 在专家子层激活 4 个路由专家和 1 个共享专家。图中突出显示的四个位置是一次选择的示意。[研究配置](../../configs/minifrontier11.json)
+**图 1　MF1.1 单层及其两个子层。** 左图自下而上，叠片表示四路残差。一次注意力更新 $u$ 写回后，专家子层用新读系数 $a′$ 读取 $R′$，并产生更新 $v$。16 层各自拥有一套参数。第 4、12 层使用 CSA，第 8、16 层使用 QSA-MLA，其余层使用 KDA。[研究配置](../../configs/minifrontier11.json)
+
+右上图中，路由器根据 512 维输入从 32 个专家中选 4 个。被选专家在 256 维空间计算，加权和经 RMSNorm 和升维后，与全宽共享专家的输出相加。右下图给出稀疏阶段的具体例子：320 个同段文本 token 形成 80 个完整块。在最后一个位置，索引器给出 64 个块编号，主注意力取出对应的压缩 KV，与窗口中的 128 个原始 KV 共同参加一次注意力计算，两类位置的分数一起做 softmax。稠密阶段在同一位置使用全部 80 个可见块。[LatentMoE 实现](../../minifrontier/models/minifrontier11/moe.py) · [CSA 实现](../../minifrontier/models/minifrontier11/csa.py)
+
+<details>
+<summary>对照 Kimi K3 官方图 2 的低维专家</summary>
+
+[![Kimi K3 官方图 2。左上角展开 Stable LatentMoE，共享专家和路由专家的输出在顶部相加。](../assets/upstream/kimi-k3-architecture.png)](https://github.com/MoonshotAI/Kimi-K3/blob/3cb39dfd32e51c3328e2e4b4af21341247d06c43/k3_tech_report.pdf#page=3)
+
+Moonshot AI 的原图在左上角画出了低维路由与全宽共享专家。沿路由分支往上看，先汇合被选专家的输出，再归一化、升维，最后与共享分支相加。MF1.1 图 1 右上沿用了这一计算顺序，维度和专家数取自本地配置。[Kimi K3 技术报告，图 2](https://github.com/MoonshotAI/Kimi-K3/blob/3cb39dfd32e51c3328e2e4b4af21341247d06c43/k3_tech_report.pdf#page=3) · [图片出处](../assets/upstream/README.md)
+
+</details>
 
 <details>
 <summary>展开完整架构原图与注意力层序</summary>

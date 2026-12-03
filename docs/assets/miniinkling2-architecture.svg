@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 704 322" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">MiniInkling-2 教学版的三圈解码器</title>
+  <desc id="desc">前置层 L₁ 只计算一次，其完整输出 X 是三圈共同的起点。每圈先调用全局注意力层 L₂，再调用滑窗注意力层 L₃，两层的权重跨圈共用。第一、二圈各自的两个层输出组成 S₁、S₂，供下一圈的两个层读取。只有第三圈的完整输出进入收尾层 L₄。</desc>
+  <view id="mobile" viewBox="740 0 342 478"/>
+  <defs>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",Arial,sans-serif;fill:#253241}
+      .stage{font-size:19px;font-weight:620}.sub{font-size:14px;fill:#526170}.note{font-size:16px;fill:#435567}
+      .symbol{font:italic 24px Georgia,"Times New Roman",serif}.bank{font:italic 20px Georgia,"Times New Roman",serif;fill:#4e5384}
+      .center{text-anchor:middle}.end{text-anchor:end}
+      .wire,.arrow,.msg{fill:none;stroke-linejoin:round;stroke-linecap:round}
+      .wire,.arrow{stroke:#354451;stroke-width:1.6}.arrow{marker-end:url(#black-tip)}
+      .msg{stroke:#5b619b;stroke-width:1.7;stroke-dasharray:4 3;marker-end:url(#message-tip)}
+      #compact{display:none}#mobile:target~#wide{display:none}#mobile:target~#compact{display:inline}
+    </style>
+    <marker id="black-tip" viewBox="0 0 8 8" refX="7.1" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8 2 4Z" fill="#354451"/></marker>
+    <marker id="message-tip" viewBox="0 0 8 8" refX="7.1" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L7 4 1 7" stroke="#5b619b" stroke-width="1.4" fill="none"/></marker>
+
+    <!-- The triangular and banded masks identify the two causal attention types. -->
+    <g id="full-mask">
+      <path d="M0 0h4v4H0z M0 5h4v4H0z M5 5h4v4H5z M0 10h4v4H0z M5 10h4v4H5z M10 10h4v4h-4z M0 15h4v4H0z M5 15h4v4H5z M10 15h4v4h-4z M15 15h4v4h-4z" fill="currentColor"/>
+    </g>
+    <g id="window-mask">
+      <path d="M0 0h4v4H0z M0 5h4v4H0z M5 5h4v4H5z M5 10h4v4H5z M10 10h4v4h-4z M10 15h4v4h-4z M15 15h4v4h-4z" fill="currentColor"/>
+    </g>
+    <!-- One glyph per physical layer; every unrolled visit reuses the same symbol. -->
+    <g id="prelude">
+      <rect width="80" height="39" rx="2" fill="#f5efe1" stroke="#a38a62" stroke-width="1.2"/>
+      <use x="10" y="10" xlink:href="#window-mask" color="#876e43"/>
+      <text x="41" y="27" class="symbol">L₁</text>
+    </g>
+    <g id="second">
+      <rect width="85" height="39" rx="2" fill="#d8e8ed" stroke="#548196" stroke-width="1.3"/>
+      <use x="11" y="10" xlink:href="#full-mask" color="#376478"/>
+      <text x="44" y="27" class="symbol">L₂</text>
+    </g>
+    <g id="third">
+      <rect width="85" height="39" rx="2" fill="#e6e2ef" stroke="#8a789d" stroke-width="1.3"/>
+      <use x="11" y="10" xlink:href="#window-mask" color="#706180"/>
+      <text x="44" y="27" class="symbol">L₃</text>
+    </g>
+    <g id="coda">
+      <rect width="80" height="39" rx="2" fill="#f5efe1" stroke="#a38a62" stroke-width="1.2"/>
+      <use x="10" y="10" xlink:href="#full-mask" color="#876e43"/>
+      <text x="42" y="27" class="symbol">L₄</text>
+    </g>
+    <g id="pass">
+      <rect width="223" height="63" rx="2" fill="#f6f8fa" stroke="#b5c3cf"/>
+      <use x="11" y="12" xlink:href="#second"/>
+      <path class="arrow" d="M99 31.5h23"/>
+      <use x="127" y="12" xlink:href="#third"/>
+    </g>
+  </defs>
+
+  <g id="wide">
+    <rect width="704" height="322" fill="#fff"/>
+    <text x="58" y="26" class="stage center">前置层</text>
+    <text x="58" y="47" class="sub center">Prelude</text>
+    <text x="350" y="26" class="stage center">共享循环核心</text>
+    <text x="350" y="47" class="sub center">Looped core</text>
+    <text x="641" y="236" class="stage center">收尾层</text>
+    <text x="641" y="256" class="sub center">Coda</text>
+
+    <use x="18" y="79" xlink:href="#prelude"/>
+    <path class="wire" d="M99 98.5h44v190"/>
+    <circle cx="143" cy="98.5" r="2.5" fill="#354451"/>
+    <circle cx="143" cy="193.5" r="2.5" fill="#354451"/>
+    <text x="120" y="88" class="symbol center">X</text>
+
+    <path class="arrow" d="M143 98.5h94"/><path class="arrow" d="M143 193.5h94"/><path class="arrow" d="M143 288.5h94"/>
+    <g class="note center"><text x="190" y="88">第 1 圈</text><text x="190" y="183">第 2 圈</text><text x="190" y="278">第 3 圈</text></g>
+    <use x="240" y="67" xlink:href="#pass"/>
+    <use x="240" y="162" xlink:href="#pass"/>
+    <use x="240" y="257" xlink:href="#pass"/>
+    <path class="msg" d="M351.5 131v28"/><path class="msg" d="M351.5 226v28"/>
+    <text x="367" y="152" class="bank">S₁ = (h₂¹, h₃¹)</text><text x="367" y="247" class="bank">S₂ = (h₂², h₃²)</text>
+
+    <path class="arrow" d="M464 288.5h134"/>
+    <text x="531" y="277" class="note center">最终状态</text>
+    <use x="601" y="269" xlink:href="#coda"/>
+  </g>
+
+  <g id="compact" transform="translate(740)">
+    <rect width="342" height="478" fill="#fff"/>
+    <text x="16" y="25" class="stage">前置层</text>
+    <use x="15" y="40" xlink:href="#prelude"/>
+    <path class="wire" d="M56 80v279.5"/>
+    <text x="68" y="109" class="symbol">X</text>
+
+    <text x="212" y="95" class="stage center">共享循环核心</text>
+    <g class="note"><text x="7" y="154">圈 1</text><text x="7" y="259">圈 2</text><text x="7" y="364">圈 3</text></g>
+    <circle cx="56" cy="149.5" r="2.6" fill="#354451"/><circle cx="56" cy="254.5" r="2.6" fill="#354451"/>
+    <path class="arrow" d="M56 149.5h42"/><path class="arrow" d="M56 254.5h42"/><path class="arrow" d="M56 359.5h42"/>
+    <use x="101" y="118" xlink:href="#pass"/><use x="101" y="223" xlink:href="#pass"/><use x="101" y="328" xlink:href="#pass"/>
+    <path class="msg" d="M212.5 182v38"/><path class="msg" d="M212.5 287v38"/>
+    <text x="222" y="208" class="bank" style="font-size:18px">S₁ = (h₂¹, h₃¹)</text><text x="222" y="313" class="bank" style="font-size:18px">S₂ = (h₂², h₃²)</text>
+    <path class="arrow" d="M271 391v37"/>
+    <text x="258" y="416" class="note end">最终状态</text>
+    <use x="231" y="431" xlink:href="#coda"/>
+    <text x="212" y="456" class="stage end">收尾层</text>
+  </g>
+</svg>

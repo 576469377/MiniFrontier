@@ -41,11 +41,13 @@ OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
 <a href="docs/assets/mf11-decoder.svg">
   <picture>
     <source media="(max-width: 650px)" srcset="docs/assets/mf11-decoder.svg#mobile">
-    <img src="docs/assets/mf11-decoder.svg" width="900" alt="MF1.1 将视觉向量嵌入文本序列，经过 16 个独立层。第 4 层的路由器从 32 个专家里选 4 个做低维计算，共享专家并行处理全宽输入。">
+    <img src="docs/assets/mf11-decoder.svg" width="900" alt="MF1.1 的单个解码层从下往上依次进行注意力与专家计算。右上展开并行工作的共享专家与四个路由专家，右下展开第四层 CSA 如何从局部窗口和压缩块一起读取历史。">
   </picture>
 </a>
 
-**图 1　MF1.1 如何处理一个图文序列。** 视觉编码器把图像变成向量，填入文本为它预留的位置。16 个解码层各自拥有一套权重。每层依次执行注意力与专家计算。在图 b 展开的第 4 层，路由器根据 512 维输入，从 32 个专家中选择 4 个在 256 维空间计算。升维后的结果与共享专家的输出相加。[模型结构与四路残差](docs/models/minifrontier11.md)
+**图 1　MF1.1 的解码层。** 从左下方的图文序列向上读，每层先执行注意力，再执行专家网络。右上展开四个被选专家如何与一个共享专家并行工作。右下以第 4 层的稀疏 CSA 为例。在同一段文本的第 320 个位置，查询同时读取 128 个原始位置和 64 个压缩块。[配置、实现与公式](docs/models/minifrontier11.md)
+
+相关机制可直接对照作者的结构原图。[Kimi K3 图 2（低维专家）](docs/models/minikimik3.md#官方报告结构图) · [DeepSeek-V4 图 2（多路残差）](docs/models/minideepseekv4.md#官方报告结构图) · [Qwen3.8-Next 图 1（混合注意力主干）](docs/models/miniqwen4.md#官方报告结构图)
 
 <details>
 <summary>展开两版模型的完整架构原图</summary>
