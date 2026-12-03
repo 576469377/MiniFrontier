@@ -1,18 +1,37 @@
-# 三个来源模型的训练与推理
+# 训练与恢复 Kimi、Qwen 和 DeepSeek-V4
 
-本页介绍 MiniKimi-K3、MiniQwen4 和 MiniDeepSeek-V4 的数据入口、阶段迁移、恢复与推理。首次运行见[离线示例](quickstart.md)，MF1 见[独立指南](minifrontier1.md)。当前阶段、预算和工作参数统一见[预训练计划](../pretraining-plan.md)；完整后续路线见[研究方案](../training-strategies/README.md)。
+`minifrontier train` 读取模型配置和编码数据，每次更新后记录语言建模损失、学习率与有效 token 数。下面用[离线示例](quickstart.md)生成的小配置手动暂停一次训练，再读回优化器和样本游标。MF1 使用独立的 [`mf1 train` 接口](minifrontier1.md)，DeepSeek-V4.1 的联合训练见[视觉课程](v41-vision-curriculum.md)。
 
-[MiniDeepSeek-V4.1](../models/minideepseekv41.md) 使用新的 CED/CSA2 架构与独立训练方案，不沿用本页的 V4 阶段迁移或视觉命令。通用 `quickstart` 当前仍限本页三个模型。
+## 运行一次可恢复的训练
+
+先运行文本 quickstart，保留 MiniDeepSeek-V4 的输出。随后在仓库根目录使用 Bash 执行以下命令。两次调用共用一套参数，训练总预算均为 8 次更新。
+
+```bash
+EXAMPLE=outputs/quickstart-cpu/minideepseekv4
+RUN=outputs/deepseek-resume-example
+export MINIFRONTIER_MIN_FREE_GIB=1 OMP_NUM_THREADS=2
+train=(
+  uv run minifrontier train --model minideepseekv4 --stage pretrain
+  --config "$EXAMPLE/config.json" --data "$EXAMPLE/data/encoded" --output "$RUN"
+  --steps 8 --sequence-length 64 --batch-size 2 --grad-accum 1
+  --optimizer adamw --lr 0.001 --warmup-steps 1 --seed 42 --device cpu
+  --save-every 2 --eval-every 2 --eval-batches 0 --log-every 1 --no-tensorboard --run-kind acceptance
+)
+"${train[@]}" --stop-after-updates 4
+"${train[@]}" --resume "$RUN/checkpoint.pt"
+```
+
+第一次调用在第 4 步提交检查点。第二次调用载入权重、优化器、数据位置和各进程的随机状态，从第 5 次更新开始。完成后，`status.json` 中的 `step` 为 8。恢复同一阶段需沿用原来的模型、数据、词表、预算和进程数。
 
 ## 数据与配置
 
-`configs/strategies/*-v2.json` 是当前研究容量配置，默认单卡；DeepSeek 视觉阶段使用 `minideepseekv4-vision-v1.json`。`configs/` 根目录的三个模型配置用于早期文本兼容，容量与当前图文/MTP 配置不同。
+| 输入 | 选择方法 |
+|---|---|
+| 模型配置 | 缩比研究配置使用 `configs/strategies/{minikimik3,miniqwen4,minideepseekv4}-v2.json`。V4 的视觉迁移用 `minideepseekv4-vision-v1.json`。根目录下的对应配置适用于早期文本实验。 |
+| 文本数据 | 从 `prepare-public-data` 的小样本或已有候选开始，用 `prepare-tokenizers` 训练词表，再用 `encode-data` 写出训练分片和清单。[数据与划分](data-sources.md) |
+| 图文数据 | 按模型的视觉处理器准备原生媒体编码。一组组件须引用同一文本编码，并使用一致的 tokenizer、媒体配置和样本划分。 |
 
-公开语料准备需要 `uv sync --locked --extra data`：`prepare-public-data` 用于小规模来源采样，`python -m minifrontier.data.pretraining` 处理文本候选与合并，再通过 `prepare-tokenizers`、`encode-data` 冻结词表并编码。参数见各入口的 `--help`，来源、清洗和划分见[数据说明](data-sources.md)。GPU 训练加装 `--extra training`，TensorBoard 加装 `--extra monitoring`。
-
-工作盘默认保留 50 GiB，正式运行按[存储安排](../pretraining-plan.md#resources)保留更高余量，并计入原子保存时新旧检查点的重叠空间。DDP 每张卡保存完整模型与优化器，增加卡数不会降低单卡模型状态占用。
-
-同一模型的多份原生媒体编码可组合为一个训练入口。组件须通过各自的全量编码审计，引用同一份文本编码，并使用相同模型、tokenizer 和媒体处理配置：
+例如，将自然图像与文字识别组件组合为一个 Kimi 数据入口。训练器从原组件读图，共享的文本只采样一次。
 
 ```python
 from minifrontier.data.native_components import assemble_native_components
@@ -23,45 +42,35 @@ assemble_native_components(
 )
 ```
 
-组合保存 tokenizer 和索引描述，文本只采样一次，媒体从原组件读取。`StageDataset` 自动识别组合目录，沿用领域采样和恢复逻辑。排除样本或修正任务时，先更新组件，再重新组合；组合不会替代来源质量、跨池去重和阶段准入检查。
-
 ## 训练阶段与启动条件
 
-```text
-Kimi：联合 PT 2B CE → SFT/QAT → 9 教师 → MOPD → 草稿 → 验收
-Qwen：dense/indexer/sparse/cooldown（CE 共 3B，indexer 另计 input）→ SFT/GRPO → 草稿 → 验收
-DeepSeek：Text-v2 2.5B CE → 冻结文本做视觉 warmup（另计）→ Vision CPT 300M CE → SFT/QAT → 12 教师 → OPD → DSpark → 验收
-```
+| 模型 | 主预训练课程 | 阶段转换 |
+|---|---|---|
+| MiniKimi-K3 | K1–K4 合计 2B 主 CE token | 逐步加入图像、视频和较长序列 |
+| MiniQwen4 | Q1、Q2 训练 dense 主干，Q3 训练索引器，Q4、Q5 稀疏训练与冷却 | 主 CE 预算为 3B，索引器另按输入 token 计量 |
+| MiniDeepSeek-V4 | D1–D5 训练文本主干，D3 学习索引，其余阶段合计 2.5B 主 CE token | 视觉扩展可从文本权重接入视觉塔，再做视觉 warmup 与联合训练 |
 
-以上是完整路线，三个模型均已启动首阶段正式预训练，后续状态见[主计划](../pretraining-plan.md)。正式运行使用 `--run-kind strategy`，并通过 `--strategy-plan`、`--strategy-phase`、`--strategy-evidence` 绑定源码、数据、配置和前驱状态；需要 Git checkout。小规模诊断使用 `--run-kind acceptance`，可从 wheel 运行，结果单独记账。
+普通 `--init` 适合拿上阶段权重开始新的优化。接续正式预训练课程时，`--pretraining-program`、`--pretraining-phase` 和 `--schedule program` 共同定义继承的优化器状态、累计 CE 和学习率。结构或精度变更可选 `--init-transition text-to-vision`、`qat` 或 `mtp-weight`。DeepSeek 的 `--visual-warmup` 阶段分别设置视觉塔和投影学习率。[课程与预算](../pretraining-plan.md) · [阶段配置](../../configs/strategies)
 
-连续预训练还需 `--pretraining-program`、`--pretraining-phase` 和 `--schedule program`，以继承主干优化状态、累计主 CE 和阶段谱系。普通 `--init` 只加载权重并重建优化器。完整启动参数与状态继承规则见[执行配方](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/experiments/2026-09-10-pretraining-cutover/working-recipes.md)。
+`--run-kind strategy` 从 Git 检出运行，使用 `--strategy-plan`、`--strategy-phase`、`--strategy-evidence` 绑定数据、源码及前驱权重。单机小规模配置可使用 `--run-kind acceptance`。DDP 在每张 GPU 上保留一份完整的模型与优化器，显存规划应按每张卡计算。
 
 ## 保存、恢复与评估
 
-| 文件 | 用途 |
+| 产物 | 阅读或加载方式 |
 |---|---|
-| `run.json` / `metrics.jsonl` / `status.json` | 运行身份、损失、token 账本、验证及状态事件 |
-| `checkpoint.pt` | 恢复训练；内容是保存时的快照 |
-| `best-model.pt` / `model.pt` | 验证最优权重 / 阶段完成后的权重 |
-| `performance.json` | 完成配置采样窗口后的性能统计 |
+| `metrics.jsonl`、`status.json` | 前者记录训练与验证事件，后者记录上次保存的步数、阶段及 token 账本 |
+| `run.json` | 查实际配置、数据与词表标识、运行参数和源码版本 |
+| `checkpoint.pt` | 同阶段精确恢复时交给 `--resume` |
+| `best-model.pt`、`model.pt` | 分别用于读取留出损失最优的权重和本阶段结束时的权重 |
+| `performance.json` | 达到采样窗口后给出吞吐与显存统计 |
 
-TensorBoard 按 `train`、`eval`、`perf` 分组。检查最近更新时读取日志，不能用检查点的保存进度代替实时计数。
-
-同一阶段追加 `--resume <run>/checkpoint.pt`，恢复模型、优化器、数据游标及各 rank RNG。预算、配置、卡数和当前数据须保持一致；改变卡数、batch 或预算需要新实验。`--stop-after-updates N` 在第 N 次更新保存后暂停，保留总预算，恢复时移除。尚未训练的后续阶段可补充数据绑定，当前与已训练阶段仍严格校验。
-
-结构或精度迁移通过 `--init-transition` 指定 `text-to-vision`、`qat` 或 `mtp-weight`。DeepSeek 视觉接入使用 `--visual-warmup`，分别设置视觉塔与投影 LR。后续入口见[后训练](posttraining-adaptation.md)和[草稿训练](draft-adaptation.md)。
-
-## CLI 与浏览器
+预训练权重用于续写时选 `--completion`。单张图片适用于含视觉模块、并在图文数据上训练过的权重。下面的 `TEXT_MODEL` 和 `VISION_MODEL` 分别指向这两类文件。
 
 ```bash
-uv run minifrontier generate --checkpoint /path/to/model.pt \
-  --prompt 'Once upon a time' --completion --device cuda:0
-uv run minifrontier generate --checkpoint /path/to/model.pt --prompt '图中有什么？' \
-  --image /path/to/image.jpg --mode direct --effort low --device cuda:0
-uv run minifrontier demo --root outputs --device cpu
+uv run minifrontier generate --checkpoint "$TEXT_MODEL" \
+  --prompt 'Once upon a time' --completion --device cpu
+uv run minifrontier generate --checkpoint "$VISION_MODEL" \
+  --prompt '图中有什么？' --image "$IMAGE" --mode direct --effort low --device cpu
 ```
 
-第一条使用预训练文本续写，第二条使用对话模板输入图片；应选择对应阶段的检查点。浏览器默认列出正式训练已保存的检查点，能力状态单独显示；目前没有已验收的聊天权重。诊断实验、版本确认和结果比较见[实验 Demo](demo-experiments.md)。
-
-日志读取见[实验管理](../operations/experiment-management.md)，公开结果见[实验记录](../experiments.md)。
+[本地进度与滚动保存](../operations/experiment-management.md) · [后训练数据格式](posttraining-adaptation.md) · [草稿训练](draft-adaptation.md) · [检查点工作台](demo-experiments.md)

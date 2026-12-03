@@ -1,28 +1,31 @@
 # 安装 MiniFrontier
 
-在 Linux 与 Python 3.11–3.13 上，从 Git checkout 安装即可运行仓库中的例子。下面的命令会安装锁文件里的项目依赖和开发工具。
+MiniFrontier 使用 Python 和 PyTorch。以下命令适用于 Linux、Python 3.11–3.13 和 uv。运行 CPU 教学模型需要代码与依赖，示例数据由程序在本地生成。[uv 安装方法](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```bash
 git clone https://github.com/576469377/MiniFrontier.git
 cd MiniFrontier
-uv sync --locked --extra dev
+uv sync --locked
 uv run minifrontier models
 ```
 
-命令会显示各个模型的配置与实现位置。接下来可以在 CPU 上[训练和生成第一个图文示例](../../README.md#快速开始)，或[训练一个共享层的循环模型](../models/miniinkling2.md#在个人机器上训练)。
+最后一条命令输出 JSON 格式的模型目录。找到要使用的模型，查看其配置路径与 PyTorch 实现。首次训练可选择 [MF1 图文示例](minifrontier1.md#离线最小示例)或[三个来源模型的文本示例](quickstart.md)。
 
 ## 选择可选依赖
 
-| 想做什么 | 安装选项 |
-|---|---|
-| 准备公开语料，或读取 WikiText-2 的 Parquet 文件 | `--extra data` |
-| 使用 CUDA KDA 训练内核 | `--extra training` |
-| 用 TensorBoard 看本地曲线 | `--extra monitoring` |
+在同一条 `uv sync --locked` 命令中列出本次运行需要的 extra。例如，准备用 CUDA 内核训练，并从 Parquet 读取公开语料时，运行 `uv sync --locked --extra training --extra data`。
 
-把需要的选项放到同一条 `uv sync --locked` 命令中。PyTorch 的纯 CPU 安装与单卡配置见 [MiniInkling-2 指南](../models/miniinkling2.md#只安装-cpu-运行环境)。
+| Extra | 用途 |
+|---|---|
+| `training` | CUDA KDA 等训练算子所需的 FLA 依赖 |
+| `data` | 从公开来源准备语料、处理 Parquet，或运行 WikiText-2 评测 |
+| `monitoring` | 用 TensorBoard 读取训练事件 |
+| `dev` | 运行测试、静态检查和构建分发包 |
+
+磁盘有限且只使用 CPU 时，可以按 [CPU 版 PyTorch 安装示例](miniinkling2.md#只安装-cpu-运行环境)建立独立环境。
 
 ## 分发支持范围
 
-wheel 提供模型实现、配置、推理工作台和离线交互手册。离开源码目录也能运行 `minifrontier models`、教学 quickstart 和显式配置的本地训练。正式的策略训练从 Git checkout 启动，它会读取对应版本的[原始训练方案](../training-strategies/README.md)并核对来源。
+源码检出提供模型、训练入口、开发脚本和原始训练方案。使用 `--run-kind strategy` 的训练会读取方案并核对 Git 版本，应从对应的源码检出启动。
 
-权重和语料由使用者准备。对照训练结果时可以从[已发表的实验](../experiments.md)选择同一模型和评测设置。[v0.1.0 历史版本说明](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/releases/v0.1.0.md)
+本地构建的 wheel 包含七个版本的模型代码与配置、本地推理工作台和交互手册。安装后可在源码目录外运行 `minifrontier models`、教学用 quickstart，以及传入显式配置的数据和训练命令。预训练权重和原始语料由运行者提供。[原始方案](../training-strategies/README.md) · [数据来源](data-sources.md)

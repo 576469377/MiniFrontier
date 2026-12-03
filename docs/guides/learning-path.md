@@ -1,143 +1,96 @@
 # 从一条样本追到一次回答
 
-从第一个 CPU 实验开始，依次看输入、训练目标、检查点和模型的回答。全程用同一个问题和同一个 tokenizer，容易找到两次运行真正不同的地方。
-
-[项目首页](../../README.md) · [操作指南](README.md) · [按模型查看原版视觉配方](visual-recipes.md)
+MF1.0 的离线样例里有一道色块题。图片是蓝色，问题是 `Color?`，参考答案是 `blue`。从这道题出发，可以在自己的 CPU 上看到图片占了几个位置、哪些 token 提供了监督，以及训练后的模型实际生成了什么。
 
 ## 先得到一个能加载的检查点
 
-运行[首页的 CPU 示例](../../README.md#快速开始)。打开 `outputs/mf1-quickstart/report.json` 的 `results`，找到第 4 步暂停、第 8 步恢复训练完成的记录。沿着 `checkpoint` 找到 SFT 权重，并用首页的生成命令读入同一文件。输出中的 `termination` 标记实际停止原因；如果第一个 token 就是结束符，`text` 会是空字符串。
+已完成首页快速开始的读者可以直接[查看样本和训练标签](#训练时究竟要预测哪些-token)。首次训练时，在[安装好 MiniFrontier](installation.md)的仓库根目录运行离线示例。训练先在第 4 步保存，恢复至第 8 步，再完成 indexer、P2 和指令微调各两步。
 
-| 你想知道什么 | 打开哪个产物 |
-|---|---|
-| 输入问题、目标答案和媒体在哪里 | `data/train.jsonl`、`data/val.jsonl` 与 `data/media/` |
-| 训练用了哪个词表和配置 | `sft/tokenizer.json`、`sft/resolved_config.json` |
-| 本次训练实际更新了几次 | `sft/status.json` 和 `sft/metrics.jsonl` |
-| 检查点在验证集上的指标怎样 | `sft/evaluation.json` |
+```bash
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
+  uv run minifrontier mf1 quickstart --model-version 1.0 \
+    --device cpu --output outputs/mf1-quickstart
+```
 
-这些路径都相对 `outputs/mf1-quickstart/`。这个微型权重适合追踪数据流；要研究训练预算和能力的关系，可以接着看同架构[固定留出集实验](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/experiments/mf1-reference-v2/README.md)。
+运行产生三个接下来会用到的文件。训练集的 `data/train.jsonl` 保存原始问答，`model.json` 给出这次训练的结构，`sft/checkpoint.pt` 保存最终权重。三条路径都相对 `outputs/mf1-quickstart/`。[MF1 训练阶段、评估与导出](minifrontier1.md)
 
 ## 训练时究竟要预测哪些 token
 
-先拿最小对话举例。用户问「2 加 2 等于几？」，助手答「4」。预训练可以把整段文档作为续写目标。指令微调通常只对助手回答及回合结束符计算损失。两者可以使用同一段文字，却产生不同的梯度。
-
-在来源模型的[文本编码](../../minifrontier/data/text.py)中找到 `chat_tokens`，与[生成入口](../../minifrontier/inference/runtime.py)中构建提示词的位置对读。MF1 有独立的[数据编码](../../minifrontier/data/minifrontier1_encoding.py)和[推理实现](../../minifrontier/inference/minifrontier1.py)。用同一家族的两条路径做下面的比较。
-
-1. 给训练编码器一轮完整问答，记录输入 ID、标签和第一个有效助手标签的位置。检查问题和填充位的标签是否被忽略，回答末尾是否保留结束符。
-2. 仅给推理入口同一个问题，核对生成第一个回答 token 前收到的 ID。它们应逐个等于完整样本在助手答案之前的前缀，包括角色标记。图文输入还要核对图像占位符的位置、数量和图片顺序。
-3. 加上第二轮用户提问，重做检查。上一轮助手答完时，也应有明确的结束边界。记录超过长度预算的样本如何处理，避免用残缺回答训练提前停句。
-
-选择一个断点，先固定提示、解码方式和输出上限，再改变一个条件。记录原始回答、是否主动结束及是否重复。训练损失回答「给定正确前文，下一个 token 有多可预测」；自由生成可以观察模型读到自己生成的文字后会走向哪里。
-
-## 用文本底座训练双语助手
-
-以下命令复现 V4.1 一侧的数据准备和训练。MiniMind 使用同一批对话，其设置与实测结果见下文。准备 [固定版本语料](https://huggingface.co/datasets/jingyaogong/minimind_dataset/tree/312afb4f76391145c6902f765bb51691c09a12f5) 的 `sft_t2t_mini.jsonl`、它的数据集 revision，以及父权重目录里的 `tokenizer.json`。同一份会话可按两个模型各自的分词器和聊天模板训练。
+打开训练样本 `train-32`。16 × 16 像素的图片被编码为四个视觉特征位置。用户的问题占两个文本 token，即 `Color` 和 `?`。下面用训练器的数据集读取这条样本，再调用同一编码器构造生成前缀。[MF1 样本编码](../../minifrontier/data/minifrontier1.py)
 
 ```bash
-uv run python -m scripts.prepare_chat_sft \
-  --source "$SFT_JSONL" --revision "$DATASET_REVISION" \
-  --tokenizer "$PARENT_DIR/tokenizer.json" --output outputs/chat-data
+uv run python - <<'PY'
+import json
+from pathlib import Path
+
+from minifrontier.data.minifrontier1 import RecordDataset, encode_record
+from minifrontier.models.minifrontier1 import MiniFrontier1Config
+
+run = Path("outputs/mf1-quickstart")
+config = MiniFrontier1Config(**json.loads((run / "model.json").read_text()))
+dataset = RecordDataset(run / "data", "train", config)
+index = next(i for i in range(len(dataset)) if dataset.record(i)["sample_id"] == "train-32")
+record = dataset.record(index)
+example = dataset[index]
+prompt = encode_record(record, dataset.tokenizer, config, dataset.media_root, generation_prompt=True)
+
+ids = example["input_ids"][0].tolist()
+labels = example["labels"][0].tolist()
+prefix = prompt["input_ids"][0].tolist()
+print("参考答案", record["expected"])
+print("生成前缀", len(prefix), prefix == ids[:len(prefix)])
+print("监督目标", [dataset.tokenizer.id_to_token(t) for t in labels if t != -100])
+PY
 ```
 
-打开 `outputs/chat-data/chat-audit.json`。每个助手回合都对照实际的生成前缀，只有最终回答标记、正文和该回合的 EOS 参与监督。完整回答超出 384 token 的样本会计数并跳过。已有固定评测题时，用 `--exclude-prompts` 传入问题字符串的 JSON 数组。
+此配置输出 `参考答案 blue`、`生成前缀 13 True`、`监督目标 ['<|final|>', 'blue', '<|eos|>']`。完整样本共 15 个位置。图片和问题给模型提供上下文，它们的标签均为 `-100`，训练损失会跳过这些位置。有效标签按下一 token 对齐，例如读到 `<|final|>` 后，模型要预测 `blue`，再预测结束符。
+
+## 让模型自己回答
+
+这次给模型相同的图片和问题，只提供上面核对过的 13 个前缀位置。生成从 `<|final|>` 之后开始，温度设为零，每步选择概率最高的 token。
 
 ```bash
-updates=$(python -c 'import json; n=json.load(open("outputs/chat-data/chat-audit.json"))["splits"]["train"]["examples"]; print((n+7)//8)')
-uv run minifrontier train --device cuda --model minideepseekv41 --stage sft \
-  --init "$PARENT_DIR/model.pt" --data outputs/chat-data/encoded \
-  --output outputs/chat-sft --steps "$updates" --sequence-length 384 \
-  --batch-size 8 --grad-accum 1 --optimizer adamw --lr 0.00005 \
-  --weight-decay 0.01 --warmup-steps 51 --seed 20261109
+uv run minifrontier mf1 generate --device cpu \
+  --checkpoint outputs/mf1-quickstart/sft/checkpoint.pt \
+  --prompt 'Color?' --image outputs/mf1-quickstart/data/media/train-32-0.png \
+  --temperature 0 --max-new-tokens 12
 ```
 
-这里按一遍训练集向上凑齐最后一批。用相同留出题分别测试父权重和新权重，同时记下短答准确率、模型自行结束的比例和重复片段。这样能区分回答越来越短、学会按格式回答以及回答内容变正确三种变化。
-
-实际抽出的 14,723 个训练答案中，仅 181 个不超过 4 个正文 token。按用户文本识别为英文的 7,525 个回答中位长度为 144 token，中文的 7,198 个中位长度为 43 token。只按字符长度选择候选，会高估这份语料对一词回答的覆盖。
-
-### 同一批对话训练一遍后
-
-V4.1 取第 11,946 步的文本父权重，MiniMind 取官方 64M `pretrain_768`。两者都按各自模板完整序列化相同样本，按同一顺序做 1,709 次 AdamW 更新，每次 8 条，最后一批跨入下一轮 6 条。固定 20 个中英文提示，贪心生成最多 48 token。16 个提示要求可核验的短答，另外 4 个用于观察问候与解释。
-
-| 权重 | 严格短答 | 48 token 内自行结束 | 重复三连 token 位置占比 |
-|---|---:|---:|---:|
-| V4.1 文本父权重 | 0/16 | 0/20 | 43.4% |
-| V4.1 同数据微调后 | 0/16 | 6/20 | 27.4% |
-| MiniMind 64M 官方预训练权重 | 0/16 | 0/20 | 87.0% |
-| MiniMind 64M 同数据微调后 | 0/16 | 7/20 | 24.3% |
-
-用各自分词器计数，两边的一遍训练实际消费约 179 万和 211 万个助手 token。V4.1 在 132 条完整验证对话上的助手 token NLL 从 3.361 降到 2.071，MiniMind 从 2.250 降到 1.649。两者的分词器与预训练历史不同，表中每组前后结果均使用同一模型和协议。
-
-“晚上好！”让两个微调后的模型都答成了无法查询实时天气。在 6,210 条中文训练首问中，3,207 条命中天气、气温、新闻、实时或时间关键词。从三个划分的命中记录各抽 8 条，24 个标注答案中有 19 个拒答或引导到外部查询，3 个直接报未经题面支持的当前值，1 个明确作了假设，1 个实际是翻译题。另有英语样例能说出 salmon 是 fish，却因继续重复而没满足一词回答。这两种失败需要分别查看原始输出。
-
-### MiniMind、MiniMind-V 与 MiniMind-O 从哪里开始
-
-[MiniMind 的 full_sft 权重](https://huggingface.co/jingyaogong/minimind-3-pytorch/blob/edba70ec15e06bc4280fbb96ac3383d73a7eab91/full_sft_768.pth)、[MiniMind-V 的语言起点](https://huggingface.co/jingyaogong/minimind-3v-pytorch/blob/83ae67a06ec29dc1acf2294d8edacbdef12f4013/llm_768.pth)和 [MiniMind-O 的语言起点](https://huggingface.co/jingyaogong/minimind-3o-pytorch/blob/9e22fb0e51852359ff51bd48d91ec3a345dbd75b/llm_768.pth) 的公开 LFS SHA-256 相同。V/O 的语言部分在接入图像或音频前，已经学过如何按聊天模板回答。MiniMind-V 进一步使用冻结的 SigLIP2 图像编码器。
-
-在单独的 8 道聊天提示上，固定贪心解码，MiniMind 预训练权重有 421/496 个重复三连 token 位置，0/8 次主动结束；公开 full_sft 权重为 20/287 和 5/8。同一次验证还可观察到，采样能打散重复，而回答的事实内容仍需单独评分。
-
-
-### 短答数据能改变什么
-
-从上面的 V4.1 对话权重继续训练。加入 2,390 条经核验的双语短答，含 SQuAD、CMRC 原文抽取和答案可由程序计算的指令。按参与损失的 token 计，75% 来自短答，25% 来自筛选后的自然对话。训练前冻结两组题及生成设置，训练共 319 次更新、13,175 个监督 token。
-
-| 同一张 GPU，固定贪心生成 | 对话微调后 | 再加入短答后 |
-|---|---:|---:|
-| 通用提示，16 道短答完整匹配 | 0/16 | 2/16 |
-| 全部 20 个通用提示内自行结束 | 6/20 | 19/20 |
-| 48 道独立短答完整匹配 | 0/48 | 3/48 |
-| 48 道独立短答内自行结束 | 6/48 | 47/48 |
-
-独立面板从 MLQA 留出文章和 IANA 时区记录取题，每个来源中英文各 12 道。补训后答对两道英文材料抽取和一道中文地区代码题。通用题上能给出「18 和 13 哪个更大」的答案 18，从「杭州去了南京」提取终点时仍答杭州。模型更常在输出后结束，准确回答新问题仍是薄弱环节。
+在这次 CPU 运行中，`vision_tokens` 为 4，`generated_tokens` 为 1，`termination` 为 `eos`，`text` 为空字符串。模型第一步就选择了结束符。这张蓝图是训练样本，输出能帮助检查编码和生成是否接通。判断模型是否学会看图，还需要在留出图片上比较回答。[MF1 生成实现](../../minifrontier/inference/minifrontier1.py)
 
 ## 看图时模型用了什么
 
-![两张留出图的圆分别为黄色和红色，模型两次均回答红色。](../assets/v41-image-swap-example.png)
+怎样区分模型认出了颜色，还是恰好常答「红色」？下面是另一次实验，使用 MiniDeepSeek-V4.1 和两张从未参与训练的图。保持问题、权重和解码设置相同，只改变图片。
 
-把同一道题分别配上这两张留出图。左图的圆是黄色，右图的圆是红色。MiniDeepSeek-V4.1 新数据分支的第 8,665 步权重两次都回答「红色」。
+![同一个颜色问题，左图是黄圆，右图是红圆，第 8,665 步的 V4.1 对两图均回答红色。](../assets/v41-image-swap-example.png)
 
-1. 从留出集中选一对问题相同、答案不同的图片。固定权重、提示和解码，让模型自己答题。
-2. 对照正确图计算准确率，然后把同一问题交给配对图，仍对原图参考答案评分。正确图片上的优势反映模型在这组题上是否使用了图像信息。
-3. OCR 同时记录整行完全正确数和字符错误率。字符错误率是插入、删除、替换的最少总次数除以参考总字符数，模型多写时可以超过 100%。
+**图 1　同题换图。** 第 8,665 步的模型在左图答错、在右图答对。只看右图的一次正确回答，无法判断它是否使用了颜色信息。
 
-2026 年 11 月的这次实验有 180 道中英文短答（颜色、计数、位置各 60 道）、80 道中英文逐行 OCR，另有 16 道整段 OCR。两支均从第 8,250 步的模型、优化器和采样进度出发。
+把这个操作推广到 180 道中英文短答，颜色、数量和位置各 60 道。每道题先配原图，再换成问题相同、答案不同的另一张图。**两次都按原图答案计分**。如果模型依赖图片，换图后一般会少得分。
 
-| 第 8,665 步 | 旧数据 | 换入可核验短答与逐行 OCR |
-|---|---:|---:|
-| 本窗口监督 token | 7,358,169 | 7,361,599 |
-| 本窗口图像曝光 | 4,415 | 4,416 |
-| 短答，正确图 | 0/180 | 14/180 |
-| 短答，换图后仍按原答案评分 | 0/180 | 18/180 |
-| 逐行 OCR 字符错误率，964 个参考字符 | 645.95% | 153.84% |
-| 逐行 OCR 完全正确 | 0/80 | 0/80 |
+由第 8,250 步出发训练至第 8,665 步的两个分支分别使用旧数据和加入可核验短答、逐行 OCR 的新数据。训练窗口约有 736 万个监督 token，图像曝光次数分别为 4,415 与 4,416。旧分支在原图和换图上均答对 0/180，新分支答对 14/180 和 18/180。新增数据提高了原图准确率，但同一权重在换图后又多答对四道。
 
-短答按规范化后的完整答案匹配，OCR 按字符编辑距离计分，两者均从自由生成取得。旧数据分支最后训练到第 14,034 步，累计 250,007,334 个监督 token、150,000 次图像曝光；同一面板的短答仍为 0/180，逐行 OCR 为 7,696 次编辑 / 964 字符，80 行均未完全匹配。这里测的是指定提示下的合成场景与渲染文档。
+随后，从旧分支的第 14,034 步权重出发，换用聊天模板，对 4,480 条图文训练题及 256 条文本对话做指令微调。624 次更新，每批 8 条，共处理 4,992 条样本。相同的 180 道短答在微调后得到以下结果。
 
-### 用聊天模板重新训练图文回答
-
-从上述第 14,034 步图文权重单开图文微调。4,480 条中英文图像训练题覆盖颜色、数量、位置、裁剪行 OCR 和整页指定行 OCR，另有 256 条短的离线文本对话回放。一次录入的图文答案贡献 21,873 个监督 token，文本回放贡献 3,075 个。4,800 条训练和留出图像逐条核验了真实图片、完整训练前缀与助手标签。共做 624 次更新、4,992 次样本曝光，其中 256 次进入下一遍。
-
-在同一张 GPU 上，父权重和微调权重都用新版直接回答模板、相同贪心解码及相同面板。父权重为 0/180 道短答、逐行 OCR 9,597 次编辑 / 964 字符。上节的 7,696 次编辑使用历史的字面问答模板，分属两次基线测量。
-
-| 图文微调后的结果 | 正确图 | 对调配对图，按原答案计分 |
+| 任务 | 原图，按原答案计分 | 换图，按原答案计分 |
 |---|---:|---:|
 | 颜色 | 19/60 | 16/60 |
 | 数量 | 17/60 | 12/60 |
 | 位置 | 10/60 | 9/60 |
-| 短答合计 | 46/180 | 37/180 |
-| 逐行 OCR 字符错误率 | 926/964，96.1% | 926/964，96.1% |
+| 合计 | 46/180 | 37/180 |
 
-原图相对换图的短答优势为 5.0 个百分点，按任务和语言分层、对整对图片做 10,000 次重采样，95% 区间为 0.0 至 10.6 个百分点。80 行 OCR 没有一行完全正确。该权重保留为独立实验分支。
+原图优势为 9 道，即 **5.0 个百分点**。按任务和语言分层，以配对图片为单位重采样 10,000 次，95% 区间为 0.0 至 10.6 个百分点。在另外 80 道逐行 OCR 上，两种条件都产生了 926 次字符编辑，参考答案合计 964 个字符，均无整行完全正确。字符错误率将插入、删除、替换的最少总次数除以参考字符数，因此能反映多写和漏写。[图文数据和训练配方](v41-vision-curriculum.md) · [固定版本的完整对照条件](https://github.com/576469377/MiniFrontier/blob/4984962dd076131f983842548bef115ea2069d9b/docs/guides/learning-path.md#看图时模型用了什么)
 
-### 四色对照实验
+在更简单的四色实验中，问题始终相同，四种颜色各占四分之一。两次不同种子的训练都在 96 张留出图上答对 96 道。换成另一种颜色后，按**新图颜色**计分，两次也都是 96/96。训练时始终用统一灰图，两次都只答对 24/96。这个对照测出了模型对颜色的依赖，适用范围是该生成器的四色图形。[生成这些题](../../scripts/prepare_v41_learning.py) · [复查换图评分](../../scripts/evaluate_v41_learning.py)
 
-另一次教学实验固定问题，只改变图形颜色。生成器把红、黄、蓝、绿在训练与测试中等量采样，测试用 96 张留出图。19.6M 参数的紧凑 V4.1 在种子 42 和 73 上，正确图都为 96/96，换成另一种颜色后也都 96/96 跟随新图。当训练时就把图替换为统一的灰色，两次实验各得 24/96。正确图训练所得模型在测试时看灰图，也各得 24/96。
+## 用文本底座训练双语助手
 
-这一实验只检验颜色。逐行 OCR、数数以及换种问法的泛化需要各自的留出集。可用 [数据生成](../../scripts/prepare_v41_learning.py) 和 [换图评测](../../scripts/evaluate_v41_learning.py) 复查。
+图片实验把获取视觉特征和答对问题分别测量。文本实验也可以分别测量**模型何时结束回答**和**回答是否正确**。下面使用 MiniDeepSeek-V4.1 的第 11,946 步文本权重，以贪心方式生成，最多 48 个 token。固定 20 个中英文提示，其中 16 个有可严格匹配的短答。
 
-## 选一个问题继续读
+| V4.1 权重 | 通用提示，短答完全匹配 | 通用提示，限长内主动结束 |
+|---|---:|---:|
+| 文本父权重 | 0/16 | 0/20 |
+| 普通对话微调后 | 0/16 | 6/20 |
+| 再加入核验过的双语短答后 | 2/16 | 19/20 |
 
-| 下一步想研究什么 | 入口 |
-|---|---|
-| 比较六个模型的层序、视觉初始化与训练阶段 | [模型目录](../README.md#模型结构与阅读顺序) · [视觉配方](visual-recipes.md) |
-| 接入自己的训练数据并划分训练与验证集 | [数据来源](data-sources.md) · [MF1 全流程](minifrontier1.md) |
-| 复查真实实验中失效的设计和对照条件 | [实验记录](../experiments.md) · [生成诊断](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/experiments/checkpoint-diagnostics-2026-09-14/README.md) |
+第一轮用普通对话做了 1,709 次 AdamW 更新，每批 8 条。第二轮加入 2,390 条含可核验答案的数据，包括中英文材料抽取和可计算的指令。按参与损失的 token 计，短答与自然对话之比为 3∶1。319 次更新共训练了 13,175 个监督 token。在独立的 48 道短答上，两轮微调后的主动结束数从 6 升到 47，完整答对数从 0 升到 3。训练调整对输出长度的影响远大于对这组新题准确率的影响。[对话数据准备](../../scripts/prepare_chat_sft.py) · [完整设置、独立题源及 MiniMind 对照](https://github.com/576469377/MiniFrontier/blob/4984962dd076131f983842548bef115ea2069d9b/docs/guides/learning-path.md#用文本底座训练双语助手)

@@ -1,56 +1,40 @@
-# 三个来源模型的草稿训练与投机推理
+# 训练草稿模型并运行投机采样
 
-草稿模型先提出候选 token，再由主模型验证。本页介绍 MiniKimi-K3、MiniQwen4 和 MiniDeepSeek-V4 的草稿训练、目标绑定与接受/拒绝采样；MF1 见[独立指南](minifrontier1.md#后训练与草稿)。当前已验证训练更新和采样逻辑，尚无完整草稿训练或实际加速结果。
+草稿模型一次提出多个候选 token，目标模型逐个验证。两者的分布越接近，一次验证通常能保留越多候选。这里的目标是测量一份**确定的目标权重**能接受哪些候选，以及每个生成 token 的耗时怎样变化。本页适用于 MiniKimi-K3、MiniQwen4 和 MiniDeepSeek-V4。[MF1.0 草稿接口](minifrontier1.md#后训练与草稿)
 
-## 结构与训练目标
+## 准备训练输入
 
-| 模型 | 冻结目标后的损失 | 结构与初始化 |
+先选定训练好的目标权重。三种草稿均从目标模型已训练过的多 token 预测模块（MTP）初始化。准备与目标分词器一致的 SFT 编码，其中的 prompt 和原生媒体作为输入。训练器冻结目标，取首个助手回答前的前缀，让目标重新生成监督序列。遇到 EOS 即结束监督。
+
+| 模型 | 草稿如何读取目标 | 训练的预测误差 |
 |---|---|---|
-| MiniKimi-K3 | 温度 1 的七步自回馈 LK，无附加 CE | 取第 4/8/12 层 AttnRes 输出（0 起算索引 3/7/11）；融合初始化 `[0,0,I]`；复制已训练 MTP，改为草稿局部残差 |
-| MiniQwen4 | 目标回答的未来 token CE，加三步自回馈 CE | 真实四流 hidden、共享 H→H 投影、GR/MoE/QSA 和独立 MTP head；无 PLE |
-| MiniDeepSeek-V4 | 0.1 CE + 0.9 全词表 L1 + confidence BCE，gamma=4 | 三阶段、block 5、末三层 mHC 均值 taps、rank 64 Markov、noise id 20；每阶段从已训练文本 MTP 独立初始化 |
-
-以上转换和课程为本地配方。Kimi LK 使用 log-space overlap，避免概率下溢。DSpark confidence 使用分布 overlap 软标签；损失除以有效位置的衰减权重和，训练预算另按整数有效位置累计，microbatch 和 DDP 分别汇总两者。
-
-`train-draft` 读取同一冻结词表的 SFT 编码，只取首个回答前的 prompt 及完整原生媒体。冻结目标重新生成回答，原语料答案不进入草稿目标。Kimi/Qwen 自回馈未来特征；DSpark 噪声 backbone 不读未来 token，Markov head 只接触前一个 token。EOS 终止监督，预算截断不添加 EOS。
+| MiniKimi-K3 | 融合第 4、8、12 层的 AttnRes 输出，从目标的 MTP 初始化局部残差草稿 | 将自己的预测送回草稿，按 7 步 LK 分布重叠目标训练，温度为 1 |
+| MiniQwen4 | 读取四路隐藏状态，经过投影、GR、MoE 和 QSA 生成未来 token | 目标回答的交叉熵与 3 步自回馈交叉熵 |
+| MiniDeepSeek-V4 | DSpark 从末三层 mHC 均值取特征，每阶段由训练过的文本 MTP 初始化 | 0.1 CE、0.9 倍全词表 L1 距离和置信度 BCE，置信度目标来自分布重叠 |
 
 ## 训练与恢复
 
-先选定目标检查点，并准备覆盖来源、领域、模式和视觉任务的 prompt 池。下面是单卡小规模运行示例，需替换本地路径：
+`TARGET` 指向目标检查点，`SFT_DATA` 指向对应词表的 SFT 编码目录。下面的单卡运行用 10,000 个有效草稿位置计量预算，AdamW 默认学习率为 0.0001。
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 uv run minifrontier train-draft \
-  --target /path/to/selected-final/model.pt \
-  --data /path/to/audited-native-sft \
-  --output outputs/draft-pilot \
-  --draft-positions 10000 --sequence-length 1024 \
-  --rollout-tokens 64 --grad-accum 4 --run-kind acceptance
+  --target "$TARGET" --data "$SFT_DATA" --output outputs/draft-pilot \
+  --draft-positions 10000 --sequence-length 1024 --rollout-tokens 64 \
+  --grad-accum 4 --run-kind acceptance
 ```
 
-双卡入口为 `CUDA_VISIBLE_DEVICES=0,1 uv run torchrun --standalone --nproc_per_node=2 -m minifrontier train-draft`。默认 AdamW LR=1e-4，norm/bias 不做 weight decay，按有效位置执行 warmup/cosine。
+中断后用原参数加 `--resume`，训练器从输出目录的 `checkpoint.pt` 恢复草稿、优化器、各进程随机状态和数据游标。`--steps` 可另设更新次数上限。双卡使用 `uv run torchrun --standalone --nproc_per_node=2 -m minifrontier train-draft` 作为命令前缀。正式配方另需 `--run-kind strategy`、`--strategy-plan`、`--strategy-phase`、`--strategy-evidence` 和 `--config`。
 
-正式训练还需 `--run-kind strategy`、`--strategy-plan`、`--strategy-phase`、`--strategy-evidence` 和 `--config`，绑定前驱权重、预算、词表、数据与执行配置。当前首阶段预训练尚未提供通过资格评估的最终目标；后续状态见[预训练计划](../pretraining-plan.md)。
-
-| 产物 | 内容 |
-|---|---|
-| `checkpoint.pt` | 草稿、优化器、各 rank RNG、数据游标、独立位置账本及未完成的性能采样 |
-| `draft.pt` / `best-draft.pt` | 最后草稿 / 同一留出集上草稿损失最低的版本；均不重复保存冻结目标 |
-| `run.json` / `metrics.jsonl` | 目标、词表、数据与源码 hash，实际有效位置及损失分母 |
-| `performance.json` | 完成配置窗口后的性能统计；默认排除前 50 次更新，再采样 200 次 |
-
-`--resume` 复用同一输出目录和配方。`--steps` 是更新上限；先达到上限时阶段为 `incomplete`。训练不修改目标权重，阶段完成时检查 DDP 参数一致性。写入使用磁盘锁、原子替换和默认 50 GiB 保留线；短诊断无需为填满性能窗口继续训练。
+`draft.pt` 保存最终草稿，`best-draft.pt` 保存留出损失最低的版本。两者均记录目标权重的 SHA-256。目标文件经量化、重新导出或继续训练后，需要为对应权重重新训练草稿。训练配置、目标标识和分项损失见 `run.json` 与 `metrics.jsonl`。[训练实现](../../minifrontier/training/train_draft.py)
 
 ## 投机采样
 
 ```bash
-uv run minifrontier generate \
-  --checkpoint /path/to/selected-final/model.pt \
-  --draft outputs/draft-pilot/best-draft.pt \
-  --draft-steps 3 --prompt '请介绍一下自己。' --device cuda:0
+uv run minifrontier generate --checkpoint "$TARGET" \
+  --draft outputs/draft-pilot/best-draft.pt --draft-steps 3 \
+  --prompt '请介绍一下自己。' --temperature 1 --top-p 1 --device cuda:0
 ```
 
-草稿必须匹配目标文件的精确 SHA256。当前入口限 batch 1、温度 1、top-p 1，支持原生视觉 prefill；浏览器尚未接入草稿。
+这个入口逐条请求运行，使用温度 1 和 top-p 1。目标模型对草稿候选进行接受或拒绝。若拒绝某个位置，就从目标概率减去草稿概率的正部重新归一化后采样，并回放已接受的前缀。若所有候选都被接受，目标模型再补一个 token。接受率只统计草稿提出的候选。
 
-目标验证候选后，拒绝分支按 `normalize(max(p-q,0))` 采样，回滚并重放已接受前缀及替代 token。全部接受时由目标补一个 token；EOS 后预测丢弃并回滚。缓存及 taps 只保留已接受 token，接受率单独统计草稿候选，不计必然接受的目标 anchor。
-
-当前实现重算草稿前缀，并在拒绝时重放目标状态。尚未实现草稿缓存优化、QSA 索引跨步复用和 DSpark 自适应调度；逐位置接受率、confidence 校准及 1/3/5 步延迟仍待测量。FP32 全量/增量与回滚已有对照，BF16 仍需对具体目标核验原生 kernel 的舍入差异。
+测量时用同一提示、目标、采样设置和最大生成长度，分别运行纯目标模型与带草稿的模型。同时记录接受率和每个输出 token 的耗时，便能看清候选验证与前缀回放的开销。仓库提供采样和回滚的数值测试，实际加速取决于具体权重与设备。[投机采样实现](../../minifrontier/speculative.py)

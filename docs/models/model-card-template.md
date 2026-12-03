@@ -1,45 +1,38 @@
-# Model card: `<checkpoint-name>`
+# 模型卡 · 〈检查点名称〉
 
-Replace each placeholder before publishing weights. Label diagnostic checkpoints and distinguish completed training from evaluated capabilities.
+〈用一段话说明这份权重采用哪个模型、完成了哪一阶段的训练，以及读者能用它做什么。〉
 
-## Identity and provenance
+## 权重与来源
 
-- MiniFrontier version and immutable commit: `<version> / <sha>`
-- Architecture and model config digest: `<architecture> / <sha256>`
-- Resolved pipeline/recipe digest: `<sha256>`
-- Parent checkpoint(s): `<name, revision, license>`
-- Upstream architecture sources: `<paper/repository revisions>`
-- Download and integrity check: `<artifact URL, filename, SHA256>`
+| 项目 | 发布信息 |
+|---|---|
+| 模型与配置 | 〈模型名、配置文件链接、总参数量；MoE 模型另列每个 token 的激活参数量〉 |
+| 实现与配方 | 〈MiniFrontier 提交、训练配方和配置的 SHA-256、上游架构出处〉 |
+| 初始化 | 〈随机种子，或父检查点的版本、校验值和许可证〉 |
+| 下载 | 〈权重文件、不可变版本、SHA-256、配套分词器〉 |
 
-## Training
+## 数据与训练
 
-- Stages completed: `<pretrain, ...>`
-- Tokens/samples per stage: `<main CE, input, auxiliary targets, independent samples and repeated exposures>`
-- Hardware, precision and software: `<GPU/count, driver, CUDA, PyTorch>`
-- Peak memory, throughput and wall time: `<measured values>`
-- Random seeds and determinism settings: `<values>`
+〈按实际顺序列出训练阶段、目标及完成预算。语言建模分别报告输入 token 数和主损失覆盖的预测位置数。多模态或重复采样实验同时列出独立样本数和读取次数。〉
 
-## Data and tokenizer
+| 阶段 | 数据、划分与分词器 | 完成预算 | 资源与耗时 |
+|---|---|---|---|
+| 〈阶段名称〉 | 〈数据清单版本、分组方式、词表和分词器校验值〉 | 〈步数及计量单位〉 | 〈设备、卡数、精度、峰值显存、吞吐量及墙钟时间〉 |
 
-- Dataset manifest URI/digest: `<immutable manifest>`
-- Dataset licenses and use restrictions: `<SPDX/exact terms>`
-- Personal/sensitive-data handling: `<process>`
-- Tokenizer source, vocabulary, digest and license: `<details>`
+〈注明软件版本、全局批量、序列长度、训练种子和复现设置。说明数据的使用条件、个人信息处理方式，以及训练与评测文本之间做过哪些重叠检查。〉
 
-## Evaluation
+## 评测与使用边界
 
-Report benchmark versions, prompts, decoding parameters, sample counts, results and uncertainty. Include failed results and modality-specific controls. Give the scope of contamination checks and distinguish validation loss from independent capability evaluation.
+| 评测集与版本 | 样本数 | 指标与方向 | 随机基线或对照 | 本检查点 |
+|---|---:|---|---:|---:|
+| 〈测试划分〉 | 〈数量〉 | 〈单位与汇总方式〉 | 〈对照结果〉 | 〈结果及已估计的不确定性〉 |
 
-## Inference
+〈给出评测命令或报告，说明提示、解码或打分方式。分别说明验证集损失和独立测试表现。多模态权重可附上同一问题更换图像后的输出。列出已评测的语言、模态、上下文长度和观察到的失败样例。〉
 
-Provide a tested loading and generation command, required software, tokenizer/config paths, supported precision and measured memory requirements. State any restrictions on quantized or draft execution.
+## 本地推理
 
-## Intended use and limitations
+〈提供一条已验证的加载与生成命令。写明所需的模型配置、分词器、软件版本、推理精度及实测显存。若提供量化或草稿模型，说明对应的运行方式。〉
 
-Describe evaluated languages and modalities, intended users, context limits, architecture approximations and observed failure modes. State which lengths, tasks and deployment settings remain unevaluated.
+## 许可与署名
 
-## License and attribution
-
-State the checkpoint, tokenizer and data licenses independently. MiniFrontier's Apache-2.0 code
-license does not automatically apply to trained artifacts. Preserve upstream notices and make clear
-that miniature architecture names are descriptive and do not imply upstream affiliation.
+〈分别注明权重、分词器和数据的许可证，列出所用上游实现及对应版本。MiniFrontier 仓库的代码许可见项目声明。〉 [代码许可证](../../LICENSE) · [第三方声明](../../THIRD_PARTY_NOTICES.md)
