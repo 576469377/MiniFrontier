@@ -1,5 +1,5 @@
-include README.md CHANGELOG.md CITATION.cff CODE_OF_CONDUCT.md CONTRIBUTING.md
-include LICENSE MODEL_CARD_TEMPLATE.md NOTICE SECURITY.md THIRD_PARTY_NOTICES.md
+include README.md CHANGELOG.md CITATION.cff LICENSE NOTICE THIRD_PARTY_NOTICES.md
+include .github/CODE_OF_CONDUCT.md .github/CONTRIBUTING.md .github/SECURITY.md
 include uv.lock
 recursive-include configs *.json
 recursive-include minifrontier *.py py.typed
@@ -7,8 +7,6 @@ include minifrontier/models/miniinkling2/SOURCES.md
 recursive-include minifrontier/inference/web *.html *.css *.js
 recursive-include docs *.md *.json
 recursive-include docs/experiments *.csv *.svg *.png
-recursive-include docs/archive/experiments *.csv *.svg *.jsonl *.txt
-recursive-include docs/archive/audits *.txt
 recursive-include docs/assets *.png *.svg *.webp
 recursive-include LICENSES *
 recursive-include tests *.py *.mjs

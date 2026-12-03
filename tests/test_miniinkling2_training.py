@@ -3,6 +3,7 @@
 import json
 import random
 import shutil
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -11,6 +12,29 @@ from tokenizers import Tokenizer, models
 
 from minifrontier.data.text import SPECIAL_TOKENS, sha256
 from minifrontier.training import miniinkling2 as training
+
+
+def test_inkling_cli_reserve_is_scoped_to_single_process(tmp_path, monkeypatch):
+    from minifrontier import storage
+    from minifrontier.cli import main
+
+    monkeypatch.delenv("WORLD_SIZE", raising=False)
+    monkeypatch.delenv("MINIFRONTIER_MIN_FREE_GIB", raising=False)
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: SimpleNamespace(free=10 * storage.GIB))
+    monkeypatch.setattr(
+        training, "main", lambda argv: storage.require_space(tmp_path, 2 * storage.GIB)
+    )
+
+    main(["inkling2", "train"])
+    with pytest.raises(storage.StorageLimitError, match=r"50\.00 GiB reserve"):
+        storage.require_space(tmp_path, 0)
+    monkeypatch.setenv("MINIFRONTIER_MIN_FREE_GIB", "9")
+    with pytest.raises(storage.StorageLimitError, match=r"9\.00 GiB reserve"):
+        main(["inkling2", "train"])
+    monkeypatch.delenv("MINIFRONTIER_MIN_FREE_GIB")
+    monkeypatch.setenv("WORLD_SIZE", "2")
+    with pytest.raises(storage.StorageLimitError, match=r"50\.00 GiB reserve"):
+        main(["inkling2", "train"])
 
 
 @pytest.fixture

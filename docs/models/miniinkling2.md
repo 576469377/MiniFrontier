@@ -34,6 +34,8 @@ uv run minifrontier inkling2 train --config configs/miniinkling2-teaching.json \
   --device cpu --batch-size 2 --sequence-length 128 --steps 40 --checkpoint-every 10 --resume
 ```
 
+CPU 或单卡运行 `inkling2 train` 时，每次写检查点都会为待写文件估算空间，并额外保留 1 GiB。需要留出更多空间时，可在命令前加 `MINIFRONTIER_MIN_FREE_GIB=10`。
+
 `--steps 40` 表示累计完成 40 次更新。每次保存写入新的临时文件，再原子替换同一个 `latest.pt`。它包含模型、优化器、每个进程的随机数状态和样本游标。同目录的 `tokenizer.json` 用于推理和评测。运行状态保存在 `status.json`。可以把训练和验证 JSONL 交给 `prepare --train-jsonl TRAIN --val-jsonl VAL`，每行提供一个 `text` 字段。小语料实际得到的词表大小见 `manifest.json`，需要与训练配置中的 `vocab_size` 一致。
 
 从 GitHub 重新克隆并安装锁定依赖后，这两段 CPU 训练累计预测了 10,160 个位置。固定验证 NLL 从第 20 步的 7.966 降到第 40 步的 7.651。这时给出“研究发现”让模型贪心续写，它仍然只会重复句号。

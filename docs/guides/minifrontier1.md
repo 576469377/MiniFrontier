@@ -57,7 +57,7 @@ uv run minifrontier mf1 encode --data data/mf1-candidate-v1 \
 
 `data/candidate` 需自行准备。allowlist 为 JSON 数组，每项包含 `dataset`、`revision`、`license_record` 和 `status: "admitted"`，未知来源进入隔离记录。准备器执行精确去重，将同媒体/规范化文本关联成组后划分数据；近重复、评测排除和正式准入由后续流程负责，见[已做的处理](data-sources.md#已做的处理)。
 
-编码保存 token、shift 前标签、三轴位置、segment/modality/media ID、媒体 span/grid 和来源计数。正式训练使用 `--compact`：32K/64K 词表保存为 uint16 IDs 与监督位图，按确定规则恢复位置和样本边界，媒体描述另存稀疏索引。加载器以有界 memmap 读取，图片/视频在线解码并经过可训练视觉塔；旧 JSONL 编码仍可读取。两种格式的计算对照见[执行审计](../archive/audits/training-infrastructure.md)。
+编码保存 token、shift 前标签、三轴位置、segment/modality/media ID、媒体 span/grid 和来源计数。正式训练使用 `--compact`：32K/64K 词表保存为 uint16 IDs 与监督位图，按确定规则恢复位置和样本边界，媒体描述另存稀疏索引。加载器以有界 memmap 读取，图片/视频在线解码并经过可训练视觉塔；旧 JSONL 编码仍可读取。两种格式的计算对照见[执行审计](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/audits/training-infrastructure.md)。
 
 文档图片可设置 `"representation": "document"`，生成全局缩略图与最多四个裁剪，并记录 source box。所有 view 合计占用媒体 token 预算，只计一次原图曝光；超过上下文或媒体预算则拒绝样本。该路径尚无 OCR 能力结果。
 
@@ -132,7 +132,7 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MINIFRONTIER_MIN_FREE_GIB=1 \
 
 P0/P1/P2/P3 合计 3B CE，WSD 主日程贯穿四阶段。indexer 阶段暂停主 CE 日程并保留主干 moments，P2 合并新 indexer 状态；P2 前 20M CE 逐 batch 提高 sparse 概率，P3 前 10M CE 提高 8K 概率。领域采样按 CE 缺额平衡，长度按阶段概率选择可容纳完整样本的 bucket。打包隔离 KDA、lookup、attention、MTP 和 CE；缺少必需领域/长度桶时拒绝运行，不截断答案。
 
-默认每次更新目标为 16,384 个输入 token，`--batch-size 8` 限制每个微批的最大样本行数。训练器先选择完整更新窗口，再按行数和补齐后的 token 容量合批，实际输入可略超目标。调整微批须使用真实长度与媒体分布测量显存、padding 和吞吐，参考[性能报告](../archive/audits/minifrontier1-execution-performance.md)。当前正式配方使用 AdamW；主 CE、MTP 和 index KL 各用自己的分母。
+默认每次更新目标为 16,384 个输入 token，`--batch-size 8` 限制每个微批的最大样本行数。训练器先选择完整更新窗口，再按行数和补齐后的 token 容量合批，实际输入可略超目标。调整微批须使用真实长度与媒体分布测量显存、padding 和吞吐，参考[性能报告](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/audits/minifrontier1-execution-performance.md)。当前正式配方使用 AdamW；主 CE、MTP 和 index KL 各用自己的分母。
 
 写入默认保留 **50 GiB**，由 `MINIFRONTIER_MIN_FREE_GIB` 调整。检查点采用原子替换，新文件完成前保留旧文件，需预留重叠空间。正式训练的缓存总额、阶段权重保留与轮换见[存储安排](../pretraining-plan.md#resources)；示例的 1 GiB 仅用于微型本地运行。
 

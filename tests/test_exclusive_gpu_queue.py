@@ -1,6 +1,7 @@
 """Exclusive dispatch, occupancy exceptions, learning gates, and restart safety."""
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -162,3 +163,28 @@ def test_reject_distributed_commands_and_failed_benchmark(tmp_path):
         json.dumps(dict(state="complete", cases=[dict(state="out_of_memory")]))
     )
     assert not queue.completed(dict(output=str(tmp_path), result_file="report.json"))
+
+
+def test_process_identity_rejects_pid_reuse():
+    identity = queue.process_identity(os.getpid())
+    assert queue.alive(identity)
+    assert not queue.alive(dict(identity, start_ticks=identity["start_ticks"] + 1))
+
+
+def test_predecessor_needs_both_completed_trials_and_exports(tmp_path):
+    path = tmp_path / "pilot.json"
+    trials = []
+    for optimizer in ("auto", "adamw"):
+        output = tmp_path / optimizer
+        output.mkdir()
+        (output / "status.json").write_text(json.dumps(dict(state="complete")))
+        trials.append(dict(optimizer=optimizer, output=str(output)))
+    path.write_text(
+        json.dumps(dict(stage="two_trials_complete_further_comparisons_required", trials=trials))
+    )
+    assert not queue.predecessor_ready(path)
+    for trial in trials:
+        (Path(trial["output"]) / "model.pt").touch()
+    assert queue.predecessor_ready(path)
+    (tmp_path / "adamw/status.json").write_text(json.dumps(dict(state="running")))
+    assert not queue.predecessor_ready(path)

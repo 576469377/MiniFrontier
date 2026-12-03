@@ -19,7 +19,7 @@
 | [CoSyn-400K](https://huggingface.co/datasets/allenai/CoSyn-400K)，通过 FineVision 固定版本读取 | 文档与图表 | ODC-BY、生成内容条款及 Ai2 使用说明分别记录 |
 | 本项目生成的 OCR | 图中文字识别 | 生成过程、文本来源与渲染资源随组件记录 |
 
-读取与筛选规则见[文本](../../minifrontier/data/public_sources.py)、[数学与合并](../../minifrontier/data/pretraining.py)、[代码](../../minifrontier/data/code_sources.py)和[视觉](../../minifrontier/data/visual_sources.py)实现；组件构造记录见[执行档案](../archive/experiments/2026-09-10-pretraining-cutover/execution.md)。
+读取与筛选规则见[文本](../../minifrontier/data/public_sources.py)、[数学与合并](../../minifrontier/data/pretraining.py)、[代码](../../minifrontier/data/code_sources.py)和[视觉](../../minifrontier/data/visual_sources.py)实现；组件构造记录见[执行档案](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/experiments/2026-09-10-pretraining-cutover/execution.md)。
 
 ## 新增模型的数据复用
 
@@ -72,15 +72,15 @@ Docmatix 的问答由上游模型生成，不标为人工标注。当前读取�
 | PE-Video | `43a297dde47e2036721f259397df04b3c338d002` |
 | Docmatix | `0725b65616e0e5f6024be10e38ddf8d8c48664fd` |
 
-文本与 tokenizer 校验值见[训练执行记录](../archive/audits/training-infrastructure.json)。
+文本与 tokenizer 校验值见[训练执行记录](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/audits/training-infrastructure.json)。
 
 ## 历史实验与离线示例
 
 | 数据 | 用途与记录 |
 |---|---|
-| 本项目生成的算术、色块图像和视频帧 | 离线示例验证训练、恢复和媒体输入；MF1 默认生成 32 条算术、32 条图像和 8 条视频训练记录。[MF1.0 小配置学习实验](../archive/experiments/mf1-reference-v2/README.md)单独记录其留出结果。 |
-| 中英文教育文本与生成媒体的小切片 | MF1.0 两组各 500K CE 的 228M 机制实验；[manifest](../archive/experiments/mf1-gpu-mechanism-v1/data-manifest.json)保存抽样与划分。后续基础问答诊断见[语言实验档案](../archive/experiments/mf1-language-performance-v1/README.md)。 |
-| [MiniMind 数据集](https://huggingface.co/datasets/jingyaogong/minimind_dataset)，`312afb4f76391145c6902f765bb51691c09a12f5` | 早期文本预训练、SFT 和偏好训练，结果见[失败复盘](../archive/legacy/training-failure-v1.md)。数据卡列出 Apache-2.0 和 CC-BY-NC-2.0，需按文件核对条款。 |
+| 本项目生成的算术、色块图像和视频帧 | 离线示例验证训练、恢复和媒体输入；MF1 默认生成 32 条算术、32 条图像和 8 条视频训练记录。[MF1.0 小配置学习实验](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/experiments/mf1-reference-v2/README.md)单独记录其留出结果。 |
+| 中英文教育文本与生成媒体的小切片 | MF1.0 两组各 500K CE 的 228M 机制实验；[manifest](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/experiments/mf1-gpu-mechanism-v1/data-manifest.json)保存抽样与划分。后续基础问答诊断见[语言实验档案](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/experiments/mf1-language-performance-v1/README.md)。 |
+| [MiniMind 数据集](https://huggingface.co/datasets/jingyaogong/minimind_dataset)，`312afb4f76391145c6902f765bb51691c09a12f5` | 早期文本预训练、SFT 和偏好训练，结果见[失败复盘](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/legacy/training-failure-v1.md)。数据卡列出 Apache-2.0 和 CC-BY-NC-2.0，需按文件核对条款。 |
 | [SmolLM-Corpus / Python-Edu](https://huggingface.co/datasets/HuggingFaceTB/smollm-corpus/blob/3ba9d605774198c5868892d7a8deda78031a781f/README.md) | 早期代码配方试验。上游要求参照 The Stack v2；本地索引缺逐仓库许可，记录为 `original-license-unresolved`，未用于本轮正式代码训练。 |
 | 96 张 ALLaVA 图片 | 早期 Kimi/Qwen 图文流程诊断，不代表首阶段正式视觉库存。 |
 

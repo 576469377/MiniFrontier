@@ -82,3 +82,37 @@ def test_windows_and_resumed_stream_do_not_depend_on_microbatch_grouping(kind, w
         return result
 
     assert windows(1) == windows(16) == windows(128)
+
+
+@pytest.mark.parametrize("media", [False, True])
+def test_single_microbatch_two_preserves_two_rank_global_stream(media):
+    data = SimpleNamespace(
+        domains=["zh"] * 100 + ["en"] * 100 + (["caption"] * 100 if media else []),
+        ce_counts=[31] * 100 + [73] * 100 + ([17] * 100 if media else []),
+        input_counts=[32] * 100 + [74] * 100 + ([89] * 100 if media else []),
+        image_counts=[0] * 200 + ([1] * 100 if media else []),
+        video_counts=[0] * (300 if media else 200),
+    )
+    mixture = {"zh": 0.6, "en": 0.4}
+    if media:
+        mixture = dict(
+            schema_version=1,
+            ce_token_budget=20000,
+            image_occurrences=40,
+            video_examples=0,
+            text_mixture_tokens=mixture,
+            image_mixture_samples={"caption": 1.0},
+        )
+    cls = MediaMixtureCursor if media else TokenMixtureCursor
+    single = cls(data, mixture, batch_size=2, world_size=1, seed=42)
+    ranks = [cls(data, mixture, batch_size=1, rank=r, world_size=2, seed=42) for r in range(2)]
+    for _ in range(20):
+        positions = 0
+        while positions < 16384:
+            expected = ranks[0].next() + ranks[1].next()
+            assert single.next() == expected
+            positions += sum(data.input_counts[i] for i in expected)
+        assert single.offset == ranks[0].offset == ranks[1].offset
+        if media:
+            assert single.ce_seen == ranks[0].ce_seen == ranks[1].ce_seen
+            assert single.seen == ranks[0].seen == ranks[1].seen

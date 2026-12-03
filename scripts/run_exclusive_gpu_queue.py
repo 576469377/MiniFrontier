@@ -7,10 +7,12 @@ Each host runs its own controller and keeps its own device leases.
 
 import argparse
 import fcntl
+import json
 import os
 import selectors
 import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import TextIO
@@ -19,14 +21,7 @@ from minifrontier.data import sha256
 from minifrontier.hardware import query_gpus
 from minifrontier.storage import GIB, StorageLimitError, require_space
 from scripts.pretraining_data_events import FileEvents, pidfd_open
-from scripts.run_shared_gpu_queue import alive, process_identity
-from scripts.run_single_gpu_queue import (
-    predecessor_ready,
-    read_json,
-    source_check,
-    training_environment,
-    write_json,
-)
+from scripts.pretraining_data_events import write as write_json
 
 TERMINAL = {
     "complete",
@@ -37,6 +32,84 @@ TERMINAL = {
     "stopped_for_review",
     "blocked_by_result",
 }
+
+
+def read_json(path):
+    try:
+        return json.loads(Path(path).read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def training_environment(workspace, source, uuid):
+    env = dict(os.environ)
+    for key in (
+        "RANK",
+        "WORLD_SIZE",
+        "LOCAL_RANK",
+        "LOCAL_WORLD_SIZE",
+        "GROUP_RANK",
+        "ROLE_RANK",
+        "ROLE_WORLD_SIZE",
+        "MASTER_ADDR",
+        "MASTER_PORT",
+        "TORCHELASTIC_RUN_ID",
+    ):
+        env.pop(key, None)
+    env.update(
+        CUDA_VISIBLE_DEVICES=uuid,
+        PYTHONPATH=str(source),
+        OMP_NUM_THREADS="2",
+        MKL_NUM_THREADS="2",
+        TOKENIZERS_PARALLELISM="false",
+        MINIFRONTIER_MIN_FREE_GIB="50",
+        HF_HOME=str(workspace / "data/hf-cache"),
+        TRITON_CACHE_DIR=str(workspace / "outputs/kernel-cache"),
+        TORCHINDUCTOR_CACHE_DIR=str(workspace / "outputs/inductor-cache"),
+        TMPDIR=str(workspace / "outputs/single-gpu-tmp"),
+    )
+    return env
+
+
+def source_check(source, expected):
+    code = "import json; from minifrontier.provenance import source_identity; print(json.dumps(source_identity()))"
+    identity = json.loads(
+        subprocess.check_output(
+            [sys.executable, "-c", code],
+            cwd=source,
+            env=dict(os.environ, PYTHONPATH=str(source)),
+            text=True,
+            timeout=60,
+        )
+    )
+    if identity != expected or identity.get("dirty"):
+        raise ValueError("frozen training source differs from the queue plan")
+
+
+def predecessor_ready(path):
+    pilot = read_json(path)
+    if pilot.get("stage") != "two_trials_complete_further_comparisons_required":
+        return False
+    trials = pilot.get("trials", [])
+    return {t.get("optimizer") for t in trials} == {"auto", "adamw"} and all(
+        read_json(Path(t["output"]) / "status.json").get("state") == "complete"
+        and (Path(t["output"]) / "model.pt").is_file()
+        for t in trials
+    )
+
+
+def process_identity(pid):
+    try:
+        fields = Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].split()
+        if fields[0] == "Z":
+            return None
+        return dict(pid=pid, start_ticks=int(fields[19]))
+    except (FileNotFoundError, ProcessLookupError):
+        return None
+
+
+def alive(identity):
+    return bool(identity) and process_identity(identity["pid"]) == identity
 
 
 def compute_apps():

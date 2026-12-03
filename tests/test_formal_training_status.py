@@ -140,6 +140,7 @@ def test_reverse_reader_crosses_buffers_to_find_validation(tmp_path):
     "prefix",
     [
         b"python\0-m\0minifrontier.training.train\0",
+        b"python\0-u\0-c\0from minifrontier.training import train; train.main()\0",
         b"python\0-m\0minifrontier\0train\0",
         b"python\0-m\0minifrontier\0mf1\0train\0",
         b"/env/bin/python\0/env/bin/minifrontier\0train\0",
@@ -216,3 +217,48 @@ def test_paused_event_preserves_unlogged_updates_with_partial_status(tmp_path):
     row = formal_row(path, {})
     assert row["state"] == "paused"
     assert row["step"] == 11 and row["ce_tokens"] == row["main_ce_tokens"] == 1100
+
+
+def test_discovers_inkling_run_in_custom_tree_and_distinguishes_saved_and_logged_steps(
+    tmp_path, capsys
+):
+    root = tmp_path / "current-cohort"
+    run = root / "my-reference-model"
+    run.mkdir(parents=True)
+    (run / "run.json").write_text(
+        json.dumps(dict(model_name="miniinkling2", target_steps=100, stage="pretrain"))
+    )
+    (run / "status.json").write_text(
+        json.dumps(
+            dict(
+                state="running", step=25, tokens=25000, history=[dict(step=25, validation_nll=3.5)]
+            )
+        )
+    )
+    (run / "train.log").write_text('{"step":30,"tokens":30000,"rank0_train_nll":3.2}\n')
+    proc = tmp_path / "proc"
+    (proc / "123").mkdir(parents=True)
+    (proc / "123/cmdline").write_bytes(
+        b"python\0-m\0minifrontier.training.miniinkling2\0--output\0" + str(run).encode() + b"\0"
+    )
+    formal_status(root, proc_root=proc)
+    disk, row = map(json.loads, capsys.readouterr().out.splitlines())
+    assert "reserve_gib" not in disk
+    assert row["model"] == "miniinkling2" and row["phase"] == "pretrain"
+    assert row["state"] == "running" and row["pids"] == [123]
+    assert row["budget_unit"] == "optimizer_updates" and row["phase_progress"] == 0.3
+    assert row["checkpoint_step"] == 25 and row["step"] == 30 and row["ce_tokens"] == 30000
+    assert row["validation"]["nll"] == 3.5 and row["training_nll"] == 3.2
+
+
+def test_resumed_strategy_before_first_logged_update_uses_start_event(tmp_path):
+    run = tmp_path / "arbitrary-name"
+    run.mkdir()
+    (run / "run.json").write_text(
+        '{"model_name":"minideepseekv4","pretraining_program":{"phase":"D1"}}'
+    )
+    (run / "metrics.jsonl").write_text('{"event":"start","step":5900,"main_ce_tokens":194492733}\n')
+    row = formal_row(run, {})
+    assert row["model"] == "minideepseekv4" and row["phase"] == "D1"
+    assert row["step"] == 5900 and row["main_ce_tokens"] == 194492733
+    assert row["checkpoint_step"] is None

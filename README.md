@@ -59,7 +59,7 @@ uv run minifrontier mf1 generate \
   --max-new-tokens 12 --temperature 0 --device cpu
 ```
 
-这张图来自训练集。下面的实验沿用了同一个思路，把问题交给一对模型没训练过的图片。[从一条样本追到一次回答](docs/guides/learning-path.md) · [MF1 训练与导出](docs/guides/minifrontier1.md)
+这张 16 × 16 的图来自训练集。在上面的 CPU 示例中，返回值显示 `vision_tokens: 4`，模型第一步就生成了结束符（`termination: "eos"`），所以 `text` 为空。可以沿着学习路线检查参与损失的位置，再用一对留出图片测试回答会不会改变。[从一条样本追到一次回答](docs/guides/learning-path.md) · [MF1 训练与导出](docs/guides/minifrontier1.md)
 
 想研究循环深度，可以从 MiniInkling-2 的 159 万参数 CPU 教学版开始，再用单张显卡训练 12 层版本。手册里可以切换圈数，看同一组权重在哪几步被再次调用。[个人训练指南](docs/models/miniinkling2.md) · [离线交互手册](minifrontier/inference/web/handbook.html)
 
@@ -75,6 +75,6 @@ uv run minifrontier mf1 generate \
 
 ## 文档与开发
 
-[代码目录](docs/architecture.md) · [当前实验](docs/experiments.md) · [历史档案](docs/archive/README.md) · [贡献指南](CONTRIBUTING.md) · [引用信息](CITATION.cff) · [代码许可](LICENSE)
+[代码目录](docs/architecture.md) · [当前实验](docs/experiments.md) · [历史档案](https://github.com/576469377/MiniFrontier/blob/817afd7838dc163f8453bc822557fb661d07db17/docs/archive/README.md) · [贡献指南](.github/CONTRIBUTING.md) · [引用信息](CITATION.cff) · [代码许可](LICENSE)
 
 <p align="center"><img src="docs/assets/minifrontier-mark.svg" width="40" height="40" alt="MiniFrontier 项目标识"></p>

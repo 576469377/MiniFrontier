@@ -8,8 +8,8 @@
 <title>MiniInkling-2 循环模型训练手册 · MiniFrontier</title>
 <style>
 :root {
-  --ink:#193b3a; --quiet:#4c6058; --link:#185f58; --paper:#fbfaf5; --tint:#f1f2e9;
-  --line:#c6cfc0; --gold:#8a6225; --gold-pale:#e9c88d; --sea:#b6d1c8;
+  --ink:#15373c; --quiet:#465f64; --link:#125861; --paper:#fff; --tint:#edf4f3;
+  --line:#c7d5d4; --gold:#865b15; --gold-pale:#ecc98e; --sea:#a2cbd0;
   --sans:"Instrument Sans","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --serif:"STIX Two Text","Noto Serif CJK SC","Songti SC",Georgia,serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
@@ -40,7 +40,8 @@ header .wrap { min-height:60px; }
 .contents a { font-size:.81rem; color:var(--quiet); text-decoration:none; padding:6px 0 6px 13px; margin-left:-1px; border-left:2px solid transparent; }
 .contents a[aria-current],.contents a:hover { color:var(--ink); border-color:var(--gold); }
 article { min-width:0; }
-.article-head { padding-bottom:24px; }
+.article-head { padding-bottom:25px; }
+.reading-paths { display:flex; flex-wrap:wrap; gap:7px 22px; margin-top:13px; font-size:.88rem; }
 .byline { display:flex; flex-wrap:wrap; gap:2px 14px; align-items:baseline; color:var(--quiet); font-size:.8rem; }
 .byline strong { color:var(--link); letter-spacing:.04em; font-weight:650; }
 .byline time { font: .79rem/1.65 var(--mono); }
@@ -60,25 +61,26 @@ figcaption strong { color:var(--gold); }
 .figure-head { border-top:2px solid var(--ink); padding:11px 0 8px; }
 .figure-head strong { font:650 1.02rem/1.55 var(--sans); }
 .figure-head select { border:1px solid var(--line); background:var(--paper); min-height:34px; padding:3px 8px; max-width:100%; border-radius:2px; font-size:.81rem; }
-.diagram-board { padding:7px clamp(4px,2vw,19px) 10px; border-block:1px solid var(--line); background:var(--tint); }
-.physical-axis { margin-bottom:6px; font:500 .73rem/1.55 var(--sans); color:var(--quiet); }
+.diagram-board { padding:13px clamp(6px,2vw,19px) 17px; border-block:1px solid var(--line); background:var(--tint); }
+.physical-axis { margin-bottom:9px; font:500 .73rem/1.55 var(--sans); color:var(--quiet); }
 .physical-axis .rail { min-height:0; text-align:center; }
 .lane { display:grid; grid-template-columns:50px minmax(0,1fr); gap:12px; align-items:center; }
-.lane + .lane { margin-top:5px; }
+.lane + .lane { margin-top:7px; }
 .lane-label { white-space:nowrap; font-size:.8rem; color:var(--quiet); }
 .rail { display:grid; grid-template-columns:1fr 2fr 1fr; gap:9px; min-height:24px; align-items:center; }
 .segment { display:flex; min-width:0; gap:3px; text-align:center; }
-.layer { display:block; flex:1 1 0; min-width:0; height:23px; border:1px solid #7b9f91; background:var(--sea); color:#163e37; font:600 12px/21px var(--mono); }
+.layer { display:block; flex:1 1 0; min-width:0; height:23px; border:1px solid #719da0; background:var(--sea); color:#163e37; font:600 12px/21px var(--mono); }
 .segment.core { grid-column:2; }
 .segment.core .layer { background:var(--gold-pale); border-color:#bc9750; color:#563f1b; }
 .segment.tail { grid-column:3; }
-.segment.tail .layer { background:#dbe4d7; border-color:#9bad99; }
-.figure-foot { margin:8px 0; font-size:.86rem; }
+.segment.tail .layer { background:#dce7e7; border-color:#8fa6aa; }
+.figure-foot { margin:9px 0; font-size:.86rem; }
 .figure-foot output { font-variant-numeric:tabular-nums; }
 .pass-controls { display:inline-flex; border-bottom:1px solid var(--line); }
 .pass-controls button,.inline-tabs button { background:transparent; border:0; border-bottom:2px solid transparent; color:var(--quiet); padding:3px 10px; min-height:34px; }
 .pass-controls button[aria-pressed="true"],.inline-tabs button[aria-pressed="true"] { border-color:var(--gold); color:var(--ink); font-weight:700; }
 .diagram-note { font-size:inherit; }
+figcaption a { white-space:nowrap; }
 .inline-tabs { display:flex; flex-wrap:wrap; gap:3px 9px; border-bottom:1px solid var(--line); margin:15px 0 11px; }
 .inline-tabs button { font-size:.88rem; padding:5px 6px; min-height:40px; }
 .codebox { margin:13px 0; background:var(--tint); border-left:2px solid #8ba99a; }
@@ -165,6 +167,7 @@ footer .wrap { padding-block:14px; }
 <p class="byline"><strong>MiniInkling-2 训练手册</strong><time datetime="2026-12-03">2026-12-03</time></p>
 <h1>四层模型为何要算八次？</h1>
 <p class="lead">如果第 2、3 层已经处理过一个词，再走两圈，模型会更容易猜出下一个词吗？我们让两个 159 万参数的模型从相同权重出发，读相同的训练文本，一组走一圈，另一组走三圈。</p>
+<nav class="reading-paths" aria-label="选择阅读起点"><a href="#training">在自己的机器上训练</a><a href="#depth-control">看一圈和三圈的实测结果</a></nav>
 </div>
 <section id="mechanism" aria-label="一个词怎样走过四层">
 <figure class="schematic" id="schematic" data-profile="teaching">
@@ -172,7 +175,7 @@ footer .wrap { padding-block:14px; }
 <div class="diagram-board"><div class="lane physical-axis" aria-hidden="true"><span>次序 ↓</span><div class="rail"><span>前置层</span><span>共享中间层</span><span>输出层</span></div></div>
 <div id="layers" aria-label="层编号与访问顺序"></div></div>
 <div class="figure-foot"><div class="pass-controls" role="group" aria-label="图示循环次数"><button type="button" data-passes="1" aria-pressed="false">1 圈</button><button type="button" data-passes="2" aria-pressed="false">2 圈</button><button type="button" data-passes="3" aria-pressed="true">3 圈</button></div><output id="visits" aria-live="polite">4 个物理层，共调用 8 次</output></div>
-<figcaption><strong>图 1</strong>　从上往下看访问顺序，从左往右看这一行经过哪些层。方块里的数字是物理层号。<span id="diagram-note" class="diagram-note">本地教学配置。相同编号的金色方块共享权重。</span></figcaption>
+<figcaption><strong>图 1</strong>　从上往下看访问顺序，从左往右看这一行经过哪些层。方块里的数字是物理层号。<span id="diagram-note" class="diagram-note">本地教学配置。相同编号的金色方块共享权重。</span> <a href="https://github.com/576469377/MiniFrontier/blob/main/docs/assets/miniinkling2-loop-path.png">查看教学版原图</a></figcaption>
 </figure>
 <h2>再走一圈，输入从哪里来？</h2>
 <p>以教学版为例，第一层将输入词向量变成前置表示。第 2、3 层组成共享中间块，三圈都从同一份前置表示开始。第二圈起，上一圈的输出还会通过可学习的门进入当前层的查询、键、值和专家网络。最后，第 4 层将结果传给语言模型输出头。</p>
@@ -198,6 +201,7 @@ uv run minifrontier inkling2 prepare --public-sample \
   --config configs/miniinkling2-teaching.json \
   --data outputs/inkling-public/data --output outputs/inkling-public/cpu \
   --batch-size 2 --sequence-length 128 --steps 20 --checkpoint-every 10</code></pre></div>
+<p>CPU 或单卡训练默认在检查点写入后为磁盘留出 1 GiB。需要保留更多空间时，在训练命令前加 <code>MINIFRONTIER_MIN_FREE_GIB=10</code>。</p>
 <h3>恢复训练并生成文本</h3><p>目标步数改为 40，加上 <code>--resume</code>。训练器从第 20 步的模型、AdamW 状态、数据游标和随机数状态继续。输出目录中的 <code>latest.pt</code> 在每次成功保存时原子替换，<code>status.json</code> 记录累计步数、预测位置数和验证损失。</p>
 <div class="codebox"><div class="code-head"><span id="resume-label">恢复到 40 步，再用同一权重续写</span><button class="copy" type="button">复制</button></div><pre><code id="resume-code"></code></pre></div>
 <p class="run-observation">我们用公开样本在 CPU 上跑完了这两段训练。第 20 步的验证损失是 7.966，第 40 步降到 7.651。给模型“研究发现”四个字，它接下来仍在重复句号。此时已经能检查恢复和生成，文本质量还要另测。</p>
@@ -230,7 +234,7 @@ uv run minifrontier inkling2 prepare --public-sample \
 </section>
 <section id="depth-control"><h2>把训练也改成一圈，会怎样？</h2>
 <p>从同一个教学模型起点出发，一份配置只走一圈，另一份走三圈。两次训练的 125 个初始张量逐一相同，按相同次序读取 16,384 条序列。每份模型都更新 2,048 步，预测 2,080,768 个位置。每个 token 经过的层调用从 4 次增至 8 次，三圈使用了更多计算。一圈组在一张卡上每批处理八条，三圈组用两张卡、每卡四条，BF16 梯度的规约顺序随之改变。</p>
-<figure class="loss-figure"><strong>两组训练的验证损失相差多少？</strong>
+<figure class="loss-figure" aria-labelledby="loss-title"><strong id="loss-title">两组训练的验证损失相差多少？</strong>
 <canvas id="loss-chart" role="img" aria-label="十个保存点的验证损失差，下方滑块可逐点读取"></canvas>
 <label for="loss-step">查看保存点 <output id="loss-step-label" for="loss-step">第 2,048 步</output></label>
 <input id="loss-step" type="range" min="0" max="9" value="9" step="1">
@@ -267,7 +271,7 @@ done</code></pre></div></details>
 <section id="families"><h2>模型索引</h2><ul class="family-list"><li><a href="#mechanism">MiniInkling-2</a><span>循环深度、跨圈消息与缓存</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier1.md">MiniFrontier 1.0</a><span>递推记忆、压缩历史和稀疏检索</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minifrontier11.md">MiniFrontier 1.1</a><span>单遍 mHC 如何混合残差信息</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv4.md">MiniDeepSeek-V4</a><span>局部窗口与压缩注意力</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minideepseekv41.md">MiniDeepSeek-V4.1</a><span>跨层共享读取、视觉塔训练与换图评测</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/miniqwen4.md">MiniQwen4</a><span>递推状态和专家路由</span></li><li><a href="https://github.com/576469377/MiniFrontier/blob/739147b9e7798e8e5dcfea38958cb49c19b99465/docs/models/minikimik3.md">MiniKimi-K3</a><span>KDA、潜在空间专家与长序列</span></li></ul>
 <h3>资料与延伸阅读</h3>
 <p>MiniInkling-2 的<a href="https://github.com/576469377/MiniFrontier/blob/main/docs/models/miniinkling2.md">模型与训练指南</a>给出了分词器、配置和复现命令。上游架构与本地对齐测试见<a href="https://github.com/576469377/MiniFrontier/blob/main/minifrontier/models/miniinkling2/SOURCES.md">实现来源</a>。</p>
-<p>本文把第一次训练、基线和逐项实验写成连续的章节。更大规模的 MoE 如何安排这些对照，可接着读 Hugging Face 的 <a href="https://huggingface.co/spaces/huggingface/moe-blogpost">The Ultimate MoE Training Handbook</a> 或<a href="https://huggingface.co/spaces/fat-pig/moe-blogpost-zh#s-1">中文译本</a>。</p>
+<p>部署多卡 MoE、检查专家间的通信和负载均衡，可接着读 Hugging Face 的 <a href="https://huggingface.co/spaces/huggingface/moe-blogpost">The Ultimate MoE Training Handbook</a> 或<a href="https://huggingface.co/spaces/fat-pig/moe-blogpost-zh#s-1">中文译本</a>。</p>
 </section></article></main>
 <footer><div class="wrap"><span>MiniFrontier 模型训练手册</span><a href="#top">返回页首</a></div></footer>
 <script>
@@ -375,10 +379,10 @@ function drawLoss() {
     context.beginPath(); context.strokeStyle = color; context.moveTo(x0,y0); context.lineTo(x1,y1); context.stroke();
   }
   context.font = "11px ui-monospace, monospace";
-  context.fillStyle = "#435c50"; context.textAlign = "right";
+  context.fillStyle = "#465f64"; context.textAlign = "right";
   for (const tick of [0,.007,.014]) {
     const at = y(tick);
-    line(left, at, right, at, "#bdc9b9");
+    line(left, at, right, at, "#c7d5d4");
     context.fillText(tick.toFixed(3),left-4,at+4);
   }
   context.textAlign = "center";
@@ -386,9 +390,9 @@ function drawLoss() {
   line(x(step),top,x(step),bottom,"#ab7d32");
   const points = pairedLoss.map(([s,a,b]) => [x(s),y(a-b)]);
   context.lineWidth = 2;
-  for (let i=1; i<points.length; i++) line(...points[i-1],...points[i],"#287369");
+  for (let i=1; i<points.length; i++) line(...points[i-1],...points[i],"#17636b");
   points.forEach(([px,py],i) => {
-    context.beginPath(); context.fillStyle = i === index ? "#a26014" : "#287369";
+    context.beginPath(); context.fillStyle = i === index ? "#a26014" : "#17636b";
     context.arc(px,py,i === index ? 5 : 2.7,0,Math.PI*2); context.fill();
   });
 }

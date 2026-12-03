@@ -11,9 +11,11 @@ import contextlib
 import fcntl
 import os
 import shutil
+from contextvars import ContextVar
 from pathlib import Path
 
 GIB = 1024**3
+default_reserve_gib = ContextVar("minifrontier_default_reserve_gib", default=50)
 
 
 class StorageLimitError(OSError):
@@ -24,7 +26,8 @@ def require_space(path, incoming_bytes, *, reserve_bytes=None):
     if incoming_bytes < 0:
         raise ValueError("incoming bytes must be nonnegative")
     if reserve_bytes is None:
-        reserve_bytes = int(float(os.environ.get("MINIFRONTIER_MIN_FREE_GIB", "50")) * GIB)
+        reserve = os.environ.get("MINIFRONTIER_MIN_FREE_GIB", default_reserve_gib.get())
+        reserve_bytes = int(float(reserve) * GIB)
     if reserve_bytes < 0:
         raise ValueError("disk reserve must be nonnegative")
     parent = Path(path).resolve()

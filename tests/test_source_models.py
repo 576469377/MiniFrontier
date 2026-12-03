@@ -41,6 +41,20 @@ def test_current_targets_never_report_old_model_counts():
         assert result[name]["text_backbone_parameters"] is None
 
 
+def test_cli_help_lists_mf1_and_delegates_nested_arguments(capsys, monkeypatch):
+    with pytest.raises(SystemExit) as help_exit:
+        main(["--help"])
+    assert help_exit.value.code == 0
+    assert any(line.lstrip().startswith("mf1 ") for line in capsys.readouterr().out.splitlines())
+
+    from minifrontier.commands import minifrontier1
+
+    received = []
+    monkeypatch.setattr(minifrontier1, "main", received.extend)
+    main(["mf1", "train", "--phase", "p0"])
+    assert received == ["train", "--phase", "p0"]
+
+
 def test_source_cli_uses_new_entry(capsys):
     main(["models", "--manifest", str(MANIFEST)])
     result = json.loads(capsys.readouterr().out)

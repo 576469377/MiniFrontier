@@ -17,14 +17,17 @@ function status(text, failed = false) {
 }
 function controls() {
   $('controls').disabled = !checkpoint || generating;
-  $('media-fields').disabled = $('input-mode').value === 'completion';
-  $('mode').disabled = $('input-mode').value === 'completion';
+  const textOnly = $('input-mode').value === 'completion';
+  $('media-fields').hidden = $('media-fields').disabled = textOnly;
+  $('answer-mode-field').hidden = $('mode').disabled = textOnly;
+  $('media-selection').hidden = !$('images').files.length && !$('video').files.length;
+  $('view-budget').hidden = !prepared;
   $('prepare').disabled = !checkpoint || preparing || generating;
   $('generate').disabled = !checkpoint || !prepared || preparing || generating;
   $('clear-results').disabled = !results.length || generating;
-  $('mode-hint').textContent = $('input-mode').value === 'completion'
-    ? '文本续写不添加对话模板，仅接受文字。已选媒体请先移除，或切换到对话模式。'
-    : '图像和视频随同一条问题输入；回答模式需要相应训练才能有效。';
+  $('mode-hint').textContent = textOnly
+    ? ($('media-selection').hidden ? '模型将直接续写这段文字。' : '请移除所选媒体，或切换为对话与媒体。')
+    : '图片与视频帧会随提示词一起输入模型。';
 }
 function invalidate() {
   revision++; epoch++; prepared = null; preparing = false;
@@ -171,7 +174,7 @@ async function generate() {
     const result = await call('/api/generate', snapshot.payload);
     if (result.request_id !== snapshot.plan.request_id || result.checkpoint.sha256 !== snapshot.payload.checkpoint_sha256) throw Error('返回结果与本次输入或检查点不匹配，请重新检查预算。');
     results.unshift({...result, wall_seconds:(Date.now() - started) / 1000, serial:++serial}); results = results.slice(0, 8); renderResults();
-    status('生成完成。本次输入与检查点身份已记录。');
+    status('已添加生成记录。');
   } catch (error) { status(error.message, true); }
   finally { clearInterval(timer); generating = false; controls(); }
 }
@@ -181,7 +184,7 @@ async function init() {
     const response = await fetch('/api/info'); const data = await response.json();
     if (!response.ok || !data.checkpoint) throw Error(data.error || '无法读取检查点信息。');
     checkpoint = data.checkpoint;
-    $('model-state').textContent = data.qualified ? '通过能力验收' : '研究诊断 · 未验收';
+    $('model-state').textContent = data.qualified ? '通过能力验收' : '能力未验收';
     $('device').textContent = checkpoint.device;
     $('checkpoint-info').replaceChildren();
     const modelName = {minifrontier1: 'MiniFrontier1.0', minifrontier11: 'MiniFrontier1.1'}[checkpoint.model_name] || checkpoint.model_name || 'MF1';
@@ -194,6 +197,7 @@ async function init() {
   } catch (error) { checkpoint = null; $('model-state').textContent = '状态读取失败'; $('retry-info').hidden = false; $('checkpoint-panel').open = true; status(error.message, true); controls(); }
 }
 for (const id of ['prompt','images','video','frames','input-mode','mode','budget']) $(id).addEventListener('input', invalidate);
+$('view-budget').addEventListener('click', () => { $('budget-panel').open = true; });
 $('prepare').addEventListener('click', prepare); $('generate').addEventListener('click', generate);
 $('clear-media').addEventListener('click', () => { $('images').value = ''; $('video').value = ''; invalidate(); });
 $('clear-results').addEventListener('click', () => { results = []; renderResults(); });

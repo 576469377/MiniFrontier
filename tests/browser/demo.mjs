@@ -89,9 +89,10 @@ async function until(expression) {
   for (let i = 0; i < 150; i++) { if (await evaluate(expression)) return; await delay(40); }
   throw Error("Condition timed out: " + expression);
 }
-async function screenshot(name, width = 1440, height = 1100) {
+async function screenshot(name, width = 1440, height = 1100, section = null) {
   await cdp("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: width < 760});
   await delay(60);
+  await evaluate(section ? "document.querySelector(" + JSON.stringify(section) + ").scrollIntoView()" : "window.scrollTo(0, 0)");
   assert(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Page must not overflow horizontally: " + name);
   if (!screenshotDir) return;
   await mkdir(screenshotDir, {recursive: true});
@@ -102,7 +103,9 @@ async function navigate(name) {
   let html = await readFile(join(assets, name + ".html"), "utf8");
   if (name !== "handbook") {
     const css = await readFile(join(assets, "demo.css"), "utf8"), js = await readFile(join(assets, name + ".js"), "utf8");
-    html = html.replace("<!--STYLE-->", () => css).replace("<!--SCRIPT-->", () => js);
+    const cover = await readFile(join(assets, "minifrontier-cover.webp"));
+    html = html.replace('src="minifrontier-cover.webp"', 'src="data:image/webp;base64,' + cover.toString("base64") + '"')
+      .replace("<!--STYLE-->", () => css).replace("<!--SCRIPT-->", () => js);
   }
   const path = join(temp, name + ".html"); await writeFile(path, html);
   await cdp("Page.navigate", {url: pathToFileURL(path).href});
@@ -118,7 +121,7 @@ try {
   child = spawn(browser, ["--headless", "--no-sandbox", "--disable-gpu", "--use-gl=disabled", "--disable-features=Vulkan", "--disable-dev-shm-usage", "--disable-background-networking", "--no-first-run", "--remote-debugging-port=0", "--user-data-dir=" + temp, "about:blank"], {stdio: "ignore", env: {...process.env, CUDA_VISIBLE_DEVICES: "", LIBGL_ALWAYS_SOFTWARE: "1"}});
   child.on("error", error => failures.push(error.message));
   let port;
-  for (let i = 0; i < 100; i++) { try { port = (await readFile(join(temp, "DevToolsActivePort"), "utf8")).split("\n")[0]; break; } catch { await delay(50); } }
+  for (let i = 0; i < 300; i++) { try { port = (await readFile(join(temp, "DevToolsActivePort"), "utf8")).split("\n")[0]; break; } catch { await delay(50); } }
   assert(port, "Browser did not start: " + failures.join("; "));
   const tabs = await (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
   const tab = tabs.find(target => target.type === "page" && target.url === "about:blank");
@@ -178,6 +181,8 @@ try {
   await until("document.querySelectorAll('.run-card').length === 7");
   await evaluate("document.querySelector('.run-card').click()");
   await screenshot("checkpoint-desktop");
+  assert(await evaluate("document.querySelector('.work-brand img').naturalWidth === 2172"));
+  assert(await evaluate("document.querySelector('#picker-panel').open"));
   await evaluate("document.getElementById('search').value = 'does-not-exist'; document.getElementById('search').dispatchEvent(new Event('input'))");
   assert(await evaluate("document.getElementById('send').disabled && !document.querySelector('.run-card')"));
   await evaluate("document.querySelector('#models .empty-state button').click(); document.getElementById('send').click()");
@@ -191,7 +196,9 @@ try {
   await until("document.querySelectorAll('.result-output').length === 2 && !document.getElementById('send').disabled");
   await evaluate("document.querySelectorAll('.compare-label input').forEach(input => input.click()); document.getElementById('compare').click()");
   assert(await evaluate("!document.getElementById('comparison').hidden && document.getElementById('comparison-note').textContent.includes('相同')"));
-  await screenshot("checkpoint-comparison");
+  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#comparison-grid .result-run'), label => label.textContent)"), ["minideepseekv4/D2", "mf1-base/p1"]);
+  assert(await evaluate("Array.from(document.querySelectorAll('#comparison-grid details')).every(detail => !detail.open)"));
+  await screenshot("checkpoint-comparison", 1440, 1100, "#comparison");
   await evaluate("document.getElementById('close-comparison').click(); demoMock.failGenerate = true; document.getElementById('send').click()");
   await until("document.querySelector('.result-output.error') && !document.getElementById('send').disabled");
   assert(await evaluate("document.getElementById('checkpoint-notice').textContent.includes('刷新')"));
@@ -205,6 +212,10 @@ try {
   await until("!document.getElementById('refresh').disabled");
   assert.equal(await evaluate("document.querySelectorAll('.run-card').length"), 1);
   await screenshot("checkpoint-mobile", 390, 844);
+  assert(await evaluate("!document.getElementById('picker-panel').open && document.getElementById('picker-summary').textContent.includes('MiniFrontier1.0')"));
+  await evaluate("document.querySelector('#picker-panel > summary').click()");
+  assert(await evaluate("document.getElementById('search').getBoundingClientRect().width > 0"));
+  await evaluate("document.querySelector('#picker-panel > summary').click()");
   await evaluate("document.getElementById('settings-panel').open = false; document.getElementById('edit-settings').click()");
   assert(await evaluate("document.getElementById('settings-panel').open"));
 
@@ -212,6 +223,7 @@ try {
   await until("!document.getElementById('prepare').disabled");
   assert(await evaluate("document.title.includes('MiniFrontier1.1')"));
   assert.equal(await evaluate("document.getElementById('input-mode').value"), "completion");
+  assert(await evaluate("document.getElementById('media-fields').hidden && document.getElementById('answer-mode-field').hidden"));
   // An input edit invalidates an in-flight preparation even if fetch ignores abort.
   await evaluate("demoMock.holdPrepare = true; document.getElementById('prepare').click()");
   await until("demoMock.waiting.length === 1");
@@ -233,6 +245,10 @@ try {
   await evaluate("document.getElementById('prepare').click()");
   await until("document.querySelector('#media-preview img') && !document.getElementById('generate').disabled");
   assert(await evaluate("document.getElementById('media-preview').textContent.includes('fixture.png')"));
+  await evaluate("document.getElementById('budget-panel').open = false; document.getElementById('view-budget').click()");
+  assert(await evaluate("document.getElementById('budget-panel').open"));
+  await screenshot("mf1-tablet", 768, 900);
+  assert(await evaluate("(() => { const title = document.querySelector('#checkpoint-panel h2'); return title.offsetHeight <= parseFloat(getComputedStyle(title).lineHeight) + 1; })()"), "Tablet checkpoint title fits on one line");
   await screenshot("mf1-desktop");
   await screenshot("mf1-mobile", 390, 844);
   assert.deepEqual(failures, []);

@@ -7,7 +7,7 @@ body:
     attributes:
       value: >-
         Do not attach private data, credentials, or untrusted pickle files.
-        For security issues, follow SECURITY.md instead of opening a public issue.
+        For security issues, follow .github/SECURITY.md instead of opening a public issue.
   - type: input
     id: revision
     attributes:
